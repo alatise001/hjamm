@@ -5,6 +5,7 @@ import localFont from "next/font/local";
 import Footer from "@/components/footer";
 import HeaderDesktop from "@/components/headerDesktop";
 import { Toaster } from "@/components/ui/sonner"
+import SiteChrome from "@/components/siteChrome";
 
 
 const geistSans = Geist({
@@ -58,13 +59,15 @@ export default function RootLayout({ children }) {
       className={`${geistSans.variable} ${geistMono.variable} ${gambetta.variable} ${switzer.variable} h-full antialiased`}
     >
       <body className="min-h-full">
-        <>
+        <SiteChrome>
           <Header />
           <HeaderDesktop />
-        </>
+        </SiteChrome>
         {children}
-        <Toaster position="top-center" />
-        <Footer />
+        <SiteChrome>
+          <Toaster position="top-center" />
+          <Footer />
+        </SiteChrome>
       </body>
     </html>
   );

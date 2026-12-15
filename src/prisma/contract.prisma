@@ -1,0 +1,488 @@
+// use prisma-8
+// =====================================================================
+// HJAMM admin dashboard data model (MongoDB)
+// =====================================================================
+//
+// CONVENTIONS
+// - Ids are ObjectId and are generated in code (no @default on this setup).
+// - createdAt uses @onCreate(now()); updatedAt uses both @onCreate and @onUpdate.
+// - There are no @default values. Set defaults in code when creating records
+//   (role, status, sortOrder, isVisible, currency, timezone, etc.).
+// - Soft delete: models with deletedAt are never removed straight away.
+//   A non-null deletedAt means "in the bin" (recoverable for 30 days).
+//   Always filter deletedAt: null in dashboard lists and public pages.
+// - Public pages show only records that are published / visible / approved
+//   AND not deleted.
+// - MongoDB does not enforce foreign keys. A relation is stored as an id on
+//   the "many" side (userId, eventId, ...). Prefer soft delete and
+//   deactivation over hard delete so these ids never point at nothing.
+//
+// RELATION MAP (one -> many)
+//   User         -> PasswordResetToken   (a user can request many resets)
+//   User         -> AuditLog             (every dashboard action is logged to a user)
+//   User         -> PrayerRequest        (handledBy, optional)
+//   User         -> VolunteerApplication (handledBy, optional)
+//   User         -> EventRegistration    (handledBy, optional)
+//   Event        -> EventRegistration    (people registered for an event)
+//   Ministry     -> VolunteerApplication (which ministry the person wants to join, optional)
+//   GalleryCollection -> GalleryPhoto    (photos inside a collection, collection optional)
+//
+// STANDALONE (no relations): PrayerLine, ScheduleEntry, Book, TeamMember,
+// Testimonial, SiteSettings.
+
+// ---------------------------------------------------------------
+// Enums
+// ---------------------------------------------------------------
+
+// Dashboard permission level. ADMIN: everything incl. users and site settings.
+// EDITOR: content only.
+enum Role {
+  ADMIN
+  EDITOR
+}
+
+// Lifecycle of publishable content (used by Event).
+// DRAFT: hidden. PUBLISHED: live. ARCHIVED: hidden but kept (past events).
+enum ContentStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+// Review state for public or sensitive content (GalleryPhoto, Testimonial).
+enum ModerationStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+// Progress of a prayer request in the inbox.
+enum PrayerStatus {
+  NEW
+  PRAYED_FOR
+  HANDLED
+}
+
+// Progress of a volunteer application or event registration in the inbox.
+enum SubmissionStatus {
+  NEW
+  IN_PROGRESS
+  HANDLED
+}
+
+// Matches the filters on the Events page.
+enum EventCategory {
+  WORKSHOP
+  RETREAT
+  CONVENTION
+  YOUTH
+  LITURGICAL
+}
+
+// How often a prayer line meets. The exact day goes in PrayerLine.scheduleNote.
+enum PrayerFrequency {
+  DAILY
+  WEEKLY
+  MONTHLY
+}
+
+// Where a gallery photo came from: uploaded by staff or submitted by the public.
+enum PhotoSource {
+  ADMIN
+  PUBLIC
+}
+
+// ---------------------------------------------------------------
+// Access: users, password resets, audit trail
+// ---------------------------------------------------------------
+
+// A person who can sign in to the admin dashboard (not site visitors).
+// Relations:
+//   - has many PasswordResetToken (resetTokens)
+//   - has many AuditLog (auditLogs): everything this user did
+//   - handledPrayerRequests / handledApplications / handledRegistrations:
+//     inbox items this user marked as handled
+// Notes: store only passwordHash (bcrypt/argon2), never the password.
+// Deactivate with isActive = false instead of deleting, so the audit trail
+// and "handled by" links stay valid.
+model User {
+  id           ObjectId  @id @map("_id")
+  email        String    @unique
+  username     String?
+  name         String?
+  passwordHash String
+  role         Role
+  isActive     Boolean
+  lastLoginAt  DateTime?
+  createdAt    DateTime  @onCreate(now())
+  updatedAt    DateTime  @onCreate(now()) @onUpdate(now())
+
+  resetTokens           PasswordResetToken[]
+  auditLogs             AuditLog[]
+  handledPrayerRequests PrayerRequest[]
+  handledApplications   VolunteerApplication[]
+  handledRegistrations  EventRegistration[]
+
+  @@map("users")
+}
+
+// A one-time "forgot password" link.
+// Relation: belongs to one User (userId).
+// Notes: store only a hash of the token (tokenHash), never the token itself.
+// A token is valid until expiresAt and only if usedAt is empty.
+model PasswordResetToken {
+  id        ObjectId  @id @map("_id")
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @onCreate(now())
+
+  user   User     @relation(fields: [userId], references: [id])
+  userId ObjectId
+
+  @@index([userId])
+  @@map("password_reset_tokens")
+}
+
+// A record of what a dashboard user did (who changed what, and when).
+// Relation: belongs to one User (userId).
+// Notes: entity + entityId point at the changed record (e.g. "Event" + its id).
+// This is a loose pointer, not a relation, so one table can log every model.
+model AuditLog {
+  id        ObjectId @id @map("_id")
+  action    String // e.g. CREATE, UPDATE, DELETE, PUBLISH
+  entity    String // e.g. Event, Book, GalleryPhoto
+  entityId  String?
+  summary   String?
+  createdAt DateTime @onCreate(now())
+
+  user   User     @relation(fields: [userId], references: [id])
+  userId ObjectId
+
+  @@index([userId, createdAt])
+  @@index([entity, entityId])
+  @@map("audit_logs")
+}
+
+// ---------------------------------------------------------------
+// Events and event registrations
+// ---------------------------------------------------------------
+
+// A retreat, workshop, convention or other gathering.
+// Relation: has many EventRegistration (registrations).
+// Shows on: home news cards, Events page, calendar, "Upcoming Soon".
+// Notes: slug is the URL (/events/[slug]). Public pages show status =
+// PUBLISHED and deletedAt = null. Move past events to ARCHIVED.
+// fee is optional (free events); capacity is optional (no limit).
+model Event {
+  id              ObjectId      @id @map("_id")
+  title           String
+  slug            String        @unique
+  category        EventCategory
+  summary         String?
+  description     String
+  startDate       DateTime
+  endDate         DateTime?
+  venue           String?
+  fee             Float?
+  currency        String
+  capacity        Int?
+  registrationUrl String? // external sign-up link, if not using the built-in form
+  bannerImageUrl  String?
+  status          ContentStatus
+  publishedAt     DateTime?
+  deletedAt       DateTime?
+  createdAt       DateTime      @onCreate(now())
+  updatedAt       DateTime      @onCreate(now()) @onUpdate(now())
+
+  registrations EventRegistration[]
+
+  @@index([status, startDate])
+  @@map("events")
+}
+
+// One person's sign-up for one event. Private: dashboard inbox only.
+// Relations:
+//   - belongs to one Event (eventId), required
+//   - optionally handled by one User (handledById), set when staff act on it
+// Notes: guests is the number of people the sign-up covers.
+// Count registrations per event to compare with Event.capacity.
+model EventRegistration {
+  id        ObjectId         @id @map("_id")
+  name      String
+  email     String
+  phone     String?
+  guests    Int
+  message   String?
+  status    SubmissionStatus
+  handledAt DateTime?
+  createdAt DateTime         @onCreate(now())
+
+  event       Event     @relation(fields: [eventId], references: [id])
+  eventId     ObjectId
+  handledBy   User?     @relation(fields: [handledById], references: [id])
+  handledById ObjectId?
+
+  @@index([eventId, status])
+  @@map("event_registrations")
+}
+
+// ---------------------------------------------------------------
+// Ministries and volunteer applications
+// ---------------------------------------------------------------
+
+// One of HJAMM's ministries (Intercessory, Youth, Singing, ...).
+// Relation: has many VolunteerApplication (applications).
+// Shows on: home page and Ministries pages (/ministries/[slug]).
+// Notes: sortOrder controls display order; isVisible hides it without deleting.
+model Ministry {
+  id              ObjectId  @id @map("_id")
+  name            String
+  slug            String    @unique
+  coordinatorName String?
+  description     String
+  meetingSchedule String? // e.g. "Every Tuesday, 7:00 PM ET"
+  contactPhone    String?
+  contactEmail    String?
+  imageUrl        String?
+  sortOrder       Int
+  isVisible       Boolean
+  deletedAt       DateTime?
+  createdAt       DateTime  @onCreate(now())
+  updatedAt       DateTime  @onCreate(now()) @onUpdate(now())
+
+  applications VolunteerApplication[]
+
+  @@map("ministries")
+}
+
+// Someone offering to serve, from the "Join Our Mission" form. Private.
+// Relations:
+//   - optionally belongs to one Ministry (ministryId): the one they chose
+//   - optionally handled by one User (handledById)
+model VolunteerApplication {
+  id        ObjectId         @id @map("_id")
+  name      String
+  email     String
+  phone     String?
+  message   String?
+  status    SubmissionStatus
+  handledAt DateTime?
+  createdAt DateTime         @onCreate(now())
+
+  ministry    Ministry? @relation(fields: [ministryId], references: [id])
+  ministryId  ObjectId?
+  handledBy   User?     @relation(fields: [handledById], references: [id])
+  handledById ObjectId?
+
+  @@index([status, createdAt])
+  @@map("volunteer_applications")
+}
+
+// ---------------------------------------------------------------
+// Prayer: lines, live schedule, requests
+// ---------------------------------------------------------------
+
+// A dial-in prayer line listed on the Live Prayers page.
+// No relations. Shows on: Live Prayers page.
+// Notes: turn a line off with isActive = false instead of deleting.
+// accessCode is shown publicly, so do not reuse it for anything private.
+model PrayerLine {
+  id           ObjectId        @id @map("_id")
+  name         String
+  frequency    PrayerFrequency
+  scheduleNote String? // e.g. "Thursday", "1st Saturday"
+  dialNumber   String
+  accessCode   String
+  isActive     Boolean
+  sortOrder    Int
+  createdAt    DateTime        @onCreate(now())
+  updatedAt    DateTime        @onCreate(now()) @onUpdate(now())
+
+  @@map("prayer_lines")
+}
+
+// One slot in the daily liturgical / live-events schedule on the home page.
+// No relations. Shows on: home "Live Events" widget.
+// Notes: a recurring entry sets daysOfWeek (0 = Sunday ... 6 = Saturday) and
+// leaves onDate empty. A one-off entry sets onDate and leaves daysOfWeek empty.
+// time is 24-hour "HH:mm" in the given timezone.
+model ScheduleEntry {
+  id          ObjectId  @id @map("_id")
+  title       String
+  description String?
+  time        String // 24h "HH:mm", e.g. "08:00"
+  timezone    String
+  daysOfWeek  Int[] // 0 = Sunday ... 6 = Saturday; empty for a one-off entry
+  onDate      DateTime? // set for a one-off entry
+  youtubeUrl  String?
+  isActive    Boolean
+  sortOrder   Int
+  createdAt   DateTime  @onCreate(now())
+  updatedAt   DateTime  @onCreate(now()) @onUpdate(now())
+
+  @@map("schedule_entries")
+}
+
+// A prayer intention from the public form. Private: dashboard inbox only.
+// Relation: optionally handled by one User (handledById).
+// Notes: sensitive personal data. Limit access to signed-in users and consider
+// deleting old requests after a set period. isUrgent surfaces it first.
+model PrayerRequest {
+  id        ObjectId     @id @map("_id")
+  name      String
+  email     String
+  message   String
+  isUrgent  Boolean
+  status    PrayerStatus
+  handledAt DateTime?
+  createdAt DateTime     @onCreate(now())
+
+  handledBy   User?     @relation(fields: [handledById], references: [id])
+  handledById ObjectId?
+
+  @@index([status, isUrgent, createdAt])
+  @@map("prayer_requests")
+}
+
+// ---------------------------------------------------------------
+// Gallery
+// ---------------------------------------------------------------
+
+// A named album of photos (e.g. "2015 Day 3 - Sunday Mass Celebration").
+// Relation: has many GalleryPhoto (photos).
+// Shows on: Gallery page. Visible only when isPublished = true.
+// Notes: soft delete the collection and decide in code whether its photos go
+// to the bin too.
+model GalleryCollection {
+  id            ObjectId  @id @map("_id")
+  title         String
+  slug          String    @unique
+  description   String?
+  coverImageUrl String?
+  year          Int?
+  sortOrder     Int
+  isPublished   Boolean
+  deletedAt     DateTime?
+  createdAt     DateTime  @onCreate(now())
+  updatedAt     DateTime  @onCreate(now()) @onUpdate(now())
+
+  photos GalleryPhoto[]
+
+  @@map("gallery_collections")
+}
+
+// A single photo, uploaded by staff or submitted by a visitor.
+// Relation: optionally belongs to one GalleryCollection (collectionId).
+// Notes: collectionId is optional so a public submission can wait in the
+// moderation queue before staff file it. Staff uploads: source = ADMIN,
+// status = APPROVED. Public uploads: source = PUBLIC, status = PENDING.
+// Show a photo only when status = APPROVED and deletedAt = null.
+model GalleryPhoto {
+  id             ObjectId         @id @map("_id")
+  imageUrl       String
+  caption        String?
+  sortOrder      Int
+  source         PhotoSource
+  status         ModerationStatus
+  submittedBy    String?
+  submittedEmail String?
+  deletedAt      DateTime?
+  createdAt      DateTime         @onCreate(now())
+
+  // Optional so public submissions can wait in the queue before being filed
+  collection   GalleryCollection? @relation(fields: [collectionId], references: [id])
+  collectionId ObjectId?
+
+  @@index([collectionId, sortOrder])
+  @@index([status, createdAt])
+  @@map("gallery_photos")
+}
+
+// ---------------------------------------------------------------
+// Books, team, testimonials
+// ---------------------------------------------------------------
+
+// A book sold through an external store (e.g. Amazon).
+// No relations. Shows on: Books page and home page (/books/[slug]).
+// Notes: purchaseUrl is the outside link. Hide a book with isVisible = false.
+model Book {
+  id            ObjectId  @id @map("_id")
+  title         String
+  slug          String    @unique
+  author        String
+  price         Float
+  currency      String
+  coverImageUrl String?
+  description   String?
+  purchaseUrl   String
+  sortOrder     Int
+  isVisible     Boolean
+  deletedAt     DateTime?
+  createdAt     DateTime  @onCreate(now())
+  updatedAt     DateTime  @onCreate(now()) @onUpdate(now())
+
+  @@map("books")
+}
+
+// A leadership profile (Vision Bearer, Spiritual Director, ...).
+// No relations. Shows on: About Us page, in sortOrder.
+model TeamMember {
+  id        ObjectId  @id @map("_id")
+  name      String
+  title     String // their role, e.g. "Spiritual Director"
+  bio       String?
+  photoUrl  String?
+  sortOrder Int
+  isVisible Boolean
+  deletedAt DateTime?
+  createdAt DateTime  @onCreate(now())
+  updatedAt DateTime  @onCreate(now()) @onUpdate(now())
+
+  @@map("team_members")
+}
+
+// A member's story shown on the About Us page ("Echoes of Encounter").
+// No relations. Shown only when status = APPROVED and deletedAt = null.
+// New entries start as PENDING until staff approve them.
+model Testimonial {
+  id         ObjectId         @id @map("_id")
+  authorName String
+  authorRole String?
+  quote      String
+  status     ModerationStatus
+  sortOrder  Int
+  deletedAt  DateTime?
+  createdAt  DateTime         @onCreate(now())
+  updatedAt  DateTime         @onCreate(now()) @onUpdate(now())
+
+  @@map("testimonials")
+}
+
+// ---------------------------------------------------------------
+// Site-wide settings (single document, key = "main")
+// ---------------------------------------------------------------
+
+// Global details used across the site: contact info, social links, donation
+// link, footer text and an optional announcement banner.
+// No relations. Only ONE record should exist: always use key = "main" and
+// update it in place (upsert) rather than creating more.
+model SiteSettings {
+  id                 ObjectId @id @map("_id")
+  key                String   @unique
+  contactEmail       String?
+  contactPhone       String?
+  address            String?
+  facebookUrl        String?
+  youtubeUrl         String?
+  instagramUrl       String?
+  tiktokUrl          String?
+  donateUrl          String?
+  footerText         String?
+  announcementText   String?
+  announcementUrl    String?
+  announcementActive Boolean
+  updatedAt          DateTime @onCreate(now()) @onUpdate(now())
+
+  @@map("site_settings")
+}
