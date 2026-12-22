@@ -17,7 +17,7 @@ import type {
 } from '@prisma/orm-mongo/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'3ee2a66e84f0caaa5b920e3e9130b969cde412a549715d066fde9f45988def0c'>;
+  StorageHashBase<'8dd8d96eb1289b4e804c2e3cc315a500de841d0bf6df39e0e09d37ca84f4328d'>;
 export type ExecutionHash =
   ExecutionHashBase<'99283aeb127bfba0877dc126a0713dc3c8ba25939bd485fcbda42b7e082f8682'>;
 export type ProfileHash =
@@ -32,8 +32,9 @@ type FieldTypeOverrides = {
     readonly models: {
       readonly Event: {
         readonly category: {
-          readonly output: 'WORKSHOP' | 'RETREAT' | 'CONVENTION' | 'YOUTH' | 'LITURGICAL';
-          readonly input: 'WORKSHOP' | 'RETREAT' | 'CONVENTION' | 'YOUTH' | 'LITURGICAL';
+          readonly output:
+            'WORKSHOP' | 'RETREAT' | 'CONVENTION' | 'YOUTH' | 'LITURGICAL' | 'PRAYER';
+          readonly input: 'WORKSHOP' | 'RETREAT' | 'CONVENTION' | 'YOUTH' | 'LITURGICAL' | 'PRAYER';
         };
         readonly status: {
           readonly output: 'DRAFT' | 'PUBLISHED' | 'ARCHIVED';
@@ -554,6 +555,7 @@ type ContractBase = Omit<
                         'CONVENTION',
                         'YOUTH',
                         'LITURGICAL',
+                        'PRAYER',
                       ];
                     };
                     readonly createdAt: { readonly bsonType: 'date' };
@@ -2424,6 +2426,7 @@ type ContractBase = Omit<
               { readonly name: 'CONVENTION'; readonly value: 'CONVENTION' },
               { readonly name: 'YOUTH'; readonly value: 'YOUTH' },
               { readonly name: 'LITURGICAL'; readonly value: 'LITURGICAL' },
+              { readonly name: 'PRAYER'; readonly value: 'PRAYER' },
             ];
           };
           readonly ModerationStatus: {
@@ -2485,6 +2488,7 @@ type ContractBase = Omit<
             { readonly name: 'CONVENTION'; readonly value: 'CONVENTION' },
             { readonly name: 'YOUTH'; readonly value: 'YOUTH' },
             { readonly name: 'LITURGICAL'; readonly value: 'LITURGICAL' },
+            { readonly name: 'PRAYER'; readonly value: 'PRAYER' },
           ];
           readonly ModerationStatus: readonly [
             { readonly name: 'PENDING'; readonly value: 'PENDING' },

@@ -116,7 +116,15 @@ function SidebarContent({ submissionCount = 0 }) {
             {section.label}
           </p>
           {section.items.map((item) => {
-            const active = pathname === item.href;
+const active =
+                item.href === '/admin'
+                  ? pathname === '/admin'
+                  : item.href === '/admin/team'
+                    ? pathname === '/admin/team' ||
+                      pathname.startsWith('/admin/team/') ||
+                      pathname === '/admin/testimonials'
+                    : pathname === item.href ||
+                      pathname.startsWith(`${item.href}/`);
             return (
               <Link
                 key={item.href}
@@ -175,30 +183,74 @@ function SidebarContent({ submissionCount = 0 }) {
   );
 }
 
-export default function AdminShell({ children, submissionCount }) {
+export default function AdminShell({
+  children,
+  submissionCount,
+  showNavigation = true,
+}) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const pathname = usePathname();
+  const breadcrumbLabel =
+    pathname === '/admin/submissions'
+      ? 'Submissions inbox'
+      : pathname.startsWith('/admin/events')
+        ? 'Events'
+        : pathname === '/admin/ministries' ||
+          pathname.startsWith('/admin/ministries/')
+          ? 'Ministries'
+          : pathname === '/admin/gallery'
+            ? 'Gallery'
+            : pathname === '/admin/team' ||
+              pathname.startsWith('/admin/team/') ||
+              pathname === '/admin/testimonials'
+              ? 'Team and testimonials'
+                : pathname === '/admin/settings'
+                  ? 'Site settings'
+                    : pathname === '/admin/access' ||
+                      pathname.startsWith('/admin/access/')
+                    ? 'Access and roles'
+                    : pathname === '/admin/deleted' ||
+                      pathname.startsWith('/admin/deleted/')
+                      ? 'Recently deleted'
+                      : 'Overview';
 
   return (
-    <div className="min-h-screen bg-[#FAF8F5] text-[#2C2C2C] lg:grid lg:grid-cols-[236px_minmax(0,1fr)]">
-      <aside className="hidden min-h-screen flex-col gap-[15px] border-r border-[#E8E3DD] bg-white px-[14px] pb-4 pt-[22px] lg:flex">
-        <SidebarContent submissionCount={submissionCount} />
-      </aside>
+    <div
+      className={`min-h-screen bg-[#FAF8F5] text-[#2C2C2C] ${
+        showNavigation ? 'lg:grid lg:grid-cols-[236px_minmax(0,1fr)]' : ''
+      }`}
+    >
+      {showNavigation && (
+        <aside className="hidden min-h-screen flex-col gap-[15px] border-r border-[#E8E3DD] bg-white px-[14px] pb-4 pt-[22px] lg:flex">
+          <SidebarContent submissionCount={submissionCount} />
+        </aside>
+      )}
 
       <div className="min-w-0">
-        <header className="flex h-[63px] items-center justify-between border-b border-[#E8E3DD] bg-white px-4 lg:px-8">
-          <button
-            type="button"
-            onClick={() => setMenuOpen((open) => !open)}
-            className="rounded-md p-2 text-[#722F2F] lg:hidden"
-            aria-expanded={menuOpen}
-            aria-label={menuOpen ? 'Close navigation' : 'Open navigation'}
+        <header
+          className={`flex h-[63px] items-center justify-between border-b border-[#E8E3DD] bg-white ${
+            showNavigation ? 'px-4 lg:px-8' : 'px-[30px]'
+          }`}
+        >
+          {showNavigation && (
+            <button
+              type="button"
+              onClick={() => setMenuOpen((open) => !open)}
+              className="rounded-md p-2 text-[#722F2F] lg:hidden"
+              aria-expanded={menuOpen}
+              aria-label={menuOpen ? 'Close navigation' : 'Open navigation'}
+            >
+              {menuOpen ? <X className="size-5" /> : <Menu className="size-5" />}
+            </button>
+          )}
+          <div
+            className={`items-center gap-2 font-switzer text-[13px] ${
+              showNavigation ? 'hidden lg:flex' : 'flex'
+            }`}
           >
-            {menuOpen ? <X className="size-5" /> : <Menu className="size-5" />}
-          </button>
-          <div className="hidden items-center gap-2 font-switzer text-[13px] lg:flex">
             <span className="text-[#4B5563]">Workspace</span>
             <span className="text-[#4B5563]">/</span>
-            <span className="font-semibold">Overview</span>
+            <span className="font-semibold">{breadcrumbLabel}</span>
           </div>
           <Link
             href="/"
@@ -217,7 +269,7 @@ export default function AdminShell({ children, submissionCount }) {
           </Link>
         </header>
 
-        {menuOpen && (
+        {showNavigation && menuOpen && (
           <aside className="absolute inset-x-0 top-[63px] z-40 flex max-h-[calc(100vh-63px)] flex-col gap-[15px] overflow-y-auto border-b border-[#E8E3DD] bg-white px-4 py-5 lg:hidden">
             <SidebarContent submissionCount={submissionCount} />
           </aside>

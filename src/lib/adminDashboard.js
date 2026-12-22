@@ -49,6 +49,8 @@ function shortId(id) {
   return String(id).slice(-4).toUpperCase();
 }
 
+export { formatSubmissionTime, shortId };
+
 export async function getAdminDashboardData() {
   const { db } = await import('@/prisma/db');
   const dayStart = new Date();
@@ -149,5 +151,45 @@ export async function getAdminDashboardData() {
       year: 'numeric',
       timeZone: 'Africa/Lagos',
     }).format(new Date()),
+  };
+}
+
+const submissionTypeConfig = {
+  prayer: {
+    collection: 'prayer_requests',
+    label: 'Prayer request',
+    prefix: 'PR',
+  },
+  volunteer: {
+    collection: 'volunteer_applications',
+    label: 'Volunteer application',
+    prefix: 'VA',
+  },
+  registration: {
+    collection: 'event_registrations',
+    label: 'Event registration',
+    prefix: 'ER',
+  },
+};
+
+export async function getAdminSubmission(id, type) {
+  const { db } = await import('@/prisma/db');
+  const config = submissionTypeConfig[type];
+
+  if (!config) return null;
+
+  const record = await db.orm[config.collection].where({ id }).first();
+
+  if (!record) return null;
+
+  return {
+    id: record.id,
+    type,
+    title: `${config.label} #${config.prefix}-${shortId(record.id)}`,
+    label: config.label,
+    date: formatSubmissionTime(record.createdAt),
+    tag: type === 'prayer' && record.isUrgent ? 'Urgent' : 'New',
+    urgent: type === 'prayer' ? record.isUrgent : false,
+    createdAt: record.createdAt,
   };
 }

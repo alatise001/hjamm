@@ -15,3 +15,40 @@ const years = [
 ];
 
 export { days, months, years };
+
+export function formatDate(value) {
+    return new Date(value).toLocaleDateString('en-GB', {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+    });
+}
+
+export function formatSubmissionTime(value) {
+    const date = new Date(value);
+    const today = new Date();
+    const startOfToday = new Date(
+        today.getFullYear(),
+        today.getMonth(),
+        today.getDate(),
+    );
+    const startOfYesterday = new Date(startOfToday);
+    startOfYesterday.setDate(startOfYesterday.getDate() - 1);
+
+    const timeFormat = {
+        hour: 'numeric',
+        minute: '2-digit',
+        hour12: true,
+        timeZone: 'Africa/Lagos',
+    };
+
+    if (date >= startOfToday) {
+        return `Today · ${new Intl.DateTimeFormat('en-US', timeFormat).format(date)}`;
+    }
+
+    if (date >= startOfYesterday) {
+        return `Yesterday · ${new Intl.DateTimeFormat('en-US', timeFormat).format(date)}`;
+    }
+
+    return formatDate(date);
+}

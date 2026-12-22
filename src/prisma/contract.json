@@ -112,6 +112,10 @@
               {
                 "name": "LITURGICAL",
                 "value": "LITURGICAL"
+              },
+              {
+                "name": "PRAYER",
+                "value": "PRAYER"
               }
             ]
           },
@@ -2795,7 +2799,8 @@
                         "RETREAT",
                         "CONVENTION",
                         "YOUTH",
-                        "LITURGICAL"
+                        "LITURGICAL",
+                        "PRAYER"
                       ]
                     },
                     "createdAt": {
@@ -3874,7 +3879,8 @@
                 "RETREAT",
                 "CONVENTION",
                 "YOUTH",
-                "LITURGICAL"
+                "LITURGICAL",
+                "PRAYER"
               ]
             },
             "ModerationStatus": {
@@ -3929,7 +3935,7 @@
         "kind": "mongo-database"
       }
     },
-    "storageHash": "3ee2a66e84f0caaa5b920e3e9130b969cde412a549715d066fde9f45988def0c"
+    "storageHash": "8dd8d96eb1289b4e804c2e3cc315a500de841d0bf6df39e0e09d37ca84f4328d"
   },
   "execution": {
     "executionHash": "99283aeb127bfba0877dc126a0713dc3c8ba25939bd485fcbda42b7e082f8682",

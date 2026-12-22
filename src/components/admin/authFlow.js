@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useActionState, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -8,6 +8,7 @@ import { ArrowLeft, Eye, EyeOff, LockKeyhole } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { devLogin } from '@/lib/devAuthActions';
 
 const copy = {
   signIn: {
@@ -108,10 +109,15 @@ function Field({ id, label, children }) {
   );
 }
 
-export default function AdminAuthFlow({ mode }) {
+export default function AdminAuthFlow({
+  mode,
+  devAuthEnabled = false,
+  devNext = '/admin/ministries',
+}) {
   const router = useRouter();
   const [showPassword, setShowPassword] = useState(false);
   const [passwordError, setPasswordError] = useState('');
+  const [devState, devAction, devPending] = useActionState(devLogin, null);
   const content = copy[mode];
 
   function handleResetRequest(event) {
@@ -207,6 +213,33 @@ export default function AdminAuthFlow({ mode }) {
               >
                 Sign in
               </Button>
+
+              {devAuthEnabled && (
+                <form action={devAction} className="flex flex-col gap-2">
+                  <input type="hidden" name="next" value={devNext} />
+                  <div className="flex items-center gap-2 rounded-[7px] bg-[#F7EFDB] px-3 py-2">
+                    <LockKeyhole
+                      aria-hidden="true"
+                      className="size-4 text-[#765318]"
+                    />
+                    <p className="font-switzer text-[11px] font-semibold leading-[15px] text-[#765318]">
+                      Demo mode: skip sign-in with a temporary admin session
+                    </p>
+                  </div>
+                  {devState?.message && (
+                    <p className="font-switzer text-[12px] text-[#8F2825]">
+                      {devState.message}
+                    </p>
+                  )}
+                  <Button
+                    type="submit"
+                    disabled={devPending}
+                    className="h-9 rounded-[7px] border border-[#E8E3DD] bg-white px-3 py-1.5 text-[12px] font-semibold normal-case text-[#722F2F]"
+                  >
+                    {devPending ? 'Signing in…' : 'Dev sign in'}
+                  </Button>
+                </form>
+              )}
 
               <p className="flex items-center gap-2 font-switzer text-[12px] font-semibold text-[#4B5563]">
                 <LockKeyhole aria-hidden="true" className="size-4 text-[#8B3A3A]" />
