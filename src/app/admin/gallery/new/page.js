@@ -1,6 +1,5 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
 import Link from 'next/link';
@@ -26,31 +25,13 @@ const DISPLAY_ORDER_OPTIONS = [
 ];
 
 export default function NewGalleryCollectionPage() {
-  const router = useRouter();
   const [name, setName] = useState('Advent gatherings');
   const [description, setDescription] = useState('Sample photos from Advent services and prayer gatherings.');
   const [displayOrder, setDisplayOrder] = useState('auto');
 
   async function handleSubmit(event) {
     event.preventDefault();
-
-    try {
-      const response = await fetch('/api/admin/gallery/collections', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, description, displayOrder }),
-      });
-
-      if (!response.ok) {
-        throw new Error('Failed to create collection');
-      }
-
-      const data = await response.json();
-      router.push(routes.adminGallery);
-    } catch (error) {
-      console.error('Create collection error:', error);
-      alert('Failed to create collection. Please try again.');
-    }
+    alert('Not connected yet');
   }
 
   return (
@@ -85,6 +66,7 @@ export default function NewGalleryCollectionPage() {
             <Button
               type="submit"
               form="new-collection-form"
+              disabled
               className="h-[38px] rounded-[7px] bg-admin-red px-[13px] font-switzer text-[13px] font-semibold leading-[18px] text-white"
             >
               Create collection

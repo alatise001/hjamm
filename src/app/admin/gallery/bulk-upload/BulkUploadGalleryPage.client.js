@@ -1,7 +1,6 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
-import { useState, useCallback, useRef, useEffect } from 'react';
+import { useState, useCallback, useRef } from 'react';
 
 import Link from 'next/link';
 import Image from 'next/image';
@@ -17,35 +16,12 @@ import {
 import { MoveLeft } from 'lucide-react';
 
 export default function BulkUploadGalleryPage() {
-  const router = useRouter();
   const [collections, setCollections] = useState([]);
   const [selectedCollection, setSelectedCollection] = useState('');
   const [files, setFiles] = useState([]);
   const [dragActive, setDragActive] = useState(false);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
   const fileInputRef = useRef(null);
-
-  useEffect(() => {
-    async function fetchCollections() {
-      try {
-        const response = await fetch(
-          '/api/admin/gallery/collections?simple=true'
-        );
-        if (response.ok) {
-          const data = await response.json();
-          setCollections(data);
-          if (data.length > 0) {
-            setSelectedCollection(data[0].id);
-          }
-        }
-      } catch (error) {
-        console.error('Failed to fetch collections:', error);
-      } finally {
-        setLoading(false);
-      }
-    }
-    fetchCollections();
-  }, []);
 
   function handleDrag(event) {
     event.preventDefault();
@@ -102,34 +78,7 @@ export default function BulkUploadGalleryPage() {
   }
 
   async function handleUpload() {
-    if (files.length === 0 || !selectedCollection) {
-      alert('Please select files and a collection.');
-      return;
-    }
-
-    try {
-      const formData = new FormData();
-      formData.append('collectionId', selectedCollection);
-
-      files.forEach((file, index) => {
-        formData.append('files', file.file);
-        formData.append(`captions[${index}]`, file.caption || '');
-      });
-
-      const response = await fetch('/api/admin/gallery/photos/bulk', {
-        method: 'POST',
-        body: formData,
-      });
-
-      if (!response.ok) {
-        throw new Error('Upload failed');
-      }
-
-      router.push(routes.adminGallery);
-    } catch (error) {
-      console.error('Upload error:', error);
-      alert('Upload failed. Please try again.');
-    }
+    alert('Not connected yet');
   }
 
   return (

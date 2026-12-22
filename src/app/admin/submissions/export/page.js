@@ -40,31 +40,7 @@ export default function ExportSubmissionsPage() {
   const [dateRange, setDateRange] = useState('all');
 
   async function handleDownload() {
-    const params = new URLSearchParams();
-    if (type !== 'all') params.set('tab', type);
-    if (status !== 'all') params.set('status', status);
-    if (dateRange !== 'all') params.set('dateRange', dateRange);
-
-    try {
-      const response = await fetch(`/api/admin/submissions/export?${params.toString()}`);
-
-      if (!response.ok) {
-        throw new Error('Export failed');
-      }
-
-      const blob = await response.blob();
-      const url = window.URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = 'submissions.csv';
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      window.URL.revokeObjectURL(url);
-    } catch (error) {
-      console.error('Export error:', error);
-      alert('Export failed. Please try again.');
-    }
+    alert('Not connected yet');
   }
 
   return (
@@ -98,6 +74,7 @@ export default function ExportSubmissionsPage() {
             </Button>
             <Button
               type="button"
+              disabled
               onClick={handleDownload}
               className="h-[38px] rounded-[7px] bg-admin-red px-[13px] font-switzer text-[13px] font-semibold leading-[18px] text-white"
             >
