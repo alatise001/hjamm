@@ -21,7 +21,6 @@ export async function requireUser() {
     } catch (e) {
       throw e;
     }
-    throw new Error('REDIRECT_TO_SIGN_IN');
   }
 
   let payload;
@@ -33,7 +32,6 @@ export async function requireUser() {
     } catch (e) {
       throw e;
     }
-    throw new Error('REDIRECT_TO_SIGN_IN');
   }
 
   const user = await db.orm.users.where({ email: payload.email }).first();
@@ -44,7 +42,6 @@ export async function requireUser() {
     } catch (e) {
       throw e;
     }
-    throw new Error('REDIRECT_TO_SIGN_IN');
   }
 
   const tokenVersion = user.tokenVersion ?? 0;
@@ -54,7 +51,6 @@ export async function requireUser() {
     } catch (e) {
       throw e;
     }
-    throw new Error('REDIRECT_TO_SIGN_IN');
   }
 
   return {
