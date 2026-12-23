@@ -1,5 +1,7 @@
 import { getAdminUsers } from '@/lib/adminAccess';
 import AccessTable from '@/components/admin/accessTable';
+import AdminAccessDenied from '@/components/admin/AdminAccessDenied';
+import { requireRole } from '@/lib/auth';
 
 export const metadata = {
   title: 'Access and roles | HJAMM Admin',
@@ -10,6 +12,8 @@ export const dynamic = 'force-dynamic';
 const ROLES = ['ADMIN', 'EDITOR'];
 
 export default async function AccessPage({ searchParams }) {
+  const result = await requireRole('ADMIN')();
+  if (result?.denied) return <AdminAccessDenied />;
   const params = await searchParams;
   const search = params.search ?? '';
   const role = ROLES.includes(params.role) ? params.role : '';

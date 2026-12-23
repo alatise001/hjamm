@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation';
 
 import EventActionResult from '@/components/admin/eventActionResult';
 import { getAdminEvent } from '@/lib/adminEvents';
+import { requireUser } from '@/lib/auth';
 
 export const dynamic = 'force-dynamic';
 
@@ -15,6 +16,7 @@ export async function generateMetadata({ params }) {
 }
 
 export default async function SavedEventPage({ params }) {
+  await requireUser();
   const { id } = await params;
   const event = await getAdminEvent(id);
 

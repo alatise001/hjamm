@@ -13,7 +13,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/components/ui/button'
+import { requireUser } from '@/lib/auth';
 
 export const dynamic = 'force-dynamic';
 
@@ -29,6 +30,7 @@ export async function generateMetadata({ params }) {
 }
 
 export default async function ManageGalleryCollectionPage({ params }) {
+  await requireUser();
   const { id } = await params;
   const collection = await getAdminCollection(id);
 
@@ -171,3 +173,6 @@ export default async function ManageGalleryCollectionPage({ params }) {
     </main>
   );
 }
+
+
+

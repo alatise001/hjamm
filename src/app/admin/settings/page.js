@@ -1,5 +1,7 @@
 import { getAdminSettings } from '@/lib/adminSettings';
 import SiteSettingsForm from '@/components/admin/siteSettingsForm';
+import AdminAccessDenied from '@/components/admin/AdminAccessDenied';
+import { requireRole } from '@/lib/auth';
 
 export const metadata = {
   title: 'Site settings | HJAMM Admin',
@@ -8,6 +10,8 @@ export const metadata = {
 export const dynamic = 'force-dynamic';
 
 export default async function SettingsPage({ searchParams }) {
+  const result = await requireRole('ADMIN')();
+  if (result?.denied) return <AdminAccessDenied />;
   const params = await searchParams;
   const saved = params.saved === 'true';
   const settings = await getAdminSettings();

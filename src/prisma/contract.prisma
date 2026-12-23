@@ -115,6 +115,7 @@ model User {
   role         Role
   isActive     Boolean
   lastLoginAt  DateTime?
+  tokenVersion Int?
   createdAt    DateTime  @onCreate(now())
   updatedAt    DateTime  @onCreate(now()) @onUpdate(now())
 
@@ -163,6 +164,18 @@ model AuditLog {
   @@index([userId, createdAt])
   @@index([entity, entityId])
   @@map("audit_logs")
+}
+
+// Rate-limit counters for sign-in and reset attempts.
+// One document per identifier (IP or hashed email) per window.
+model RateLimit {
+  id          ObjectId  @id @map("_id")
+  identifier  String    @unique
+  count       Int
+  windowStart DateTime
+  updatedAt   DateTime  @onCreate(now()) @onUpdate(now())
+
+  @@map("rate_limits")
 }
 
 // ---------------------------------------------------------------

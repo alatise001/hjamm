@@ -6,6 +6,7 @@ import AdminShell from '@/components/admin/adminShell';
 import EventBannerForm from '@/components/admin/eventBannerForm';
 import { getAdminDashboardData } from '@/lib/adminDashboard';
 import { getAdminEvent } from '@/lib/adminEvents';
+import { requireUser } from '@/lib/auth';
 
 export const dynamic = 'force-dynamic';
 
@@ -21,6 +22,7 @@ export async function generateMetadata({ params }) {
 }
 
 export default async function EventBannerPage({ params }) {
+  const user = await requireUser();
   const { id } = await params;
   const [event, dashboard] = await Promise.all([
     getAdminEvent(id),
@@ -30,7 +32,7 @@ export default async function EventBannerPage({ params }) {
   if (!event) notFound();
 
   return (
-    <AdminShell submissionCount={dashboard.metrics.newSubmissions}>
+    <AdminShell submissionCount={dashboard.metrics.newSubmissions} user={user}>
       <main className="px-4 py-6 sm:px-6 lg:px-8 lg:py-7">
         <div className="mx-auto max-w-[1020px]">
           <Link

@@ -1,5 +1,7 @@
 import AdminShell from '@/components/admin/adminShell';
+import { requireUser } from '@/lib/auth';
 
 export default async function MinistriesLayout({ children }) {
-  return <AdminShell>{children}</AdminShell>;
+  const user = await requireUser();
+  return <AdminShell user={user}>{children}</AdminShell>;
 }

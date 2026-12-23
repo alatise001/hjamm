@@ -1,3 +1,4 @@
+import { requestReset } from '@/lib/adminAuthActions';
 import AdminAuthFlow from '@/components/admin/authFlow';
 
 export const metadata = {
@@ -5,5 +6,5 @@ export const metadata = {
 };
 
 export default function AdminResetPasswordPage() {
-  return <AdminAuthFlow mode="resetPassword" />;
+  return <AdminAuthFlow mode="resetPassword" requestResetAction={requestReset} />;
 }

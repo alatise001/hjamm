@@ -1,14 +1,23 @@
 'use client';
 
 import { useEffect } from 'react';
+import { redirect } from 'next/navigation';
 import { AlertTriangle } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 
 export default function AdminError({ error, unstable_retry }) {
   useEffect(() => {
-    console.error('Unable to load the admin dashboard', error);
+    console.error('AdminError caught:', error?.digest, error?.message);
   }, [error]);
+
+  if (error?.message === 'REDIRECT_TO_SIGN_IN') {
+    redirect('/admin/sign-in');
+  }
+
+  if (error?.digest?.startsWith('NEXT_REDIRECT')) {
+    throw error;
+  }
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-[#FAF8F5] px-6">

@@ -85,7 +85,7 @@ const navigation = [
   },
 ];
 
-function SidebarContent({ submissionCount = 0 }) {
+function SidebarContent({ submissionCount = 0, user }) {
   const pathname = usePathname();
 
   return (
@@ -110,13 +110,18 @@ function SidebarContent({ submissionCount = 0 }) {
 
       <div className="h-px w-full bg-[#E8E3DD]" />
 
-      {navigation.map((section) => (
-        <nav key={section.label} aria-label={section.label} className="flex flex-col gap-[3px]">
-          <p className="px-2 pb-1 pt-px font-switzer text-[10px] font-semibold tracking-[1px] text-[#4B5563]">
-            {section.label}
-          </p>
-          {section.items.map((item) => {
-const active =
+      {navigation.map((section) => {
+        const items = user && user.role === 'ADMIN'
+          ? section.items
+          : section.items.filter((item) => item.href !== '/admin/settings' && item.href !== '/admin/access' && item.href !== '/admin/deleted');
+        if (items.length === 0) return null;
+        return (
+          <nav key={section.label} aria-label={section.label} className="flex flex-col gap-[3px]">
+            <p className="px-2 pb-1 pt-px font-switzer text-[10px] font-semibold tracking-[1px] text-[#4B5563]">
+              {section.label}
+            </p>
+            {items.map((item) => {
+              const active =
                 item.href === '/admin'
                   ? pathname === '/admin'
                   : item.href === '/admin/team'
@@ -125,35 +130,36 @@ const active =
                       pathname === '/admin/testimonials'
                     : pathname === item.href ||
                       pathname.startsWith(`${item.href}/`);
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                aria-current={active ? 'page' : undefined}
-                className={`flex items-center gap-2 rounded-[6px] px-2 py-[7px] font-switzer text-[12px] transition-colors ${
-                  active
-                    ? 'bg-[#F6EAE7] font-semibold text-[#722F2F]'
-                    : 'text-[#2C2C2C] hover:bg-[#F5F1ED]'
-                }`}
-              >
-                <Image
-                  src={item.icon}
-                  alt=""
-                  width={16}
-                  height={16}
-                  className="size-4"
-                />
-                <span className="min-w-0 flex-1">{item.label}</span>
-                {item.count && submissionCount > 0 && (
-                  <span className="rounded-full bg-[#F6EAE7] px-2 py-[3px] font-semibold text-[11px] leading-[15px] text-[#722F2F]">
-                    {submissionCount}
-                  </span>
-                )}
-              </Link>
-            );
-          })}
-        </nav>
-      ))}
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  aria-current={active ? 'page' : undefined}
+                  className={`flex items-center gap-2 rounded-[6px] px-2 py-[7px] font-switzer text-[12px] transition-colors ${
+                    active
+                      ? 'bg-[#F6EAE7] font-semibold text-[#722F2F]'
+                      : 'text-[#2C2C2C] hover:bg-[#F5F1ED]'
+                  }`}
+                >
+                  <Image
+                    src={item.icon}
+                    alt=""
+                    width={16}
+                    height={16}
+                    className="size-4"
+                  />
+                  <span className="min-w-0 flex-1">{item.label}</span>
+                  {item.count && submissionCount > 0 && (
+                    <span className="rounded-full bg-[#F6EAE7] px-2 py-[3px] font-semibold text-[11px] leading-[15px] text-[#722F2F]">
+                      {submissionCount}
+                    </span>
+                  )}
+                </Link>
+              );
+            })}
+          </nav>
+        );
+      })}
 
       <div className="flex-1" />
       <div className="h-px w-full bg-[#E8E3DD]" />
@@ -187,6 +193,7 @@ export default function AdminShell({
   children,
   submissionCount,
   showNavigation = true,
+  user,
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const pathname = usePathname();
@@ -222,7 +229,7 @@ export default function AdminShell({
     >
       {showNavigation && (
         <aside className="hidden min-h-screen flex-col gap-[15px] border-r border-[#E8E3DD] bg-white px-[14px] pb-4 pt-[22px] lg:flex">
-          <SidebarContent submissionCount={submissionCount} />
+            <SidebarContent submissionCount={submissionCount} user={user} />
         </aside>
       )}
 
@@ -271,7 +278,7 @@ export default function AdminShell({
 
         {showNavigation && menuOpen && (
           <aside className="absolute inset-x-0 top-[63px] z-40 flex max-h-[calc(100vh-63px)] flex-col gap-[15px] overflow-y-auto border-b border-[#E8E3DD] bg-white px-4 py-5 lg:hidden">
-            <SidebarContent submissionCount={submissionCount} />
+          <SidebarContent submissionCount={submissionCount} user={user} />
           </aside>
         )}
 

@@ -8,6 +8,8 @@ import SectionCard from '@/components/admin/sectionCard';
 import DetailField from '@/components/admin/detailField';
 import Callout from '@/components/admin/callout';
 import SubmissionActions from '@/components/admin/submissionActions';
+import AdminAccessDenied from '@/components/admin/AdminAccessDenied';
+import { requireRole } from '@/lib/auth';
 
 export const dynamic = 'force-dynamic';
 
@@ -23,6 +25,8 @@ export async function generateMetadata({ params }) {
 }
 
 export default async function SubmissionDetailPage({ params }) {
+  const result = await requireRole('ADMIN')();
+  if (result?.denied) return <AdminAccessDenied />;
   const { id } = await params;
   const submission = await getSubmission(id);
 

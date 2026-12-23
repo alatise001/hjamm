@@ -17,9 +17,9 @@ import type {
 } from '@prisma/orm-mongo/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'8dd8d96eb1289b4e804c2e3cc315a500de841d0bf6df39e0e09d37ca84f4328d'>;
+  StorageHashBase<'5f48fd000636a65034944f56669c04c903255c47113adf4b0681e8b6288958f8'>;
 export type ExecutionHash =
-  ExecutionHashBase<'99283aeb127bfba0877dc126a0713dc3c8ba25939bd485fcbda42b7e082f8682'>;
+  ExecutionHashBase<'1816907b140f3ab1c2ce79af76d339a7c7aed932fa1a654cfb23240cd15dbb63'>;
 export type ProfileHash =
   ProfileHashBase<'67feb08173c52ded68d78fc12ab21d028c4bb9a0b90d162f518e67a8bad4c589'>;
 
@@ -256,6 +256,14 @@ export namespace Models {
     handledBy: unbound_User | null;
     readonly [RelationKeys]?: 'handledBy';
   };
+  export type unbound_RateLimit = {
+    count: FieldOutputTypes['__unbound__']['RateLimit']['count'];
+    id: FieldOutputTypes['__unbound__']['RateLimit']['id'];
+    identifier: FieldOutputTypes['__unbound__']['RateLimit']['identifier'];
+    updatedAt: FieldOutputTypes['__unbound__']['RateLimit']['updatedAt'];
+    windowStart: FieldOutputTypes['__unbound__']['RateLimit']['windowStart'];
+    readonly [RelationKeys]?: never;
+  };
   export type unbound_ScheduleEntry = {
     createdAt: FieldOutputTypes['__unbound__']['ScheduleEntry']['createdAt'];
     daysOfWeek: FieldOutputTypes['__unbound__']['ScheduleEntry']['daysOfWeek'];
@@ -323,6 +331,7 @@ export namespace Models {
     name: FieldOutputTypes['__unbound__']['User']['name'];
     passwordHash: FieldOutputTypes['__unbound__']['User']['passwordHash'];
     role: FieldOutputTypes['__unbound__']['User']['role'];
+    tokenVersion: FieldOutputTypes['__unbound__']['User']['tokenVersion'];
     updatedAt: FieldOutputTypes['__unbound__']['User']['updatedAt'];
     username: FieldOutputTypes['__unbound__']['User']['username'];
     auditLogs: unbound_AuditLog[];
@@ -366,6 +375,7 @@ export declare const models: {
     PasswordResetToken: Models.unbound_PasswordResetToken;
     PrayerLine: Models.unbound_PrayerLine;
     PrayerRequest: Models.unbound_PrayerRequest;
+    RateLimit: Models.unbound_RateLimit;
     ScheduleEntry: Models.unbound_ScheduleEntry;
     SiteSettings: Models.unbound_SiteSettings;
     TeamMember: Models.unbound_TeamMember;
@@ -864,6 +874,40 @@ type ContractBase = Omit<
                 readonly validationLevel: 'strict';
               };
             };
+            readonly rate_limits: {
+              readonly indexes: readonly [
+                {
+                  readonly keys: readonly [{ readonly direction: 1; readonly field: 'identifier' }];
+                  readonly kind: 'mongo-index';
+                  readonly name: 'identifier_1';
+                  readonly unique: true;
+                },
+              ];
+              readonly kind: 'mongo-collection';
+              readonly validator: {
+                readonly jsonSchema: {
+                  readonly additionalProperties: false;
+                  readonly bsonType: 'object';
+                  readonly properties: {
+                    readonly _id: { readonly bsonType: 'objectId' };
+                    readonly count: { readonly bsonType: 'int' };
+                    readonly identifier: { readonly bsonType: 'string' };
+                    readonly updatedAt: { readonly bsonType: 'date' };
+                    readonly windowStart: { readonly bsonType: 'date' };
+                  };
+                  readonly required: readonly [
+                    '_id',
+                    'count',
+                    'identifier',
+                    'updatedAt',
+                    'windowStart',
+                  ];
+                };
+                readonly kind: 'mongo-validator';
+                readonly validationAction: 'error';
+                readonly validationLevel: 'strict';
+              };
+            };
             readonly schedule_entries: {
               readonly kind: 'mongo-collection';
               readonly validator: {
@@ -1036,6 +1080,7 @@ type ContractBase = Omit<
                       readonly bsonType: 'string';
                       readonly enum: readonly ['ADMIN', 'EDITOR'];
                     };
+                    readonly tokenVersion: { readonly bsonType: readonly ['null', 'int'] };
                     readonly updatedAt: { readonly bsonType: 'date' };
                     readonly username: { readonly bsonType: readonly ['null', 'string'] };
                   };
@@ -1136,6 +1181,10 @@ type ContractBase = Omit<
     readonly prayer_requests: {
       readonly namespace: '__unbound__' & NamespaceId;
       readonly model: 'PrayerRequest';
+    };
+    readonly rate_limits: {
+      readonly namespace: '__unbound__' & NamespaceId;
+      readonly model: 'RateLimit';
     };
     readonly schedule_entries: {
       readonly namespace: '__unbound__' & NamespaceId;
@@ -1936,6 +1985,41 @@ type ContractBase = Omit<
               };
             };
           };
+          readonly RateLimit: {
+            readonly fields: {
+              readonly count: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/int32@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/objectId@1' };
+              };
+              readonly identifier: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/string@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/date@1' };
+              };
+              readonly windowStart: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/date@1' };
+              };
+            };
+            readonly relations: Record<string, never>;
+            readonly storage: {
+              readonly collection: 'rate_limits';
+              readonly fields: {
+                readonly count: { readonly field: 'count' };
+                readonly id: { readonly field: '_id' };
+                readonly identifier: { readonly field: 'identifier' };
+                readonly updatedAt: { readonly field: 'updatedAt' };
+                readonly windowStart: { readonly field: 'windowStart' };
+              };
+            };
+          };
           readonly ScheduleEntry: {
             readonly fields: {
               readonly createdAt: {
@@ -2241,6 +2325,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/string@1' };
               };
+              readonly tokenVersion: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/int32@1' };
+              };
               readonly updatedAt: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/date@1' };
@@ -2318,6 +2406,7 @@ type ContractBase = Omit<
                 readonly name: { readonly field: 'name' };
                 readonly passwordHash: { readonly field: 'passwordHash' };
                 readonly role: { readonly field: 'role' };
+                readonly tokenVersion: { readonly field: 'tokenVersion' };
                 readonly updatedAt: { readonly field: 'updatedAt' };
                 readonly username: { readonly field: 'username' };
               };
@@ -2650,6 +2739,15 @@ type ContractBase = Omit<
           readonly ref: {
             readonly entry: 'prayer_requests';
             readonly field: 'createdAt';
+            readonly namespace: '__unbound__';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'timestampNow'; readonly kind: 'generator' };
+          readonly onUpdate: { readonly id: 'timestampNow'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'rate_limits';
+            readonly field: 'updatedAt';
             readonly namespace: '__unbound__';
           };
         },

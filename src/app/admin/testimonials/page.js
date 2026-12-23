@@ -1,5 +1,6 @@
 import { getAdminTestimonials } from '@/lib/adminTeam';
 import TestimonialsList from '@/components/admin/testimonialsList';
+import { requireUser } from '@/lib/auth';
 
 export const metadata = {
   title: 'Testimonials | HJAMM Admin',
@@ -8,6 +9,7 @@ export const metadata = {
 export const dynamic = 'force-dynamic';
 
 export default async function TestimonialsPage() {
+  await requireUser();
   const { pending, published } = await getAdminTestimonials();
 
   return (

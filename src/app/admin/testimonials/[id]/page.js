@@ -3,10 +3,12 @@ import { notFound } from 'next/navigation';
 import { routes } from '@/routes';
 import { getAdminTestimonial } from '@/lib/adminTeam';
 import ReviewTestimonialForm from '@/components/admin/reviewTestimonialForm';
+import { requireUser } from '@/lib/auth';
 
 export const dynamic = 'force-dynamic';
 
 export default async function ReviewTestimonialPage({ params }) {
+  await requireUser();
   const { id } = await params;
   const testimonial = await getAdminTestimonial(id);
 

@@ -1,5 +1,6 @@
 import { getAdminScheduleEntries } from '@/lib/adminLiturgicalSessions';
 import LiturgicalSessionsInbox from '@/components/admin/liturgicalSessionsInbox';
+import { requireUser } from '@/lib/auth';
 
 export const metadata = {
   title: 'Liturgical schedule | HJAMM Admin',
@@ -11,6 +12,7 @@ const TABS = ['all', 'recurring', 'one-time'];
 const STATUSES = ['all', 'published', 'draft'];
 
 export default async function LiturgicalSchedulePage({ searchParams }) {
+  await requireUser();
   const params = await searchParams;
   const tab = TABS.includes(params.tab) ? params.tab : 'all';
   const status = STATUSES.includes(params.status) ? params.status : 'all';

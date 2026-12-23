@@ -1,24 +1,89 @@
-import { cookies } from 'next/headers';
-import jwt from 'jsonwebtoken';
+import "server-only";
 
-export async function assertAdminSession() {
+import { cookies } from 'next/headers';
+import { redirect } from 'next/navigation';
+import { getCoreEnv } from '@/lib/env';
+import { signToken, verifyToken } from '@/lib/authToken';
+import { db } from '@/prisma/db';
+import { logServerError } from '@/lib/errors';
+
+const COOKIE_NAME = 'admin_session';
+const SESSION_MAX_AGE_SECONDS = 86400; // 1 day
+
+export async function requireUser() {
+  const env = getCoreEnv();
   const cookieStore = await cookies();
-  const token = cookieStore.get('admin_session')?.value;
+  const token = cookieStore.get(COOKIE_NAME)?.value;
 
   if (!token) {
-    throw new Error('Admin session required');
+    throw new Error('REDIRECT_TO_SIGN_IN');
   }
 
   let payload;
   try {
-    payload = jwt.verify(token, process.env.JWT_SECRET || 'hjamm-dev-secret');
+    payload = await verifyToken({ token, secret: env.JWT_SECRET });
   } catch {
-    throw new Error('Invalid admin session');
+    throw new Error('REDIRECT_TO_SIGN_IN');
   }
 
-  if (payload.role !== 'ADMIN' && payload.role !== 'EDITOR') {
-    throw new Error('Forbidden');
+  const user = await db.orm.users.where({ email: payload.email }).first();
+
+  if (!user || !user.isActive) {
+    throw new Error('REDIRECT_TO_SIGN_IN');
   }
 
-  return payload;
+  const tokenVersion = user.tokenVersion ?? 0;
+  if (Number(payload.tokenVersion) !== tokenVersion) {
+    throw new Error('REDIRECT_TO_SIGN_IN');
+  }
+
+  return {
+    id: user.id,
+    email: user.email,
+    username: user.username,
+    name: user.name,
+    role: user.role,
+    isActive: user.isActive,
+    tokenVersion,
+  };
+}
+
+export function requireRole(role) {
+  return async function requireUserWithRole() {
+    const user = await requireUser();
+    if (user.role !== role) {
+      return { denied: true };
+    }
+    return user;
+  };
+}
+
+export async function setSessionCookie({ email, tokenVersion }) {
+  const env = getCoreEnv();
+  const token = await signToken({
+    email,
+    tokenVersion,
+    secret: env.JWT_SECRET,
+    expiresInSeconds: SESSION_MAX_AGE_SECONDS,
+  });
+
+  const cookieStore = await cookies();
+  cookieStore.set(COOKIE_NAME, token, {
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: env.NODE_ENV === 'production',
+    maxAge: SESSION_MAX_AGE_SECONDS,
+    path: '/',
+  });
+}
+
+export async function clearSessionCookie() {
+  const cookieStore = await cookies();
+  cookieStore.set(COOKIE_NAME, '', {
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: process.env.NODE_ENV === 'production',
+    maxAge: 0,
+    path: '/',
+  });
 }

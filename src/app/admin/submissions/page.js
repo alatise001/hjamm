@@ -1,5 +1,7 @@
 import { getSubmissions } from '@/lib/adminSubmissions';
 import SubmissionsInbox from '@/components/admin/submissionsInbox';
+import AdminAccessDenied from '@/components/admin/AdminAccessDenied';
+import { requireRole } from '@/lib/auth';
 
 export const metadata = {
   title: 'Submissions inbox | HJAMM Admin',
@@ -12,6 +14,8 @@ const STATUSES = ['all', 'new', 'urgent'];
 const URGENCIES = ['all', 'urgent'];
 
 export default async function SubmissionsPage({ searchParams }) {
+  const result = await requireRole('ADMIN')();
+  if (result?.denied) return <AdminAccessDenied />;
   const params = await searchParams;
   const tab = TABS.includes(params.tab) ? params.tab : 'all';
   const status = STATUSES.includes(params.status) ? params.status : 'all';

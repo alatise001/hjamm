@@ -1,5 +1,6 @@
 import { getDeletedRecords } from '@/lib/adminDeleted';
 import DeletedTable from '@/components/admin/deletedTable';
+import { requireUser } from '@/lib/auth';
 
 export const metadata = {
   title: 'Recently deleted | HJAMM Admin',
@@ -18,6 +19,7 @@ const CONTENT_TYPES = [
 ];
 
 export default async function DeletedPage({ searchParams }) {
+  await requireUser();
   const params = await searchParams;
   const search = params.search ?? '';
   const type = CONTENT_TYPES.includes(params.type) ? params.type : '';

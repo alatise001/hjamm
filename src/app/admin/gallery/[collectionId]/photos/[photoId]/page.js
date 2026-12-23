@@ -7,6 +7,7 @@ import PageHeader from '@/components/admin/pageHeader';
 import SectionCard from '@/components/admin/sectionCard';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
+import { requireUser } from '@/lib/auth';
 
 export const dynamic = 'force-dynamic';
 
@@ -22,6 +23,7 @@ export async function generateMetadata({ params }) {
 }
 
 export default async function EditGalleryPhotoPage({ params }) {
+  await requireUser();
   const { collectionId, photoId } = await params;
   const collection = await getAdminCollection(collectionId);
   const photo = await getAdminPhoto(photoId);

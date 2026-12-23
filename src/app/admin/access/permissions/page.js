@@ -3,6 +3,8 @@ import { ArrowLeft } from 'lucide-react';
 
 import { routes } from '@/routes';
 import PermissionsMatrix from '@/components/admin/permissionsMatrix';
+import AdminAccessDenied from '@/components/admin/AdminAccessDenied';
+import { requireRole } from '@/lib/auth';
 
 export const metadata = {
   title: 'Role permissions | HJAMM Admin',
@@ -10,7 +12,9 @@ export const metadata = {
 
 export const dynamic = 'force-dynamic';
 
-export default function RolePermissionsPage() {
+export default async function RolePermissionsPage() {
+  const result = await requireRole('ADMIN')();
+  if (result?.denied) return <AdminAccessDenied />;
   return (
     <main className="px-4 py-6 sm:px-6 lg:px-8 lg:py-7">
       <div className="mx-auto max-w-[1020px]">

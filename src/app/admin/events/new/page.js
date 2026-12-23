@@ -4,6 +4,7 @@ import { ArrowLeft } from 'lucide-react';
 import AdminShell from '@/components/admin/adminShell';
 import EventForm from '@/components/admin/eventForm';
 import { getAdminDashboardData } from '@/lib/adminDashboard';
+import { requireUser } from '@/lib/auth';
 
 export const metadata = {
   title: 'New event | HJAMM Admin',
@@ -12,10 +13,11 @@ export const metadata = {
 export const dynamic = 'force-dynamic';
 
 export default async function NewEventPage() {
+  const user = await requireUser();
   const dashboard = await getAdminDashboardData();
 
   return (
-    <AdminShell submissionCount={dashboard.metrics.newSubmissions}>
+    <AdminShell submissionCount={dashboard.metrics.newSubmissions} user={user}>
       <main className="px-4 py-6 sm:px-6 lg:px-8 lg:py-7">
         <div className="mx-auto max-w-[1020px]">
           <Link

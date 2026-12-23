@@ -1,5 +1,6 @@
 import { getAdminPrayerLines } from '@/lib/adminPrayerLines';
 import PrayerLinesInbox from '@/components/admin/prayerLinesInbox';
+import { requireUser } from '@/lib/auth';
 
 export const metadata = {
   title: 'Prayer lines | HJAMM Admin',
@@ -10,6 +11,7 @@ export const dynamic = 'force-dynamic';
 const AVAILABILITIES = ['all', 'active', 'inactive'];
 
 export default async function PrayerLinesPage({ searchParams }) {
+  await requireUser();
   const params = await searchParams;
   const availability = AVAILABILITIES.includes(params.availability)
     ? params.availability

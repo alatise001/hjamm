@@ -112,16 +112,19 @@ export default function AdminAuthFlow({
   mode,
   devAuthEnabled = false,
   devNext = '/admin/ministries',
+  signInAction,
+  requestResetAction,
+  setPasswordAction,
+  initialToken = '',
+  initialEmail = '',
 }) {
   const router = useRouter();
   const [showPassword, setShowPassword] = useState(false);
   const [passwordError, setPasswordError] = useState('');
+  const [signInState, boundSignInAction] = useActionState(signInAction || (() => null), null);
+  const [requestResetState, boundRequestResetAction] = useActionState(requestResetAction || (() => null), null);
+  const [setPasswordState, boundSetPasswordAction] = useActionState(setPasswordAction || (() => null), null);
   const content = copy[mode];
-
-  function handleResetRequest(event) {
-    event.preventDefault();
-    router.push('/admin/check-email');
-  }
 
   function handleSetPassword(event) {
     event.preventDefault();
@@ -155,9 +158,18 @@ export default function AdminAuthFlow({
 
           {mode === 'signIn' && (
             <form
+              action={boundSignInAction}
               className="mt-5 flex flex-col gap-4"
-              onSubmit={(event) => event.preventDefault()}
             >
+              {signInState && !signInState.ok && (
+                <p
+                  id="signin-error"
+                  role="alert"
+                  className="font-switzer text-[12px] text-red-700"
+                >
+                  {signInState.message}
+                </p>
+              )}
               <Field id="work-email" label="Work email">
                 <Input
                   id="work-email"
@@ -223,9 +235,26 @@ export default function AdminAuthFlow({
 
           {mode === 'resetPassword' && (
             <form
+              action={boundRequestResetAction}
               className="mt-5 flex flex-col gap-5"
-              onSubmit={handleResetRequest}
             >
+              {requestResetState && !requestResetState.ok && (
+                <p
+                  id="reset-error"
+                  role="alert"
+                  className="font-switzer text-[12px] text-red-700"
+                >
+                  {requestResetState.message}
+                </p>
+              )}
+              {requestResetState && requestResetState.ok && (
+                <p
+                  id="reset-success"
+                  className="font-switzer text-[12px] text-green-700"
+                >
+                  {requestResetState.message}
+                </p>
+              )}
               <Field id="reset-email" label="Work email">
                 <Input
                   id="reset-email"
@@ -270,9 +299,36 @@ export default function AdminAuthFlow({
 
           {mode === 'setPassword' && (
             <form
+              action={boundSetPasswordAction}
               className="mt-5 flex flex-col gap-4"
-              onSubmit={handleSetPassword}
             >
+              <input
+                type="hidden"
+                name="token"
+                defaultValue={initialToken}
+              />
+              <input
+                type="hidden"
+                name="email"
+                defaultValue={initialEmail}
+              />
+              {setPasswordState && !setPasswordState.ok && (
+                <p
+                  id="setpassword-error"
+                  role="alert"
+                  className="font-switzer text-[12px] text-red-700"
+                >
+                  {setPasswordState.message}
+                </p>
+              )}
+              {setPasswordState && setPasswordState.ok && (
+                <p
+                  id="setpassword-success"
+                  className="font-switzer text-[12px] text-green-700"
+                >
+                  {setPasswordState.message}
+                </p>
+              )}
               <Field id="new-password" label="New password">
                 <Input
                   id="new-password"

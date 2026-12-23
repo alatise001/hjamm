@@ -16,6 +16,7 @@ import SubmittedPhotoCard from '@/components/admin/submittedPhotoCard';
 import EmptyState from '@/components/admin/emptyState';
 import Callout from '@/components/admin/callout';
 import { Button } from '@/components/ui/button';
+import { requireUser } from '@/lib/auth';
 
 export const metadata = {
   title: 'Gallery | HJAMM Admin',
@@ -24,6 +25,7 @@ export const metadata = {
 export const dynamic = 'force-dynamic';
 
 export default async function GalleryPage({ searchParams }) {
+  await requireUser();
   const params = await searchParams;
   const tab = params.tab === 'submitted' ? 'submitted' : 'collections';
   const search = params.search ?? '';

@@ -10,6 +10,7 @@ import PageHeader from '@/components/admin/pageHeader';
 import SectionCard from '@/components/admin/sectionCard';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
+import { requireUser } from '@/lib/auth';
 import {
   Select,
   SelectContent,
@@ -30,6 +31,7 @@ export async function generateMetadata({ params }) {
 }
 
 export default async function ReviewSubmittedPhotoPage({ params }) {
+  await requireUser();
   const { id } = await params;
   const photo = await getSubmittedPhoto(id);
   const collections = await getAdminCollections({ simple: true });

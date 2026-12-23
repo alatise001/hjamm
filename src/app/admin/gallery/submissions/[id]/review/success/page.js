@@ -2,6 +2,7 @@ import Link from 'next/link';
 
 import { routes } from '@/routes';
 import { getAdminPhoto } from '@/lib/adminGallery';
+import { requireUser } from '@/lib/auth';
 
 export const dynamic = 'force-dynamic';
 
@@ -17,6 +18,7 @@ export async function generateMetadata({ params, searchParams }) {
 }
 
 export default async function GalleryActionSuccessPage({ params, searchParams }) {
+  await requireUser();
   const { id } = await params;
   const paramsObj = await searchParams;
   const action = paramsObj.get('action') || 'approved';

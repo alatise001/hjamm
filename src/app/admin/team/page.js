@@ -1,5 +1,6 @@
 import TeamInbox from '@/components/admin/teamInbox';
 import { getAdminTeam } from '@/lib/adminTeam';
+import { requireUser } from '@/lib/auth';
 
 export const metadata = {
   title: 'Team and testimonials | HJAMM Admin',
@@ -11,6 +12,7 @@ const TABS = ['leadership', 'testimonials'];
 const ORDERS = ['default', 'name-asc', 'name-desc', 'newest'];
 
 export default async function TeamPage({ searchParams }) {
+  await requireUser();
   const params = await searchParams;
   const tab = TABS.includes(params.tab) ? params.tab : 'leadership';
   const order = ORDERS.includes(params.order) ? params.order : 'default';

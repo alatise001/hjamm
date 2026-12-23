@@ -1,5 +1,6 @@
 import { getAdminBooks } from '@/lib/adminBooks';
 import BooksInbox from '@/components/admin/booksInbox';
+import { requireUser } from '@/lib/auth';
 
 export const metadata = {
   title: 'Books | HJAMM Admin',
@@ -11,6 +12,7 @@ const TABS = ['all', 'visible', 'hidden'];
 const ORDERS = ['default', 'title-asc'];
 
 export default async function BooksPage({ searchParams }) {
+  await requireUser();
   const params = await searchParams;
   const tab = TABS.includes(params.tab) ? params.tab : 'all';
   const status = TABS.includes(params.status) ? params.status : 'all';

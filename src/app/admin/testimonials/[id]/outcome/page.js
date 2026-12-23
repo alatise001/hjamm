@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation';
 
 import TestimonialActionResult from '@/components/admin/testimonialActionResult';
 import { getAdminTestimonial } from '@/lib/adminTeam';
+import { requireUser } from '@/lib/auth';
 
 export const dynamic = 'force-dynamic';
 
@@ -20,6 +21,7 @@ export default async function TestimonialOutcomePage({
   params,
   searchParams,
 }) {
+  await requireUser();
   const { id } = await params;
   const { notice = 'approved' } = await searchParams;
   const testimonial = await getAdminTestimonial(id);

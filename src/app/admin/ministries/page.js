@@ -1,5 +1,6 @@
 import { getAdminMinistries } from '@/lib/adminMinistries';
 import MinistriesInbox from '@/components/admin/ministriesInbox';
+import { requireUser } from '@/lib/auth';
 
 export const metadata = {
   title: 'Ministries | HJAMM Admin',
@@ -10,6 +11,7 @@ export const dynamic = 'force-dynamic';
 const VISIBILITIES = ['all', 'visible', 'hidden'];
 
 export default async function MinistriesPage({ searchParams }) {
+  await requireUser();
   const params = await searchParams;
   const visibility = VISIBILITIES.includes(params.visibility)
     ? params.visibility
