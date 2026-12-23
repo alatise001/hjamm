@@ -1,0 +1,470 @@
+[
+  {
+    "id": "validator.events.update",
+    "label": "Update validator on events (added: bannerPublicId)",
+    "operationClass": "widening",
+    "precheck": [
+      {
+        "description": "collection events exists",
+        "source": {
+          "kind": "listCollections"
+        },
+        "filter": {
+          "kind": "field",
+          "field": "name",
+          "op": "$eq",
+          "value": "events"
+        },
+        "expect": "exists",
+        "object": "collection \"events\""
+      },
+      {
+        "description": "every document in events fits the new validator",
+        "source": {
+          "collection": "events",
+          "command": {
+            "kind": "rawAggregate",
+            "collection": "events",
+            "pipeline": [
+              {
+                "$match": {
+                  "$nor": [
+                    {
+                      "$jsonSchema": {
+                        "additionalProperties": false,
+                        "bsonType": "object",
+                        "properties": {
+                          "_id": {
+                            "bsonType": "objectId"
+                          },
+                          "bannerImageUrl": {
+                            "bsonType": [
+                              "null",
+                              "string"
+                            ]
+                          },
+                          "bannerPublicId": {
+                            "bsonType": [
+                              "null",
+                              "string"
+                            ]
+                          },
+                          "capacity": {
+                            "bsonType": [
+                              "null",
+                              "int"
+                            ]
+                          },
+                          "category": {
+                            "bsonType": "string",
+                            "enum": [
+                              "WORKSHOP",
+                              "RETREAT",
+                              "CONVENTION",
+                              "YOUTH",
+                              "LITURGICAL",
+                              "PRAYER"
+                            ]
+                          },
+                          "createdAt": {
+                            "bsonType": "date"
+                          },
+                          "currency": {
+                            "bsonType": "string"
+                          },
+                          "deletedAt": {
+                            "bsonType": [
+                              "null",
+                              "date"
+                            ]
+                          },
+                          "description": {
+                            "bsonType": "string"
+                          },
+                          "endDate": {
+                            "bsonType": [
+                              "null",
+                              "date"
+                            ]
+                          },
+                          "fee": {
+                            "bsonType": [
+                              "null",
+                              "double"
+                            ]
+                          },
+                          "publishedAt": {
+                            "bsonType": [
+                              "null",
+                              "date"
+                            ]
+                          },
+                          "registrationUrl": {
+                            "bsonType": [
+                              "null",
+                              "string"
+                            ]
+                          },
+                          "slug": {
+                            "bsonType": "string"
+                          },
+                          "startDate": {
+                            "bsonType": "date"
+                          },
+                          "status": {
+                            "bsonType": "string",
+                            "enum": [
+                              "DRAFT",
+                              "PUBLISHED",
+                              "ARCHIVED"
+                            ]
+                          },
+                          "summary": {
+                            "bsonType": [
+                              "null",
+                              "string"
+                            ]
+                          },
+                          "title": {
+                            "bsonType": "string"
+                          },
+                          "updatedAt": {
+                            "bsonType": "date"
+                          },
+                          "venue": {
+                            "bsonType": [
+                              "null",
+                              "string"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "_id",
+                          "category",
+                          "createdAt",
+                          "currency",
+                          "description",
+                          "slug",
+                          "startDate",
+                          "status",
+                          "title",
+                          "updatedAt"
+                        ]
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "$limit": 1
+              }
+            ]
+          },
+          "meta": {
+            "target": "mongo",
+            "storageHash": "",
+            "lane": "mongo-raw"
+          }
+        },
+        "filter": {
+          "kind": "exists",
+          "field": "_id",
+          "exists": true
+        },
+        "expect": "notExists"
+      }
+    ],
+    "execute": [
+      {
+        "description": "modify events",
+        "command": {
+          "kind": "collMod",
+          "collection": "events",
+          "validator": {
+            "$jsonSchema": {
+              "additionalProperties": false,
+              "bsonType": "object",
+              "properties": {
+                "_id": {
+                  "bsonType": "objectId"
+                },
+                "bannerImageUrl": {
+                  "bsonType": [
+                    "null",
+                    "string"
+                  ]
+                },
+                "bannerPublicId": {
+                  "bsonType": [
+                    "null",
+                    "string"
+                  ]
+                },
+                "capacity": {
+                  "bsonType": [
+                    "null",
+                    "int"
+                  ]
+                },
+                "category": {
+                  "bsonType": "string",
+                  "enum": [
+                    "WORKSHOP",
+                    "RETREAT",
+                    "CONVENTION",
+                    "YOUTH",
+                    "LITURGICAL",
+                    "PRAYER"
+                  ]
+                },
+                "createdAt": {
+                  "bsonType": "date"
+                },
+                "currency": {
+                  "bsonType": "string"
+                },
+                "deletedAt": {
+                  "bsonType": [
+                    "null",
+                    "date"
+                  ]
+                },
+                "description": {
+                  "bsonType": "string"
+                },
+                "endDate": {
+                  "bsonType": [
+                    "null",
+                    "date"
+                  ]
+                },
+                "fee": {
+                  "bsonType": [
+                    "null",
+                    "double"
+                  ]
+                },
+                "publishedAt": {
+                  "bsonType": [
+                    "null",
+                    "date"
+                  ]
+                },
+                "registrationUrl": {
+                  "bsonType": [
+                    "null",
+                    "string"
+                  ]
+                },
+                "slug": {
+                  "bsonType": "string"
+                },
+                "startDate": {
+                  "bsonType": "date"
+                },
+                "status": {
+                  "bsonType": "string",
+                  "enum": [
+                    "DRAFT",
+                    "PUBLISHED",
+                    "ARCHIVED"
+                  ]
+                },
+                "summary": {
+                  "bsonType": [
+                    "null",
+                    "string"
+                  ]
+                },
+                "title": {
+                  "bsonType": "string"
+                },
+                "updatedAt": {
+                  "bsonType": "date"
+                },
+                "venue": {
+                  "bsonType": [
+                    "null",
+                    "string"
+                  ]
+                }
+              },
+              "required": [
+                "_id",
+                "category",
+                "createdAt",
+                "currency",
+                "description",
+                "slug",
+                "startDate",
+                "status",
+                "title",
+                "updatedAt"
+              ]
+            }
+          },
+          "validationLevel": "strict",
+          "validationAction": "error"
+        }
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "validator applied on events",
+        "source": {
+          "kind": "listCollections"
+        },
+        "filter": {
+          "kind": "and",
+          "exprs": [
+            {
+              "kind": "field",
+              "field": "name",
+              "op": "$eq",
+              "value": "events"
+            },
+            {
+              "kind": "field",
+              "field": "options.validationLevel",
+              "op": "$eq",
+              "value": "strict"
+            },
+            {
+              "kind": "field",
+              "field": "options.validationAction",
+              "op": "$eq",
+              "value": "error"
+            },
+            {
+              "kind": "field",
+              "field": "options.validator.$jsonSchema",
+              "op": "$eq",
+              "value": {
+                "additionalProperties": false,
+                "bsonType": "object",
+                "properties": {
+                  "_id": {
+                    "bsonType": "objectId"
+                  },
+                  "bannerImageUrl": {
+                    "bsonType": [
+                      "null",
+                      "string"
+                    ]
+                  },
+                  "bannerPublicId": {
+                    "bsonType": [
+                      "null",
+                      "string"
+                    ]
+                  },
+                  "capacity": {
+                    "bsonType": [
+                      "null",
+                      "int"
+                    ]
+                  },
+                  "category": {
+                    "bsonType": "string",
+                    "enum": [
+                      "WORKSHOP",
+                      "RETREAT",
+                      "CONVENTION",
+                      "YOUTH",
+                      "LITURGICAL",
+                      "PRAYER"
+                    ]
+                  },
+                  "createdAt": {
+                    "bsonType": "date"
+                  },
+                  "currency": {
+                    "bsonType": "string"
+                  },
+                  "deletedAt": {
+                    "bsonType": [
+                      "null",
+                      "date"
+                    ]
+                  },
+                  "description": {
+                    "bsonType": "string"
+                  },
+                  "endDate": {
+                    "bsonType": [
+                      "null",
+                      "date"
+                    ]
+                  },
+                  "fee": {
+                    "bsonType": [
+                      "null",
+                      "double"
+                    ]
+                  },
+                  "publishedAt": {
+                    "bsonType": [
+                      "null",
+                      "date"
+                    ]
+                  },
+                  "registrationUrl": {
+                    "bsonType": [
+                      "null",
+                      "string"
+                    ]
+                  },
+                  "slug": {
+                    "bsonType": "string"
+                  },
+                  "startDate": {
+                    "bsonType": "date"
+                  },
+                  "status": {
+                    "bsonType": "string",
+                    "enum": [
+                      "DRAFT",
+                      "PUBLISHED",
+                      "ARCHIVED"
+                    ]
+                  },
+                  "summary": {
+                    "bsonType": [
+                      "null",
+                      "string"
+                    ]
+                  },
+                  "title": {
+                    "bsonType": "string"
+                  },
+                  "updatedAt": {
+                    "bsonType": "date"
+                  },
+                  "venue": {
+                    "bsonType": [
+                      "null",
+                      "string"
+                    ]
+                  }
+                },
+                "required": [
+                  "_id",
+                  "category",
+                  "createdAt",
+                  "currency",
+                  "description",
+                  "slug",
+                  "startDate",
+                  "status",
+                  "title",
+                  "updatedAt"
+                ]
+              }
+            }
+          ]
+        },
+        "expect": "exists"
+      }
+    ]
+  }
+]

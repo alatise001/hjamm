@@ -37,37 +37,8 @@ export default async function AdminEventsPage({ searchParams }) {
               className="mb-4 rounded-[8px] border border-[#CFE3D6] bg-[#E5F1E9] px-4 py-3"
             >
               <p className="font-switzer text-[13px] font-semibold text-[#225943]">
-                Event{' '}
-                {params.updated
-                  ? params.updated === 'published'
-                    ? 'published'
-                    : params.updated === 'archived'
-                      ? 'archived'
-                      : params.updated === 'deleted'
-                        ? 'moved to recently deleted'
-                        : params.updated === 'draft'
-                          ? 'unpublished'
-                        : 'updated'
-                  : params.created === 'published'
-                    ? 'published'
-                    : 'saved as a draft'}
+                {getBannerMessage(params.created, params.updated)}
               </p>
-              {params.title && (
-                <p className="mt-1 font-switzer text-[12px] text-[#4B5563]">
-                  {params.title}.{' '}
-                  {(params.updated ?? params.created) === 'published'
-                    ? 'The event is now listed as upcoming.'
-                    : params.updated
-                      ? params.updated === 'archived'
-                        ? 'The event was moved to Archived.'
-                        : params.updated === 'deleted'
-                          ? 'The event was moved to Recently deleted.'
-                          : params.updated === 'draft'
-                            ? 'The event was unpublished and saved as a draft.'
-                            : 'The event changes were saved.'
-                      : 'The event was saved and remains private.'}
-                </p>
-              )}
             </div>
           )}
 
@@ -100,4 +71,25 @@ export default async function AdminEventsPage({ searchParams }) {
       </main>
     </AdminShell>
   );
+}
+
+function getBannerMessage(created, updated) {
+  const codes = {
+    created: { published: 'Event published.', draft: 'Event saved as a draft.' },
+    updated: {
+      published: 'Event published.',
+      archived: 'Event archived.',
+      deleted: 'Event moved to recently deleted.',
+      draft: 'Event unpublished and saved as a draft.',
+      default: 'Event changes saved.',
+    },
+  };
+
+  if (updated) {
+    return codes.updated[updated] ?? codes.updated.default;
+  }
+  if (created) {
+    return codes.created[created] ?? codes.created.draft;
+  }
+  return '';
 }

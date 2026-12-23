@@ -17,7 +17,7 @@ import type {
 } from '@prisma/orm-mongo/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'5f48fd000636a65034944f56669c04c903255c47113adf4b0681e8b6288958f8'>;
+  StorageHashBase<'da2c6676b1975172e902a4b92abde7f1ee25b7f456b1ccdedc54ae7a238c8a9e'>;
 export type ExecutionHash =
   ExecutionHashBase<'1816907b140f3ab1c2ce79af76d339a7c7aed932fa1a654cfb23240cd15dbb63'>;
 export type ProfileHash =
@@ -135,6 +135,7 @@ export namespace Models {
   };
   export type unbound_Event = {
     bannerImageUrl: FieldOutputTypes['__unbound__']['Event']['bannerImageUrl'];
+    bannerPublicId: FieldOutputTypes['__unbound__']['Event']['bannerPublicId'];
     capacity: FieldOutputTypes['__unbound__']['Event']['capacity'];
     category: FieldOutputTypes['__unbound__']['Event']['category'];
     createdAt: FieldOutputTypes['__unbound__']['Event']['createdAt'];
@@ -556,6 +557,7 @@ type ContractBase = Omit<
                   readonly properties: {
                     readonly _id: { readonly bsonType: 'objectId' };
                     readonly bannerImageUrl: { readonly bsonType: readonly ['null', 'string'] };
+                    readonly bannerPublicId: { readonly bsonType: readonly ['null', 'string'] };
                     readonly capacity: { readonly bsonType: readonly ['null', 'int'] };
                     readonly category: {
                       readonly bsonType: 'string';
@@ -1356,6 +1358,10 @@ type ContractBase = Omit<
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/string@1' };
               };
+              readonly bannerPublicId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/string@1' };
+              };
               readonly capacity: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/int32@1' };
@@ -1446,6 +1452,7 @@ type ContractBase = Omit<
               readonly collection: 'events';
               readonly fields: {
                 readonly bannerImageUrl: { readonly field: 'bannerImageUrl' };
+                readonly bannerPublicId: { readonly field: 'bannerPublicId' };
                 readonly capacity: { readonly field: 'capacity' };
                 readonly category: { readonly field: 'category' };
                 readonly createdAt: { readonly field: 'createdAt' };

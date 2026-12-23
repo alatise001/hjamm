@@ -13,24 +13,55 @@ const initialState = {
 };
 
 export default function EventBannerForm({ event }) {
-  const [state, formAction, pending] = useActionState(
-    updateEventBanner,
-    initialState,
-  );
-  const [previewUrl, setPreviewUrl] = useState('');
+  const [state, formAction, pending] = useActionState(updateEventBanner, initialState);
+  const [publicId, setPublicId] = useState('');
+  const [secureUrl, setSecureUrl] = useState('');
   const [fileName, setFileName] = useState('');
+  const [previewUrl, setPreviewUrl] = useState('');
 
-  function handleFileChange(selectedFile) {
-    setFileName(selectedFile?.name ?? '');
-    setPreviewUrl((currentUrl) => {
-      if (currentUrl) URL.revokeObjectURL(currentUrl);
-      return selectedFile ? URL.createObjectURL(selectedFile) : '';
-    });
+  async function handleFileChange(changeEvent) {
+    const file = changeEvent.target.files?.[0];
+    if (!file) return;
+    setFileName(file.name ?? '');
+    setPreviewUrl(URL.createObjectURL(file));
+
+    try {
+      const signed = await fetch(`/api/admin/events/${event.id}/banner-sign`, {
+        method: 'POST',
+      });
+      if (!signed.ok) throw new Error('Signature request failed.');
+      const signature = await signed.json();
+
+      const formData = new FormData();
+      formData.append('file', file);
+      formData.append('api_key', signature.apiKey);
+      formData.append('timestamp', signature.timestamp);
+      formData.append('signature', signature.signature);
+      formData.append('folder', signature.folder);
+      formData.append('resource_type', signature.resourceType);
+
+      const upload = await fetch(
+        `https://api.cloudinary.com/v1_1/${signature.cloudName}/image/upload`,
+        { method: 'POST', body: formData }
+      );
+      if (!upload.ok) throw new Error('Upload failed.');
+      const result = await upload.json();
+      if (!result.public_id || !result.secure_url) throw new Error('Upload returned no asset.');
+
+      setPublicId(result.public_id);
+      setSecureUrl(result.secure_url);
+    } catch (error) {
+      console.error('Banner upload failed', error);
+      setFileName('');
+      setPreviewUrl('');
+    }
   }
 
   return (
     <form action={formAction} className="mt-[19px]">
       <input type="hidden" name="eventId" value={event.id} />
+      <input type="hidden" name="publicId" value={publicId} />
+      <input type="hidden" name="secureUrl" value={secureUrl} />
 
       <div className="grid gap-[13px] xl:grid-cols-[minmax(0,713px)_292px]">
         <section className="rounded-[9px] border border-[#E8E3DD] bg-white px-[17px] py-[15px]">
@@ -46,7 +77,6 @@ export default function EventBannerForm({ event }) {
             className="mt-3 flex min-h-[148px] cursor-pointer flex-col items-center justify-center gap-2 rounded-[7px] border border-[#E8E3DD] bg-[#F5F1ED] px-3 py-3 text-center"
           >
             {previewUrl ? (
-              // eslint-disable-next-line @next/next/no-img-element
               <img
                 src={previewUrl}
                 alt="New banner preview"
@@ -70,17 +100,19 @@ export default function EventBannerForm({ event }) {
             type="file"
             accept="image/jpeg,image/png,image/webp"
             className="sr-only"
-            onChange={(changeEvent) =>
-              handleFileChange(changeEvent.target.files?.[0])
-            }
+            onChange={handleFileChange}
           />
+          {publicId && (
+            <p className="mt-2 font-switzer text-[12px] text-[#225943]">
+              Ready to save: {publicId.split('/').pop()}
+            </p>
+          )}
         </section>
 
         <section className="rounded-[9px] border border-[#E8E3DD] bg-white px-[17px] py-[15px]">
           <h2 className="font-gambetta text-[20px] font-medium leading-[27px] text-[#2C2C2C]">
             Current banner
           </h2>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={event.bannerImageUrl}
             alt={`${event.title} current banner`}
@@ -109,10 +141,10 @@ export default function EventBannerForm({ event }) {
         <div className="flex-1" />
         <Button
           type="submit"
-          disabled={pending}
+          disabled={pending || !publicId}
           className="h-10 rounded-[7px] px-[13px] text-[13px] font-semibold normal-case"
         >
-          {pending ? 'Saving…' : 'Save banner'}
+          {pending ? 'Saving…' : !publicId ? 'Upload first' : 'Save banner'}
         </Button>
       </div>
     </form>

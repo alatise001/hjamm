@@ -133,5 +133,9 @@ Real data reads and writes for dashboard users (ADMIN only).
 - `npm run lint`: 12 pre-existing errors only; no new.
 - `npm run build`: passes.
 
+### Phase 2 HTTP tests
+
+Phase 2 HTTP tests not yet run; owner is checking manually.
+
 ### Next
 Phase 3 — Events.

@@ -1,5 +1,3 @@
-'use client';
-
 import * as React from 'react';
 import { Button } from '@/components/ui/button';
 import {
@@ -17,11 +15,24 @@ import PetitionForm from '@/components/petitoionForm';
 import MissionBlock from '@/components/missionBlock';
 import ReadBlock from '@/components/readBlock';
 import DateSelect from '@/components/dateSelect';
-import { events, ministries, announcements, books } from '../data';
+import { ministries, announcements, books } from '../data';
+import { getHomeEventCards } from '@/lib/data/public/events';
 import { routes } from '@/routes';
 import Link from 'next/link';
 
-export default function Home(title, description, startDate, endDate) {
+function formatEventTime(value) {
+  return new Intl.DateTimeFormat('en-US', {
+    hour: 'numeric',
+    minute: '2-digit',
+    hour12: true,
+    timeZone: 'Africa/Lagos',
+  }).format(new Date(value));
+}
+
+export const dynamic = 'force-dynamic';
+
+export default async function Home() {
+  const homeEvents = await getHomeEventCards({ count: 3 });
   return (
     <div className="w-full">
       <section className="pt-36 md:pt-50 pb-8 px-9.25 h-screen bg-[url('/heroBg.jpg')] bg-cover bg-center flex flex-col gap-8 items-center bg-blend-overlay bg-black/50">
@@ -143,19 +154,17 @@ export default function Home(title, description, startDate, endDate) {
         </div>
 
         <div className="flex flex-col gap-8">
-          {events.map((event, index) => (
+          {homeEvents.map((event, index) => (
             <LiveEvents
               key={index}
-              when={event?.when}
-              time={event?.time}
-              startDate={event?.startDate}
-              endDate={event?.endDate}
-              title={event?.title}
-              description={event?.description}
+              when="upcoming"
+              time={formatEventTime(event.startDate)}
+              startDate={event.startDate}
+              endDate={event.endDate}
+              title={event.title}
+              description={event.summary || event.description || ''}
             />
           ))}
-          {/* <LiveEvents when="live" />
-          <LiveEvents when="upcoming" /> */}
         </div>
       </section>
 

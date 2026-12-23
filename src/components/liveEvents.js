@@ -1,3 +1,5 @@
+'use client';
+
 import React from 'react'
 import { Button } from './ui/button'
 import { Clock1 } from 'lucide-react'

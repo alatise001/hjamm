@@ -203,6 +203,7 @@ model Event {
   capacity        Int?
   registrationUrl String? // external sign-up link, if not using the built-in form
   bannerImageUrl  String?
+  bannerPublicId  String? // Cloudinary public_id, used to destroy on replace/purge
   status          ContentStatus
   publishedAt     DateTime?
   deletedAt       DateTime?

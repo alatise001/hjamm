@@ -45,3 +45,17 @@ export function withDefaults(values, group) {
 
   return result;
 }
+
+export function generateSlug(title) {
+  if (typeof title !== "string" || !title.trim()) return null;
+  return title
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 90);
+}
+
+export function slugSuffix(slug, index) {
+  return `${slug}-${index}`;
+}

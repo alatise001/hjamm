@@ -475,6 +475,13 @@
                   "kind": "scalar"
                 }
               },
+              "bannerPublicId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "mongo/string@1",
+                  "kind": "scalar"
+                }
+              },
               "capacity": {
                 "nullable": true,
                 "type": {
@@ -636,6 +643,9 @@
               "fields": {
                 "bannerImageUrl": {
                   "field": "bannerImageUrl"
+                },
+                "bannerPublicId": {
+                  "field": "bannerPublicId"
                 },
                 "capacity": {
                   "field": "capacity"
@@ -2860,6 +2870,12 @@
                         "string"
                       ]
                     },
+                    "bannerPublicId": {
+                      "bsonType": [
+                        "null",
+                        "string"
+                      ]
+                    },
                     "capacity": {
                       "bsonType": [
                         "null",
@@ -4064,7 +4080,7 @@
         "kind": "mongo-database"
       }
     },
-    "storageHash": "5f48fd000636a65034944f56669c04c903255c47113adf4b0681e8b6288958f8"
+    "storageHash": "da2c6676b1975172e902a4b92abde7f1ee25b7f456b1ccdedc54ae7a238c8a9e"
   },
   "execution": {
     "executionHash": "1816907b140f3ab1c2ce79af76d339a7c7aed932fa1a654cfb23240cd15dbb63",
