@@ -13,7 +13,8 @@ const initialState = {
 };
 
 export default function EventBannerForm({ event }) {
-  const [state, formAction, pending] = useActionState(updateEventBanner, initialState);
+  const [rawState, formAction, pending] = useActionState(updateEventBanner, initialState);
+  const state = rawState ?? initialState;
   const [publicId, setPublicId] = useState('');
   const [secureUrl, setSecureUrl] = useState('');
   const [fileName, setFileName] = useState('');

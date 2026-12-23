@@ -67,7 +67,8 @@ function toWatInputValue(value) {
 }
 
 export default function EventForm({ event, readOnly = false, pageHeading }) {
-  const [state, formAction, pending] = useActionState(createEvent, initialState);
+  const [rawState, formAction, pending] = useActionState(createEvent, initialState);
+  const state = rawState ?? initialState;
   const [category, setCategory] = useState(event?.category ?? '');
   const [bannerName, setBannerName] = useState('');
 
