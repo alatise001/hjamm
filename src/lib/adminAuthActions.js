@@ -27,8 +27,8 @@ const SIGN_IN_WINDOW_SECONDS = 300;
 const RESET_MAX = 3;
 const RESET_WINDOW_SECONDS = 300;
 
-function ipIdentifier() {
-  const headerList = headers();
+async function ipIdentifier() {
+  const headerList = await headers();
   const forwarded = headerList.get('x-forwarded-for');
   const ip = forwarded ? forwarded.split(',')[0].trim() : headerList.get('x-real-ip') || 'unknown';
   return `ip:${ip}`;
@@ -62,7 +62,7 @@ export async function signIn(previousState, formData) {
     return publicError(error);
   }
 
-  const identifier = `${ipIdentifier()}:${emailIdentifier(parsed.email)}`;
+  const identifier = `${await ipIdentifier()}:${emailIdentifier(parsed.email)}`;
   let rate;
   try {
     rate = await incrementRateLimit({ identifier, windowSeconds: SIGN_IN_WINDOW_SECONDS });
@@ -82,7 +82,8 @@ export async function signIn(previousState, formData) {
 
   if (!user || !user.passwordHash) {
     try {
-      await incrementRateLimit({ identifier: ipIdentifier(), windowSeconds: SIGN_IN_WINDOW_SECONDS });
+      const ip = await ipIdentifier();
+      await incrementRateLimit({ identifier: ip, windowSeconds: SIGN_IN_WINDOW_SECONDS });
     } catch {}
     return publicError({ ok: false, message: 'Invalid email or password.', code: 'INVALID_CREDENTIALS' });
   }
@@ -155,7 +156,7 @@ export async function requestReset(previousState, formData) {
     return publicError(error);
   }
 
-  const identifier = `${ipIdentifier()}:${emailIdentifier(parsed.email)}`;
+  const identifier = `${await ipIdentifier()}:${emailIdentifier(parsed.email)}`;
   let rate;
   try {
     rate = await incrementRateLimit({ identifier, windowSeconds: RESET_WINDOW_SECONDS });
