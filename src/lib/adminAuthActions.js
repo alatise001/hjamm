@@ -294,6 +294,10 @@ export async function setPassword(previousState, formData) {
     return publicError({ ok: false, message: 'Invalid invite link.', code: 'INVALID_TOKEN' });
   }
 
+  if (!user.isActive) {
+    return publicError({ ok: false, message: 'Account is inactive.', code: 'INACTIVE' });
+  }
+
   try {
     await consumePasswordResetToken({ token: parsed.token, userId: user.id });
     await updatePassword({ userId: user.id, passwordHash: await hashPassword(parsed.password), bumpTokenVersion: true });

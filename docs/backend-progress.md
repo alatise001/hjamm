@@ -117,5 +117,21 @@ Applied via `npx prisma contract emit` → `npx prisma migration plan --name pha
 - [ ] Set `CRON_SECRET` and schedule the 30-day purge route (Phase 10)
 - [ ] Run the Phase 12 release review
 
-## Next
-Phase 2 — real data reads for admin pages (replace mock data).
+## Phase 2 — Access and roles (complete)
+
+Real data reads and writes for dashboard users (ADMIN only).
+
+### Files
+- `src/lib/data/admin/access.js` — NEW: `getAdminUsers`, `getAdminUserById`, `countActiveAdmins`.
+- `src/lib/adminAccess.js` — CHANGED: re-exports from real data module.
+- `src/lib/adminAccessActions.js` — REWRITTEN: `inviteUser`, `updateDashboardUser`.
+- `src/lib/data/admin/auth.js` — CHANGED: `createPasswordResetToken` accepts `ttlMinutes`.
+- `src/lib/adminAuthActions.js` — CHANGED: `setPassword` rejects inactive users.
+- `src/lib/mock/access.js` — DELETED.
+
+### Verification
+- `npm run lint`: 12 pre-existing errors only; no new.
+- `npm run build`: passes.
+
+### Next
+Phase 3 — Events.

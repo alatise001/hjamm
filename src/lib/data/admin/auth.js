@@ -51,11 +51,11 @@ export function hashResetToken(token) {
   return createHash('sha256').update(token).digest('hex');
 }
 
-export async function createPasswordResetToken({ userId, token }) {
+export async function createPasswordResetToken({ userId, token, ttlMinutes = RESET_TOKEN_TTL_MINUTES }) {
   if (!isObjectIdString(userId)) throw validationError('Invalid user.');
   if (typeof token !== 'string' || !token) throw validationError('Invalid token.');
   const tokenHash = hashResetToken(token);
-  const expiresAt = new Date(Date.now() + RESET_TOKEN_TTL_MINUTES * 60 * 1000);
+  const expiresAt = new Date(Date.now() + ttlMinutes * 60 * 1000);
   try {
     await db.orm.password_reset_tokens.create({
       id: newId(),

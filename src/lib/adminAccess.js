@@ -1,1 +1,2 @@
-export { getAdminUsers, getAdminUserById } from '@/lib/mock/access';
+export { getAdminUsers, getAdminUserById } from '@/lib/data/admin/access';
+export { countActiveAdmins } from '@/lib/data/admin/access';
