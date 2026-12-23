@@ -135,6 +135,8 @@ export async function updateEventData({ userId, id, ...input }) {
   if (!isObjectIdString(id)) throw validationError("Invalid event id.");
   const event = await getAdminEvent(id);
   if (!event) throw notFound();
+  if (event.status === "ARCHIVED") throw conflict("Cannot edit an archived event.");
+  if (event.deletedAt) throw conflict("Cannot edit a deleted event.");
 
   const data = {};
   if (input.title !== undefined) data.title = input.title;
@@ -169,7 +171,7 @@ export async function updateEventData({ userId, id, ...input }) {
   data.updatedAt = new Date();
 
   try {
-    await db.orm.events.where({ id }).update({ data });
+    await db.orm.events.where({ id }).update({ ...data });
     await appendAuditLog({
       userId,
       action: "UPDATE",
@@ -192,9 +194,7 @@ export async function archiveEventData({ userId, id }) {
   if (!event) throw notFound();
   if (event.status === "ARCHIVED") throw conflict("Event is already archived.");
   try {
-    await db.orm.events.where({ id }).update({
-      data: { status: "ARCHIVED", updatedAt: new Date() },
-    });
+    await db.orm.events.where({ id }).update({ status: "ARCHIVED", updatedAt: new Date() });
     await appendAuditLog({
       userId,
       action: "ARCHIVE",
@@ -217,9 +217,7 @@ export async function unpublishEventData({ userId, id }) {
   if (!event) throw notFound();
   if (event.status !== "PUBLISHED") throw conflict("Only published events can be unpublished.");
   try {
-    await db.orm.events.where({ id }).update({
-      data: { status: "DRAFT", publishedAt: null, updatedAt: new Date() },
-    });
+    await db.orm.events.where({ id }).update({ status: "DRAFT", publishedAt: null, updatedAt: new Date() });
     await appendAuditLog({
       userId,
       action: "UNPUBLISH",
@@ -242,9 +240,7 @@ export async function softDeleteEventData({ userId, id }) {
   if (!event) throw notFound();
   if (event.deletedAt) throw conflict("Event is already deleted.");
   try {
-    await db.orm.events.where({ id }).update({
-      data: { deletedAt: new Date(), updatedAt: new Date() },
-    });
+    await db.orm.events.where({ id }).update({ deletedAt: new Date(), updatedAt: new Date() });
     await appendAuditLog({
       userId,
       action: "DELETE",

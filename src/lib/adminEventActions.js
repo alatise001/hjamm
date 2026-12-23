@@ -13,7 +13,9 @@ import {
 } from '@/lib/adminEvents';
 import { requireUser, requireRole } from '@/lib/auth';
 import { publicError, logServerError } from '@/lib/errors';
-import { parseOrThrow } from '@/lib/validation';
+import { isObjectIdString } from '@/lib/defaults';
+
+const ALLOWED_STATUSES = ['DRAFT', 'PUBLISHED'];
 
 const eventSchema = z.object({
   title: z.string().min(1, 'Event title is required.').max(200),
@@ -23,7 +25,6 @@ const eventSchema = z.object({
     'CONVENTION',
     'YOUTH',
     'LITURGICAL',
-    'PRAYER',
   ]),
   summary: z.string().max(500).optional().nullable(),
   description: z.string().min(1, 'Description is required.'),
@@ -35,15 +36,35 @@ const eventSchema = z.object({
     .regex(/^\d*\.?\d*$/, 'Enter a valid fee.')
     .optional()
     .nullable(),
-  currency: z.string().min(1, 'Currency is required.').max(10),
   capacity: z
     .string()
     .regex(/^\d+$/, 'Enter a valid capacity.')
     .optional()
     .nullable(),
   registrationUrl: z.string().url('Enter a valid URL.').optional().nullable(),
-  status: z.enum(['DRAFT', 'PUBLISHED', 'ARCHIVED']),
+  status: z.enum(ALLOWED_STATUSES),
 });
+
+const OPTIONAL_STRING_FIELDS = ['summary', 'endDate', 'venue', 'fee', 'capacity', 'registrationUrl'];
+
+function cleanRaw(raw) {
+  const cleaned = { ...raw };
+  for (const field of OPTIONAL_STRING_FIELDS) {
+    if (cleaned[field] === '') {
+      cleaned[field] = undefined;
+    }
+  }
+  return cleaned;
+}
+
+function fieldErrorsFromZodError(zodError) {
+  const fieldErrors = {};
+  for (const issue of zodError.issues) {
+    const path = issue.path.join('.');
+    fieldErrors[path] = issue.message;
+  }
+  return fieldErrors;
+}
 
 function revalidateEvent(event) {
   revalidatePath('/admin/events');
@@ -52,21 +73,35 @@ function revalidateEvent(event) {
   if (event && event.slug) revalidatePath(`/events/${event.slug}`);
 }
 
+function successResult(message, values = {}, eventId) {
+  return { ok: true, message, fieldErrors: {}, values, eventId };
+}
+
+function failureResult(message, values = {}, fieldErrors = {}, code = 'VALIDATION_ERROR') {
+  return { ok: false, message, fieldErrors, values, code };
+}
+
+function serverErrorResult(error, values = {}) {
+  const err = publicError(error);
+  return { ok: false, message: err.message, fieldErrors: {}, values, code: err.code };
+}
+
 export async function createEvent(previousState, formData) {
   let user;
   try {
     user = await requireUser();
   } catch {
-    return publicError({ ok: false, message: 'You must be signed in.', code: 'UNAUTHORIZED' });
+    return failureResult('You must be signed in.', {}, {}, 'UNAUTHORIZED');
   }
 
-  let parsed;
-  try {
-    const raw = Object.fromEntries(formData.entries());
-    parsed = parseOrThrow(eventSchema, raw);
-  } catch (error) {
-    return publicError(error);
+  const raw = cleanRaw(Object.fromEntries(formData.entries()));
+  const values = { ...raw };
+
+  const result = eventSchema.safeParse(raw);
+  if (!result.success) {
+    return failureResult('Invalid input.', values, fieldErrorsFromZodError(result.error), 'VALIDATION_ERROR');
   }
+  const parsed = result.data;
 
   let event;
   try {
@@ -80,17 +115,17 @@ export async function createEvent(previousState, formData) {
       endDate: parsed.endDate ?? undefined,
       venue: parsed.venue,
       fee: parsed.fee,
-      currency: parsed.currency,
+      currency: 'NGN',
       capacity: parsed.capacity,
       registrationUrl: parsed.registrationUrl,
       status: parsed.status,
     });
   } catch (error) {
-    return publicError(error);
+    return serverErrorResult(error, values);
   }
 
   revalidateEvent(event);
-  return { ok: true, message: 'Event created.', eventId: event.id };
+  return successResult('Event created.', values, event.id);
 }
 
 export async function updateEvent(previousState, formData) {
@@ -98,21 +133,38 @@ export async function updateEvent(previousState, formData) {
   try {
     user = await requireUser();
   } catch {
-    return publicError({ ok: false, message: 'You must be signed in.', code: 'UNAUTHORIZED' });
+    return failureResult('You must be signed in.', {}, {}, 'UNAUTHORIZED');
   }
 
-  const raw = Object.fromEntries(formData.entries());
+  const raw = cleanRaw(Object.fromEntries(formData.entries()));
+  const values = { ...raw };
   const eventId = raw.eventId;
-  if (!eventId) {
-    return publicError({ ok: false, message: 'Event id is required.', code: 'VALIDATION_ERROR' });
+
+  if (!eventId || !isObjectIdString(eventId)) {
+    return failureResult('Event id is required.', values, {}, 'VALIDATION_ERROR');
   }
 
-  let parsed;
+  let existing;
   try {
-    parsed = parseOrThrow(eventSchema, raw);
+    existing = await getAdminEvent(eventId);
   } catch (error) {
-    return publicError(error);
+    return serverErrorResult(error, values);
   }
+  if (!existing) {
+    return failureResult('Event not found.', values, {}, 'NOT_FOUND');
+  }
+  if (existing.status === 'ARCHIVED') {
+    return failureResult('Cannot edit an archived event.', values, {}, 'FORBIDDEN');
+  }
+  if (existing.deletedAt) {
+    return failureResult('Cannot edit a deleted event.', values, {}, 'FORBIDDEN');
+  }
+
+  const result = eventSchema.safeParse(raw);
+  if (!result.success) {
+    return failureResult('Invalid input.', values, fieldErrorsFromZodError(result.error), 'VALIDATION_ERROR');
+  }
+  const parsed = result.data;
 
   let event;
   try {
@@ -127,17 +179,17 @@ export async function updateEvent(previousState, formData) {
       endDate: parsed.endDate ?? undefined,
       venue: parsed.venue,
       fee: parsed.fee,
-      currency: parsed.currency,
+      currency: existing.currency,
       capacity: parsed.capacity,
       registrationUrl: parsed.registrationUrl,
       status: parsed.status,
     });
   } catch (error) {
-    return publicError(error);
+    return serverErrorResult(error, values);
   }
 
   revalidateEvent(event);
-  return { ok: true, message: 'Event changes saved.', eventId: event.id };
+  return successResult('Event changes saved.', values, event.id);
 }
 
 export async function archiveEvent(eventId) {
@@ -145,51 +197,51 @@ export async function archiveEvent(eventId) {
   try {
     user = await requireRole('ADMIN')();
   } catch {
-    return publicError({ ok: false, message: 'You must be signed in.', code: 'UNAUTHORIZED' });
+    return failureResult('You must be signed in.', { eventId }, {}, 'UNAUTHORIZED');
   }
   if (user?.denied) {
-    return publicError({ ok: false, message: 'You do not have permission to do that.', code: 'FORBIDDEN' });
+    return failureResult('You do not have permission to do that.', { eventId }, {}, 'FORBIDDEN');
   }
 
-  if (!eventId) {
-    return publicError({ ok: false, message: 'Event id is required.', code: 'VALIDATION_ERROR' });
+  if (!eventId || !isObjectIdString(eventId)) {
+    return failureResult('Event id is required.', { eventId }, {}, 'VALIDATION_ERROR');
   }
 
   let event;
   try {
     event = await archiveEventData({ userId: user.id, id: eventId });
   } catch (error) {
-    return publicError(error);
+    return serverErrorResult(error, { eventId });
   }
 
   revalidateEvent(event);
-  return { ok: true, message: 'Event archived.', eventId: event.id };
+  return successResult('Event archived.', { eventId }, event.id);
 }
 
 export async function unpublishEvent(eventId) {
   let user;
   try {
-    user = await requireRole('ADMIN')();
+    user = await requireRole('EDITOR', 'ADMIN')();
   } catch {
-    return publicError({ ok: false, message: 'You must be signed in.', code: 'UNAUTHORIZED' });
+    return failureResult('You must be signed in.', { eventId }, {}, 'UNAUTHORIZED');
   }
   if (user?.denied) {
-    return publicError({ ok: false, message: 'You do not have permission to do that.', code: 'FORBIDDEN' });
+    return failureResult('You do not have permission to do that.', { eventId }, {}, 'FORBIDDEN');
   }
 
-  if (!eventId) {
-    return publicError({ ok: false, message: 'Event id is required.', code: 'VALIDATION_ERROR' });
+  if (!eventId || !isObjectIdString(eventId)) {
+    return failureResult('Event id is required.', { eventId }, {}, 'VALIDATION_ERROR');
   }
 
   let event;
   try {
     event = await unpublishEventData({ userId: user.id, id: eventId });
   } catch (error) {
-    return publicError(error);
+    return serverErrorResult(error, { eventId });
   }
 
   revalidateEvent(event);
-  return { ok: true, message: 'Event unpublished.', eventId: event.id };
+  return successResult('Event unpublished.', { eventId }, event.id);
 }
 
 export async function moveEventToDeleted(eventId) {
@@ -197,24 +249,24 @@ export async function moveEventToDeleted(eventId) {
   try {
     user = await requireRole('ADMIN')();
   } catch {
-    return publicError({ ok: false, message: 'You must be signed in.', code: 'UNAUTHORIZED' });
+    return failureResult('You must be signed in.', { eventId }, {}, 'UNAUTHORIZED');
   }
   if (user?.denied) {
-    return publicError({ ok: false, message: 'You do not have permission to do that.', code: 'FORBIDDEN' });
+    return failureResult('You do not have permission to do that.', { eventId }, {}, 'FORBIDDEN');
   }
 
-  if (!eventId) {
-    return publicError({ ok: false, message: 'Event id is required.', code: 'VALIDATION_ERROR' });
+  if (!eventId || !isObjectIdString(eventId)) {
+    return failureResult('Event id is required.', { eventId }, {}, 'VALIDATION_ERROR');
   }
 
   let event;
   try {
     event = await softDeleteEventData({ userId: user.id, id: eventId });
   } catch (error) {
-    return publicError(error);
+    return serverErrorResult(error, { eventId });
   }
 
   revalidateEvent(event);
   revalidatePath('/admin/deleted');
-  return { ok: true, message: 'Event moved to recently deleted.', eventId: event.id };
+  return successResult('Event moved to recently deleted.', { eventId }, event.id);
 }

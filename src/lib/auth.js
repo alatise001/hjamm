@@ -64,10 +64,10 @@ export async function requireUser() {
   };
 }
 
-export function requireRole(role) {
+export function requireRole(...roles) {
   return async function requireUserWithRole() {
     const user = await requireUser();
-    if (user.role !== role) {
+    if (!roles.includes(user.role)) {
       return { denied: true };
     }
     return user;
