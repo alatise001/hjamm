@@ -125,7 +125,7 @@ export default function EventForm({ event, readOnly = false, pageHeading }) {
                 id="title"
                 label="Event title"
                 required
-                error={state.fieldErrors.title}
+                error={state.fieldErrors?.title}
               >
                 <Input
                   id="title"
@@ -134,7 +134,7 @@ export default function EventForm({ event, readOnly = false, pageHeading }) {
                   disabled={readOnly}
                   defaultValue={event?.title ?? ''}
                   placeholder="Enter an event title"
-                  aria-invalid={Boolean(state.fieldErrors.title)}
+                  aria-invalid={Boolean(state.fieldErrors?.title)}
                   className={fieldClass}
                 />
               </Field>
@@ -144,7 +144,7 @@ export default function EventForm({ event, readOnly = false, pageHeading }) {
                   id="category"
                   label="Category"
                   required
-                  error={state.fieldErrors.category}
+                  error={state.fieldErrors?.category}
                 >
                   <input type="hidden" name="category" value={category} />
                   <Select
@@ -154,7 +154,7 @@ export default function EventForm({ event, readOnly = false, pageHeading }) {
                   >
                     <SelectTrigger
                       id="category"
-                      aria-invalid={Boolean(state.fieldErrors.category)}
+                      aria-invalid={Boolean(state.fieldErrors?.category)}
                       className="h-[39px] w-full rounded-[6px] border border-[#E8E3DD] bg-white px-[10px] py-[9px] font-switzer text-[13px] text-[#2C2C2C] shadow-none data-[size=default]:h-[39px] data-placeholder:text-[#4B5563] disabled:bg-input/50"
                     >
                       <SelectValue placeholder="Choose a category" />
@@ -186,7 +186,7 @@ export default function EventForm({ event, readOnly = false, pageHeading }) {
                   id="venue"
                   label="Venue"
                   required
-                  error={state.fieldErrors.venue}
+                  error={state.fieldErrors?.venue}
                 >
                   <Input
                     id="venue"
@@ -195,7 +195,7 @@ export default function EventForm({ event, readOnly = false, pageHeading }) {
                     disabled={readOnly}
                     defaultValue={event?.venue ?? ''}
                     placeholder="Main Chapel"
-                    aria-invalid={Boolean(state.fieldErrors.venue)}
+                    aria-invalid={Boolean(state.fieldErrors?.venue)}
                     className={fieldClass}
                   />
                 </Field>
@@ -206,7 +206,7 @@ export default function EventForm({ event, readOnly = false, pageHeading }) {
                   id="startDate"
                   label="Start date and time"
                   required
-                  error={state.fieldErrors.startDate}
+                  error={state.fieldErrors?.startDate}
                 >
                   <Input
                     id="startDate"
@@ -215,7 +215,7 @@ export default function EventForm({ event, readOnly = false, pageHeading }) {
                     disabled={readOnly}
                     defaultValue={toWatInputValue(event?.startDate)}
                     required
-                    aria-invalid={Boolean(state.fieldErrors.startDate)}
+                    aria-invalid={Boolean(state.fieldErrors?.startDate)}
                     className={fieldClass}
                   />
                 </Field>
@@ -223,7 +223,7 @@ export default function EventForm({ event, readOnly = false, pageHeading }) {
                 <Field
                   id="endDate"
                   label={readOnly ? 'Ended' : 'End date and time'}
-                  error={state.fieldErrors.endDate}
+                  error={state.fieldErrors?.endDate}
                 >
                   <Input
                     id="endDate"
@@ -231,7 +231,7 @@ export default function EventForm({ event, readOnly = false, pageHeading }) {
                     type="datetime-local"
                     disabled={readOnly}
                     defaultValue={toWatInputValue(event?.endDate)}
-                    aria-invalid={Boolean(state.fieldErrors.endDate)}
+                    aria-invalid={Boolean(state.fieldErrors?.endDate)}
                     className={fieldClass}
                   />
                 </Field>
@@ -241,7 +241,7 @@ export default function EventForm({ event, readOnly = false, pageHeading }) {
                 id="description"
                 label="Description"
                 required
-                error={state.fieldErrors.description}
+                error={state.fieldErrors?.description}
               >
                 <Textarea
                   id="description"
@@ -251,7 +251,7 @@ export default function EventForm({ event, readOnly = false, pageHeading }) {
                   disabled={readOnly}
                   defaultValue={event?.description ?? ''}
                   placeholder="Describe the event and what attendees can expect."
-                  aria-invalid={Boolean(state.fieldErrors.description)}
+                  aria-invalid={Boolean(state.fieldErrors?.description)}
                   className="min-h-[65px] rounded-[6px] border-[#E8E3DD] px-[10px] py-[9px] text-[13px] text-[#2C2C2C] shadow-none"
                 />
               </Field>
@@ -270,7 +270,7 @@ export default function EventForm({ event, readOnly = false, pageHeading }) {
               <Field
                 id="fee"
                 label="Event fee (₦)"
-                error={state.fieldErrors.fee}
+                error={state.fieldErrors?.fee}
               >
                 <Input
                   id="fee"
@@ -280,7 +280,7 @@ export default function EventForm({ event, readOnly = false, pageHeading }) {
                   step="0.01"
                   disabled={readOnly}
                   defaultValue={event?.fee ?? 0}
-                  aria-invalid={Boolean(state.fieldErrors.fee)}
+                  aria-invalid={Boolean(state.fieldErrors?.fee)}
                   className={fieldClass}
                 />
               </Field>
@@ -288,7 +288,7 @@ export default function EventForm({ event, readOnly = false, pageHeading }) {
               <Field
                 id="capacity"
                 label="Capacity"
-                error={state.fieldErrors.capacity}
+                error={state.fieldErrors?.capacity}
               >
                 <Input
                   id="capacity"
@@ -299,7 +299,7 @@ export default function EventForm({ event, readOnly = false, pageHeading }) {
                   disabled={readOnly}
                   defaultValue={event?.capacity ?? ''}
                   placeholder="Optional"
-                  aria-invalid={Boolean(state.fieldErrors.capacity)}
+                  aria-invalid={Boolean(state.fieldErrors?.capacity)}
                   className={fieldClass}
                 />
               </Field>
@@ -309,7 +309,7 @@ export default function EventForm({ event, readOnly = false, pageHeading }) {
               <Field
                 id="registrationUrl"
                 label="Registration link"
-                error={state.fieldErrors.registrationUrl}
+                error={state.fieldErrors?.registrationUrl}
               >
                 <Input
                   id="registrationUrl"
@@ -318,7 +318,7 @@ export default function EventForm({ event, readOnly = false, pageHeading }) {
                   disabled={readOnly}
                   defaultValue={event?.registrationUrl ?? ''}
                   placeholder="https://..."
-                  aria-invalid={Boolean(state.fieldErrors.registrationUrl)}
+                  aria-invalid={Boolean(state.fieldErrors?.registrationUrl)}
                   className={fieldClass}
                 />
               </Field>
