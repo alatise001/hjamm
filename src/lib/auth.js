@@ -16,6 +16,11 @@ export async function requireUser() {
   const token = cookieStore.get(COOKIE_NAME)?.value;
 
   if (!token) {
+    try {
+      redirect('/admin/sign-in');
+    } catch (e) {
+      throw e;
+    }
     throw new Error('REDIRECT_TO_SIGN_IN');
   }
 
@@ -23,17 +28,32 @@ export async function requireUser() {
   try {
     payload = await verifyToken({ token, secret: env.JWT_SECRET });
   } catch {
+    try {
+      redirect('/admin/sign-in');
+    } catch (e) {
+      throw e;
+    }
     throw new Error('REDIRECT_TO_SIGN_IN');
   }
 
   const user = await db.orm.users.where({ email: payload.email }).first();
 
   if (!user || !user.isActive) {
+    try {
+      redirect('/admin/sign-in');
+    } catch (e) {
+      throw e;
+    }
     throw new Error('REDIRECT_TO_SIGN_IN');
   }
 
   const tokenVersion = user.tokenVersion ?? 0;
   if (Number(payload.tokenVersion) !== tokenVersion) {
+    try {
+      redirect('/admin/sign-in');
+    } catch (e) {
+      throw e;
+    }
     throw new Error('REDIRECT_TO_SIGN_IN');
   }
 
@@ -44,7 +64,7 @@ export async function requireUser() {
     name: user.name,
     role: user.role,
     isActive: user.isActive,
-    tokenVersion,
+    tokenVersion: user.tokenVersion ?? 0,
   };
 }
 
