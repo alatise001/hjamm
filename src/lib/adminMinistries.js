@@ -1,1 +1,6 @@
-export { getAdminMinistries, getAdminMinistry, getAdminMinistriesCount } from '@/lib/mock/ministries';
+export {
+  getAdminMinistries,
+  getAdminMinistry,
+  getAdminMinistriesCount,
+  updateMinistryImageData,
+} from '@/lib/data/admin/ministries';

@@ -4,4 +4,4 @@ export {
   getAdminPrayerLinesCount,
   frequencyLabel,
   frequencyDisplay,
-} from '@/lib/mock/prayerLines';
+} from '@/lib/data/admin/prayerLines';

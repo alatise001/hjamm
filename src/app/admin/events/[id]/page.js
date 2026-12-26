@@ -7,6 +7,7 @@ import EventForm from '@/components/admin/eventForm';
 import { getAdminDashboardData } from '@/lib/adminDashboard';
 import { getAdminEvent } from '@/lib/adminEvents';
 import { requireUser } from '@/lib/auth';
+import { formatEventDate } from '@/lib/date';
 
 export const dynamic = 'force-dynamic';
 
@@ -29,21 +30,12 @@ export default async function EditEventPage({ params }) {
     getAdminDashboardData(),
   ]);
 
-  if (!event) notFound();
-
-  if (!event.bannerImageUrl) {
-    event.bannerImageUrl = '/admin-assets/event-banner.png';
-  }
+  if (!event || event.deletedAt) notFound();
 
   const isArchived = event.status === 'ARCHIVED';
   const isPublished = event.status === 'PUBLISHED';
   const archivedDate = isArchived
-    ? new Intl.DateTimeFormat('en-US', {
-        day: 'numeric',
-        month: 'short',
-        year: 'numeric',
-        timeZone: 'Africa/Lagos',
-      }).format(new Date(event.updatedAt))
+    ? formatEventDate(event.updatedAt)
     : '';
 
   return (
@@ -74,6 +66,7 @@ export default async function EditEventPage({ params }) {
           <EventForm
             event={event}
             readOnly={isArchived}
+            canArchive={user.role === 'ADMIN'}
             pageHeading={
               isPublished
                 ? {

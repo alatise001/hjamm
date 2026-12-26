@@ -1,10 +1,10 @@
 'use client';
 
-import { useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useRef, useState } from 'react';
 import { ArrowLeft } from 'lucide-react';
 
-import { createPrayerLine, updatePrayerLine } from '@/lib/adminPrayerLinesActions';
 import { routes } from '@/routes';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -15,48 +15,50 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { Switch } from '@/components/ui/switch';
 import SectionCard from '@/components/admin/sectionCard';
-
-const FREQUENCY_OPTIONS = [
-  { value: 'DAILY', label: 'Daily' },
-  { value: 'WEEKLY', label: 'Weekly' },
-  { value: 'MONTHLY', label: 'Monthly' },
-];
 
 const AVAILABILITY_OPTIONS = [
   { value: 'false', label: 'Off' },
   { value: 'true', label: 'On' },
 ];
 
-const EMPTY = {
-  name: '',
-  frequency: 'DAILY',
-  dialNumber: '',
-  accessCode: '',
-  isActive: false,
-};
+const fieldClass =
+  'h-[39px] rounded-[6px] border-admin-border bg-white px-[10px] py-[9px] font-switzer text-[13px] leading-[18px] text-admin-muted shadow-none';
+const labelClass =
+  'font-switzer text-[12px] font-semibold leading-[17px] text-admin-ink';
+const errorClass =
+  'font-switzer text-[12px] font-semibold leading-[17px] text-admin-error-text';
 
-function inputClassName(invalid) {
-  return `rounded-[6px] px-[10px] py-[9px] text-[12px] leading-[17px] ${
-    invalid
-      ? 'bg-[#FCF1EE] border-[#A73B36]'
-      : 'border border-admin-border bg-white'
-  }`;
+function EMPTY(line) {
+  return {
+    name: line?.name ?? '',
+    scheduleNote: line?.scheduleNote ?? line?.frequencyLabel ?? '',
+    dialNumber: line?.dialNumber ?? '',
+    accessCode: line?.accessCode ?? '',
+    isActive: line?.isActive ?? false,
+    sortOrder: line?.sortOrder ?? 0,
+  };
 }
 
-function Field({ label, error, children }) {
+function inferFrequency(scheduleNote) {
+  const text = String(scheduleNote ?? '').toLowerCase();
+  if (
+    text.includes('month') ||
+    text.includes('1st') ||
+    text.includes('first ')
+  ) {
+    return 'MONTHLY';
+  }
+  if (text.includes('daily') || text.includes('every day')) return 'DAILY';
+  return 'WEEKLY';
+}
+
+function FormField({ label, error, children }) {
   return (
-    <div className="flex flex-col gap-5">
-      <label className="font-switzer text-[12px] font-semibold leading-[17px] text-admin-ink">
-        {label}
-      </label>
+    <div className="flex flex-col gap-1.5">
+      <span className={labelClass}>{label}</span>
       {children}
-      {error && (
-        <p className="font-switzer text-[13px] font-semibold leading-[17px] text-[#8F2825]">
-          {error}
-        </p>
-      )}
+      {error && <p className={errorClass}>{error}</p>}
     </div>
   );
 }
@@ -67,281 +69,297 @@ export default function PrayerLineForm({
   description,
   availabilityNote,
 }) {
+  const router = useRouter();
+  const formRef = useRef(null);
   const isEdit = Boolean(line);
+  const [values, setValues] = useState(() => EMPTY(line));
   const [errors, setErrors] = useState({});
-  const [message, setMessage] = useState(null);
+  const [message, setMessage] = useState('');
   const [pending, setPending] = useState(false);
-  const [demoLoaded, setDemoLoaded] = useState(false);
-  const [values, setValues] = useState(line ?? EMPTY);
+  const [demoState, setDemoState] = useState('initial');
 
   function setField(field, value) {
-    setValues((prev) => ({ ...prev, [field]: value }));
+    setValues((current) => ({ ...current, [field]: value }));
   }
 
-  function loadSampleValues() {
+  function loadInvalidSample() {
     setValues({
-      name: 'Saturday Rosary',
-      frequency: 'WEEKLY',
+      name: '',
+      scheduleNote: '',
       dialNumber: '+234 80A 01',
       accessCode: '4211',
       isActive: false,
+      sortOrder: 0,
+    });
+    setErrors({
+      name: 'Enter a prayer line name.',
+      scheduleNote: 'Enter when the prayer line meets.',
+      dialNumber: 'Enter the dial-in number.',
+    });
+    setMessage('');
+    setDemoState('invalid');
+  }
+
+  function correctSample() {
+    setValues({
+      name: 'Saturday Rosary',
+      scheduleNote: 'Saturdays at 8:00 PM',
+      dialNumber: '+234 800 000 0104',
+      accessCode: '4211',
+      isActive: false,
+      sortOrder: 0,
     });
     setErrors({});
-    setMessage(null);
-    setDemoLoaded(true);
+    setMessage('');
+    setDemoState('corrected');
   }
 
   function resetDemo() {
-    setValues(EMPTY);
+    setValues(EMPTY());
     setErrors({});
-    setMessage(null);
-    setDemoLoaded(false);
+    setMessage('');
+    setDemoState('initial');
   }
 
-  function useValidDialInNumber() {
-    setValues((prev) => ({ ...prev, dialNumber: '+234 800 000 0104' }));
-    setErrors((prev) => {
-      const next = { ...prev };
-      delete next.dialNumber;
-      return next;
-    });
-  }
-
-  async function handleSubmit(e) {
-    e.preventDefault();
+  async function handleSubmit(event) {
+    event.preventDefault();
     setPending(true);
-    const formData = new FormData(e.currentTarget);
+    setMessage('');
+    const formData = new FormData(event.currentTarget);
+    if (line) formData.set('prayerLineId', line.id);
+    formData.set('frequency', inferFrequency(values.scheduleNote));
+    formData.set('scheduleNote', values.scheduleNote);
+    formData.set('isActive', String(values.isActive));
+    formData.set('sortOrder', String(values.sortOrder || 0));
+
     const result = await action(null, formData);
     setPending(false);
-
-    if (result.ok) {
-      setErrors({});
-      setMessage(null);
-    } else {
-      setErrors(result.fieldErrors ?? {});
-      setMessage(result.message ?? null);
+    if (!result.ok) {
+      setErrors(result.fieldErrors || {});
+      setMessage(result.message || 'Unable to save this prayer line.');
+      return;
     }
+
+    router.push(routes.adminPrayerLines);
+    router.refresh();
   }
 
   return (
     <main className="px-4 py-6 sm:px-6 lg:px-8 lg:py-7">
       <div className="mx-auto max-w-[1020px]">
-        <section className="flex items-center gap-7">
-          <ArrowLeft className="size-[14px] text-admin-red" aria-hidden="true" />
-          <Link
-            href={routes.adminPrayerLines}
-            className="font-switzer text-[14px] font-semibold leading-[19px] text-admin-red"
-          >
-            Prayer lines
-          </Link>
-        </section>
+        <Link
+          href={routes.adminPrayerLines}
+          className="inline-flex items-center gap-2 font-switzer text-[12px] font-semibold leading-[17px] text-admin-red"
+        >
+          <ArrowLeft aria-hidden="true" className="size-4" />
+          Prayer lines
+        </Link>
 
-        <section className="mt-[19px] flex items-center justify-between gap-12">
-          <div className="flex flex-col gap-3 flex-1 min-w-0">
-            <h1 className="font-lora text-[36px] font-medium leading-[49px] text-admin-ink">
-              {isEdit ? 'Edit prayer line' : 'Add prayer line'}
-            </h1>
-            <p className="font-switzer text-[14px] leading-[19px] text-admin-muted">
-              {description ?? 'Create a new dial-in listing for the Live Prayers page.'}
-            </p>
-          </div>
-          <div className="flex items-center gap-7 shrink-0">
-            <Button variant="admin-outline" size="sm" asChild>
-              <Link href={routes.adminPrayerLines}>Cancel</Link>
-            </Button>
-<Button variant="admin" size="sm" type="submit" disabled={pending}>
-                {pending ? 'Saving…' : isEdit ? 'Save changes' : 'Add prayer line'}
+        <form ref={formRef} onSubmit={handleSubmit}>
+          <section className="mt-[19px] flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="min-w-0 flex-1">
+              <h1 className="font-gambetta text-[36px] font-medium leading-[49px] text-admin-ink">
+                {isEdit ? 'Edit prayer line' : 'Add prayer line'}
+              </h1>
+              <p className="font-switzer text-[14px] leading-[19px] text-admin-muted">
+                {description ??
+                  'Create a new dial-in listing for the Live Prayers page.'}
+              </p>
+            </div>
+            <div className="flex gap-2">
+              <Button asChild variant="admin-outline" size="sm">
+                <Link href={routes.adminPrayerLines}>Cancel</Link>
               </Button>
-          </div>
-        </section>
-
-        <form action={handleSubmit} className="mt-[19px] flex flex-col gap-6">
-          {line ? <input type="hidden" name="prayerLineId" value={line.id} /> : null}
+              <Button type="submit" variant="admin" size="sm" disabled={pending}>
+                {pending
+                  ? 'Saving…'
+                  : isEdit
+                    ? 'Save changes'
+                    : 'Add prayer line'}
+              </Button>
+            </div>
+          </section>
 
           {Object.keys(errors).length > 0 && (
-            <section className="flex items-center gap-[11px] rounded-[7px] px-[13px] py-[11px] bg-[#FCF1EE] border border-[#EAC1BA]">
-              <section className="flex items-center gap-2 rounded-full px-2 py-[7px] bg-[#8F2825]">
-                <span className="font-switzer text-[12px] font-semibold leading-[17px] text-white">
-                  !
-                </span>
-              </section>
-              <div className="flex flex-col gap-2">
-                <p className="font-switzer text-[14px] font-semibold leading-[20px] text-[#8F2825]">
-                  Couldn’t add this prayer line
+            <section
+              role="alert"
+              className="mt-[19px] flex items-start gap-3 rounded-[7px] border border-admin-error-border bg-admin-error-bg px-[13px] py-[11px]"
+            >
+              <span className="inline-flex size-[21px] shrink-0 items-center justify-center rounded-full bg-admin-error-text font-switzer text-[12px] font-semibold text-white">
+                !
+              </span>
+              <div>
+                <p className="font-switzer text-[14px] font-semibold leading-[20px] text-admin-error-text">
+                  Couldn’t {isEdit ? 'save' : 'add'} this prayer line
                 </p>
-                <p className="font-switzer text-[13px] leading-[18px] text-[#8F2825]">
-                  Fix the {Object.keys(errors).length} highlighted fields and try again.
+                <p className="font-switzer text-[13px] leading-[18px] text-admin-error-text">
+                  Fix the {Object.keys(errors).length} highlighted fields and
+                  try again.
                 </p>
               </div>
             </section>
           )}
 
-          {message && !Object.keys(errors).length && (
-            <section className="flex items-center gap-7 rounded-[7px] px-[13px] py-[10px] bg-[#F9E6E3] text-[#722F2F]">
-              <span className="font-switzer text-[12px] leading-[17px]">{message}</span>
-            </section>
+          {message && Object.keys(errors).length === 0 && (
+            <p
+              role="alert"
+              className="mt-[19px] rounded-[7px] border border-admin-error-border bg-admin-urgent-bg px-[13px] py-[10px] font-switzer text-[12px] text-admin-red-dark"
+            >
+              {message}
+            </p>
           )}
 
-          <section className="flex gap-[15px]">
-            <div className="flex-1 flex flex-col gap-13 min-w-0">
+          <section className="mt-[19px] flex flex-col gap-[15px] lg:flex-row lg:items-start">
+            <div className="min-w-0 flex-1">
               <SectionCard className="p-[15px_17px]">
-                <div className="flex flex-col gap-12">
-                  <div className="flex flex-col gap-4">
-                    <h2 className="font-lora text-[20px] font-medium leading-[27px] text-admin-ink">
-                      Dial-in details
-                    </h2>
-                    <p className="font-switzer text-[12px] leading-[17px] text-admin-muted">
-                      Fields marked * are required.
-                    </p>
-                  </div>
+                <h2 className="font-gambetta text-[20px] font-medium leading-[27px] text-admin-ink">
+                  Dial-in details
+                </h2>
+                <p className="mt-1 font-switzer text-[12px] leading-[17px] text-admin-muted">
+                  Fields marked * are required.
+                </p>
 
-                  <div className="flex flex-col gap-5">
-                    <Field label="Prayer line name *" error={errors.name}>
+                <div className="mt-3 flex flex-col gap-3">
+                  <FormField label="Prayer line name *" error={errors.name}>
+                    <Input
+                      id="name"
+                      name="name"
+                      value={values.name}
+                      onChange={(event) => setField('name', event.target.value)}
+                      placeholder="e.g. Evening Rosary"
+                      aria-invalid={Boolean(errors.name)}
+                      className={`${fieldClass} ${
+                        errors.name
+                          ? 'border-admin-error-field bg-admin-error-bg'
+                          : ''
+                      }`}
+                    />
+                  </FormField>
+
+                  <FormField label="Frequency *" error={errors.frequency || errors.scheduleNote}>
+                    <Input
+                      id="scheduleNote"
+                      name="scheduleNote"
+                      value={values.scheduleNote}
+                      onChange={(event) =>
+                        setField('scheduleNote', event.target.value)
+                      }
+                      placeholder="e.g. Daily at 8:00 PM"
+                      aria-invalid={Boolean(errors.frequency || errors.scheduleNote)}
+                      className={`${fieldClass} ${
+                        errors.frequency || errors.scheduleNote
+                          ? 'border-admin-error-field bg-admin-error-bg'
+                          : ''
+                      }`}
+                    />
+                  </FormField>
+
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <FormField label="Dial-in number *" error={errors.dialNumber}>
                       <Input
-                        name="name"
-                        value={values.name}
-                        onChange={(event) => setField('name', event.target.value)}
-                        placeholder="e.g. Evening Rosary"
-                        className={inputClassName(!!errors.name)}
+                        id="dialNumber"
+                        name="dialNumber"
+                        value={values.dialNumber}
+                        onChange={(event) =>
+                          setField('dialNumber', event.target.value)
+                        }
+                        placeholder="+234 …"
+                        aria-invalid={Boolean(errors.dialNumber)}
+                        className={`${fieldClass} ${
+                          errors.dialNumber
+                            ? 'border-admin-error-field bg-admin-error-bg'
+                            : ''
+                        }`}
                       />
-                    </Field>
-                  </div>
-
-                  <div className="flex flex-col gap-5">
-                    <Field label="Frequency *" error={errors.frequency}>
-                      <Select
-                        value={values.frequency}
-                        onValueChange={(value) => setField('frequency', value)}
-                      >
-                        <SelectTrigger
-                          className={`w-full rounded-[6px] px-[10px] py-[9px] font-switzer text-[13px] leading-[17px] text-admin-ink ${errors.frequency ? 'border border-[#A73B36] bg-[#FCF1EE]' : 'border border-admin-border bg-white'}`}
-                        >
-                          <SelectValue placeholder="Select frequency" />
-                        </SelectTrigger>
-                        <SelectContent className="bg-white border border-admin-border font-switzer text-[13px]">
-                          {FREQUENCY_OPTIONS.map((option) => (
-                            <SelectItem key={option.value} value={option.value} className="text-admin-ink">
-                              {option.label}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </Field>
-                  </div>
-
-                  <div className="flex gap-12">
-                    <div className="flex-1 flex flex-col gap-5">
-                      <Field label="Dial-in number *" error={errors.dialNumber}>
-                        <div className="flex items-center gap-7 rounded-[6px] border border-admin-border bg-white px-[10px] py-[9px]">
-                          <Input
-                            name="dialNumber"
-                            value={values.dialNumber}
-                            onChange={(event) => setField('dialNumber', event.target.value)}
-                            placeholder="+234 …"
-                            className="flex-1 px-0 py-0 border-0 bg-transparent shadow-none outline-none focus-visible:ring-0"
-                          />
-                        </div>
-                      </Field>
-                    </div>
-                    <div className="flex-1 flex flex-col gap-5">
-                      <Field label="Access code" error={errors.accessCode}>
-                        <div className="flex items-center gap-7 rounded-[6px] border border-admin-border bg-white px-[10px] py-[9px]">
-                          <Input
-                            name="accessCode"
-                            value={values.accessCode}
-                            onChange={(event) => setField('accessCode', event.target.value)}
-                            placeholder="e.g. 4210"
-                            className="flex-1 px-0 py-0 border-0 bg-transparent shadow-none outline-none focus-visible:ring-0"
-                          />
-                        </div>
-                      </Field>
-                    </div>
+                    </FormField>
+                    <FormField label="Access code" error={errors.accessCode}>
+                      <Input
+                        id="accessCode"
+                        name="accessCode"
+                        value={values.accessCode}
+                        onChange={(event) =>
+                          setField('accessCode', event.target.value)
+                        }
+                        placeholder="e.g. 4210"
+                        className={fieldClass}
+                      />
+                    </FormField>
                   </div>
                 </div>
               </SectionCard>
             </div>
 
-            <div className="shrink-0 w-[292px] flex flex-col gap-13">
+            <aside className="flex w-full shrink-0 flex-col gap-[13px] lg:w-[292px]">
               <SectionCard className="p-[15px_17px]">
-                <div className="flex flex-col gap-12">
-                  <div className="flex flex-col gap-4">
-                    <h2 className="font-lora text-[20px] font-medium leading-[27px] text-admin-ink">
-                      Availability
-                    </h2>
-                  </div>
-
-                  <div className="flex flex-col gap-5">
-                    <label className="font-switzer text-[12px] font-semibold leading-[17px] text-admin-ink">
-                      Show on Live Prayers
-                    </label>
-                    <div className="flex items-center gap-7 rounded-[6px] border border-admin-border bg-white px-[10px] py-[9px]">
-                      <Select
-                        value={String(values.isActive)}
-                        onValueChange={(value) => setField('isActive', value === 'true')}
-                      >
-                        <SelectTrigger
-                          className="flex-1 border-0 bg-transparent px-0 py-0 shadow-none outline-none focus-visible:ring-0 font-switzer text-[13px] leading-[17px] text-admin-ink"
-                        >
-                          <SelectValue placeholder="Select availability" />
-                        </SelectTrigger>
-                        <SelectContent className="bg-white border border-admin-border font-switzer text-[13px]">
-                          {AVAILABILITY_OPTIONS.map((option) => (
-                            <SelectItem key={option.value} value={option.value} className="text-admin-ink">
-                              {option.label}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </div>
-                  </div>
-
-                  <p className="font-switzer text-[12px] leading-[17px] text-admin-muted">
-                    {availabilityNote ?? 'The new line is off by default. Switch it on when it is ready to appear on Live Prayers.'}
-                  </p>
-                </div>
+                <h2 className="font-gambetta text-[20px] font-medium leading-[27px] text-admin-ink">
+                  Availability
+                </h2>
+                <label
+                  htmlFor="isActive"
+                  className="mt-3 block font-switzer text-[12px] font-semibold leading-[17px] text-admin-ink"
+                >
+                  Show on Live Prayers
+                </label>
+                <Select
+                  value={String(values.isActive)}
+                  onValueChange={(value) =>
+                    setField('isActive', value === 'true')
+                  }
+                >
+                  <SelectTrigger
+                    id="isActive"
+                    className="mt-1.5 h-[39px] w-full rounded-[6px] border-admin-border bg-white px-[10px] font-switzer text-[13px] text-admin-muted"
+                  >
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {AVAILABILITY_OPTIONS.map((option) => (
+                      <SelectItem key={option.value} value={option.value}>
+                        {option.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <p className="mt-3 font-switzer text-[12px] leading-[17px] text-admin-muted">
+                  {availabilityNote ??
+                    'The new line is off by default. Switch it on when it is ready to appear on Live Prayers.'}
+                </p>
               </SectionCard>
 
-              <SectionCard className="p-[13px_14px] bg-[#F5F1ED] border border-admin-border rounded-[8px]">
-                <div className="flex flex-col gap-2">
-                  <p className="font-switzer text-[10px] font-semibold tracking-[0.09em] leading-[14px] text-admin-muted">
+              {!isEdit && (
+                <SectionCard className="bg-admin-panel p-[13px_14px]">
+                  <p className="font-switzer text-[10px] font-semibold tracking-[0.9px] leading-[14px] text-admin-muted">
                     PROTOTYPE DEMO
                   </p>
-                  <p className="font-switzer text-[12px] leading-[17px] text-admin-muted">
-                    {demoLoaded && Object.keys(errors).length > 0
-                      ? 'Use the sample corrections to see errors clear as each field is fixed.'
-                      : demoLoaded
-                      ? 'Submit to continue to the existing success screen.'
-                      : 'Submit the empty form to see required-field errors.'}
+                  <p className="mt-2 font-switzer text-[12px] leading-[17px] text-admin-muted">
+                    {demoState === 'invalid'
+                      ? 'Correct the fields, then submit to save the prayer line.'
+                      : demoState === 'corrected'
+                        ? 'Submit to continue to the real success flow.'
+                        : 'Load sample values to continue the validation walkthrough.'}
                   </p>
-                  {demoLoaded && Object.keys(errors).length > 0 ? (
-                    <>
-                      <button
-                        type="button"
-                        onClick={useValidDialInNumber}
-                        className="flex w-full items-center justify-center gap-7 rounded-[6px] border border-admin-border bg-white px-[11px] py-[9px] font-switzer text-[12px] font-semibold leading-[17px] text-admin-red hover:bg-admin-panel"
-                      >
-                        Use valid dial-in number
-                      </button>
-                      <button
-                        type="button"
-                        onClick={resetDemo}
-                        className="flex w-full items-center justify-center gap-7 rounded-[6px] border border-admin-border bg-white px-[11px] py-[9px] font-switzer text-[12px] font-semibold leading-[17px] text-admin-red hover:bg-admin-panel"
-                      >
-                        Reset demo
-                      </button>
-                    </>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={demoLoaded ? resetDemo : loadSampleValues}
-                      className="flex w-full items-center justify-center gap-7 rounded-[6px] border border-admin-border bg-white px-[11px] py-[9px] font-switzer text-[12px] font-semibold leading-[17px] text-admin-red hover:bg-admin-panel"
-                    >
-                      {demoLoaded ? 'Reset demo' : 'Load invalid sample'}
-                    </button>
-                  )}
-                </div>
-              </SectionCard>
-            </div>
+                  <Button
+                    type="button"
+                    variant="admin-outline"
+                    size="sm"
+                    onClick={
+                      demoState === 'invalid'
+                        ? correctSample
+                        : demoState === 'corrected'
+                          ? resetDemo
+                          : loadInvalidSample
+                    }
+                    className="mt-2 w-full"
+                  >
+                    {demoState === 'invalid'
+                      ? 'Use valid values'
+                      : demoState === 'corrected'
+                        ? 'Reset demo'
+                        : 'Load invalid sample'}
+                  </Button>
+                </SectionCard>
+              )}
+            </aside>
           </section>
         </form>
       </div>

@@ -1,1 +1,4 @@
-export { getAdminBooks, getAdminBook } from '@/lib/mock/books';
+export {
+  getAdminBooks,
+  getAdminBook,
+} from '@/lib/data/admin/content';

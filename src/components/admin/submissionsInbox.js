@@ -1,9 +1,9 @@
 import Link from 'next/link';
+import { Download } from 'lucide-react';
+
 import { routes } from '@/routes';
-
-import { formatDate } from '@/lib/date';
-import { submissionTypeIcons } from '@/lib/adminSubmissions';
-
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import {
   Table,
   TableBody,
@@ -15,12 +15,21 @@ import {
 import Callout from '@/components/admin/callout';
 import EmptyState from '@/components/admin/emptyState';
 import PageHeader from '@/components/admin/pageHeader';
-import SectionCard from '@/components/admin/sectionCard';
-import StatusBadge from '@/components/admin/statusBadge';
+import PaginationControls from '@/components/admin/paginationControls';
 import SubmissionFilters from '@/components/admin/submissionFilters';
 import SubmissionTabs from '@/components/admin/submissionTabs';
-import PaginationControls from '@/components/admin/paginationControls';
-import ExportSubmissionsButton from '@/components/admin/exportSubmissionsButton';
+
+const headerClass =
+  'h-11 px-4 py-3 font-switzer text-[12px] font-semibold text-admin-muted';
+const cellClass = 'h-[55px] px-4 py-2';
+
+function exportHref(params) {
+  const query = new URLSearchParams();
+  if (params.tab !== 'all') query.set('type', params.tab);
+  if (params.status !== 'all') query.set('status', params.status);
+  if (params.urgency !== 'all') query.set('urgency', params.urgency);
+  return `${routes.adminSubmissions}/export${query.size ? `?${query}` : ''}`;
+}
 
 export default function SubmissionsInbox({
   submissions,
@@ -35,25 +44,23 @@ export default function SubmissionsInbox({
         title="Submissions inbox"
         description="Review prayer requests, volunteer applications, and event registrations."
         action={
-          <ExportSubmissionsButton
-            filters={{
-              tab: params.tab,
-              search: params.search,
-              status: params.status,
-              urgency: params.urgency,
-            }}
-          />
+          <Button asChild variant="admin-outline" size="sm">
+            <Link href={exportHref(params)}>
+              <Download aria-hidden="true" className="size-4" />
+              Export CSV
+            </Link>
+          </Button>
         }
       />
 
-      <section className="flex flex-col gap-6">
+      <section className="mt-5 flex flex-col gap-4">
         <Callout
           title="Private workspace"
           description="Submissions are not published. Restrict CSV exports to authorised staff."
+          icon="lock"
         />
 
         <SubmissionTabs tab={params.tab} params={params} />
-
         <SubmissionFilters
           search={params.search}
           status={params.status}
@@ -61,103 +68,86 @@ export default function SubmissionsInbox({
           params={params}
         />
 
-        <SectionCard>
-          <div className="overflow-hidden rounded-[9px] border border-admin-border bg-white">
-            {submissions.length === 0 ? (
-              <EmptyState
-                title="No submissions yet"
-                description="New submissions will appear here automatically."
-              />
-            ) : (
-              <Table>
-                <TableHeader className="bg-admin-panel">
-                  <TableRow>
-                    <TableHead
-                      className="h-auto px-4 py-[11px] font-switzer text-[13px] font-semibold leading-[18px] text-admin-muted text-left"
-                      scope="col"
-                    >
-                      Submission
-                    </TableHead>
-                    <TableHead
-                      className="px-4 py-[11px] font-switzer text-[13px] font-semibold leading-[18px] text-admin-muted text-left"
-                      scope="col"
-                    >
-                      Submitted
-                    </TableHead>
-                    <TableHead
-                      className="px-4 py-[11px] font-switzer text-[13px] font-semibold leading-[18px] text-admin-muted text-left"
-                      scope="col"
-                    >
-                      Status
-                    </TableHead>
-                    <TableHead
-                      className="px-4 py-[11px] font-switzer text-[13px] font-semibold leading-[18px] text-admin-muted text-right"
-                      scope="col"
-                    >
-                      Record actions
-                    </TableHead>
+        <div className="overflow-hidden rounded-[9px] border border-admin-border bg-white">
+          {submissions.length === 0 ? (
+            <EmptyState
+              title="No submissions found"
+              description="Try another filter or check back for new submissions."
+            />
+          ) : (
+            <Table className="table-fixed">
+              <TableHeader className="bg-[#F5F1ED]">
+                <TableRow className="hover:bg-[#F5F1ED]">
+                  <TableHead className={`${headerClass} w-[58%]`}>
+                    Submission
+                  </TableHead>
+                  <TableHead className={`${headerClass} w-[23%]`}>
+                    Submitted
+                  </TableHead>
+                  <TableHead className={`${headerClass} w-[12%]`}>
+                    Status
+                  </TableHead>
+                  <TableHead className={`${headerClass} w-[7%] text-right`}>
+                    Actions
+                  </TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {submissions.map((submission) => (
+                  <TableRow key={`${submission.type}-${submission.id}`}>
+                    <TableCell className={`${cellClass} whitespace-normal`}>
+                      <Link
+                        href={`${routes.adminSubmissionDetails(submission.id)}?type=${submission.type}`}
+                        className="block min-w-0"
+                      >
+                        <p className="truncate font-switzer text-[12px] font-semibold leading-[17px] text-admin-ink">
+                          {submission.title}
+                        </p>
+                        <p className="mt-0.5 truncate font-switzer text-[11px] leading-[15px] text-admin-muted">
+                          {submission.label} · {submission.name}
+                        </p>
+                      </Link>
+                    </TableCell>
+                    <TableCell className={`${cellClass} font-switzer text-[12px] text-admin-muted`}>
+                      {submission.date}
+                    </TableCell>
+                    <TableCell className={cellClass}>
+                      <Badge
+                        variant="outline"
+                        className={`border-transparent rounded-full px-2.5 py-0.5 font-switzer text-[11px] font-semibold ${
+                          submission.urgent
+                            ? 'bg-[#F6EAE7] text-admin-red-dark'
+                            : submission.status === 'HANDLED'
+                              ? 'bg-admin-success-bg text-admin-success-text'
+                              : 'bg-admin-new-bg text-admin-new-text'
+                        }`}
+                      >
+                        {submission.urgent ? 'Urgent' : submission.statusLabel}
+                      </Badge>
+                    </TableCell>
+                    <TableCell className={`${cellClass} text-right`}>
+                      <Link
+                        href={`${routes.adminSubmissionDetails(submission.id)}?type=${submission.type}`}
+                        className="font-switzer text-[12px] font-semibold text-admin-red hover:underline"
+                      >
+                        Open
+                      </Link>
+                    </TableCell>
                   </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {submissions.map((submission) => {
-                    const Icon = submissionTypeIcons[submission.type];
+                ))}
+              </TableBody>
+            </Table>
+          )}
 
-                    return (
-                      <TableRow key={submission.id}>
-                        <TableCell className="px-4 py-[12px] whitespace-normal">
-                          <Link
-                            href={`${routes.adminSubmissionDetails(
-                              submission.id
-                            )}?type=${submission.type}`}
-                            className="flex items-start gap-8"
-                          >
-                            <div className="flex flex-col gap-2 min-w-0">
-                              <p className="truncate font-switzer text-[13px] font-semibold leading-[18px] text-admin-ink">
-                                {submission.title}
-                              </p>
-                              <p className="font-switzer text-[12px] leading-[17px] text-admin-muted">
-                                {submission.label} ·
-                                {formatDate(submission.createdAt)}
-                              </p>
-                            </div>
-                          </Link>
-                        </TableCell>
-                        <TableCell className="px-4 py-[12px]">
-                          <p className="font-switzer text-[12px] leading-[17px] text-admin-muted">
-                            {submission.date}
-                          </p>
-                        </TableCell>
-                        <TableCell className="px-4 py-[12px]">
-                          <StatusBadge
-                            status={submission.tag}
-                            urgent={submission.urgent}
-                          />
-                        </TableCell>
-                        <TableCell className="px-4 py-[12px] text-right">
-                          <Link
-                            href={`${routes.adminSubmissionDetails(
-                              submission.id
-                            )}?type=${submission.type}`}
-                            className="font-switzer text-[13px] font-semibold leading-[18px] text-admin-red hover:underline"
-                          >
-                            Open
-                          </Link>
-                        </TableCell>
-                      </TableRow>
-                    );
-                  })}
-                </TableBody>
-              </Table>
-            )}
-          </div>
           {submissions.length > 0 && (
             <PaginationControls
               params={params}
               currentPage={currentPage}
               total={total}
+              pageCount={pageCount}
             />
           )}
-        </SectionCard>
+        </div>
       </section>
     </>
   );

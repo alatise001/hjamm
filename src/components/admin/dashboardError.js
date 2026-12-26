@@ -4,7 +4,8 @@ import { AlertTriangle } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 
-export default function DashboardError() {
+// Shared admin dependency error state; pass onRetry for a Next error-boundary retry.
+export default function DashboardError({ onRetry }) {
   return (
     <main className="flex min-h-[calc(100vh-63px)] items-center justify-center px-6">
       <section className="w-full max-w-[480px] rounded-[10px] border border-[#E8E3DD] bg-white p-8 text-center">
@@ -16,12 +17,15 @@ export default function DashboardError() {
           Dashboard unavailable
         </h1>
         <p className="mt-2 font-switzer text-[14px] leading-[20px] text-[#4B5563]">
-          We could not load the latest workspace information. Please try again.
+          We could not reach the workspace database. Check your connection and
+          try again.
         </p>
         <Button
           type="button"
-          onClick={() => window.location.reload()}
-          className="mt-6 h-10 rounded-[7px] px-5 text-[13px] font-semibold normal-case"
+          onClick={onRetry || (() => window.location.reload())}
+          variant="admin"
+          size="sm"
+          className="mt-6"
         >
           Try again
         </Button>

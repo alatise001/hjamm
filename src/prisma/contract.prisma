@@ -260,6 +260,7 @@ model Ministry {
   contactPhone    String?
   contactEmail    String?
   imageUrl        String?
+  imagePublicId   String? // Cloudinary public_id for replacement and purge
   sortOrder       Int
   isVisible       Boolean
   deletedAt       DateTime?

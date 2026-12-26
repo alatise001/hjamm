@@ -3,10 +3,10 @@ import "server-only";
 import { randomBytes } from 'node:crypto';
 import { createHash } from 'node:crypto';
 import bcrypt from 'bcryptjs';
+import { MongoFieldFilter } from '@prisma/orm-mongo/query-ast/execution';
 import { db } from '@/prisma/db';
-import { newId, isObjectIdString, withDefaults, DEFAULTS } from '@/lib/defaults';
-import { databaseError, logServerError, notFound, conflict, validationError } from '@/lib/errors';
-import { appendAuditLog } from '@/lib/data/admin/audit';
+import { newId, isObjectIdString } from '@/lib/defaults';
+import { databaseError, logServerError, logServerWarning, notFound, validationError } from '@/lib/errors';
 
 const RESET_TOKEN_TTL_MINUTES = 30;
 const RESET_TOKEN_BYTES = 32;
@@ -76,17 +76,19 @@ export async function consumePasswordResetToken({ token, userId }) {
   if (typeof token !== 'string' || !token) throw validationError('Invalid token.');
   const tokenHash = hashResetToken(token);
   try {
-    const record = await db.orm.password_reset_tokens.where({
+    const record = await db.orm.password_reset_tokens
+      .where({
         tokenHash,
         userId,
         usedAt: null,
-        expiresAt: { gt: new Date() },
-      }).first();
+      })
+      .where(MongoFieldFilter.gt('expiresAt', new Date()))
+      .first();
     if (!record) {
       throw notFound();
     }
     await db.orm.password_reset_tokens.where({ id: record.id }).update({
-      data: { usedAt: new Date() },
+      usedAt: new Date(),
     });
     return record;
   } catch (error) {
@@ -101,6 +103,7 @@ export async function updatePassword({ userId, passwordHash, bumpTokenVersion = 
   if (typeof passwordHash !== 'string' || !passwordHash) {
     throw validationError('Password hash is required.');
   }
+
   try {
     const data = { passwordHash };
     if (bumpTokenVersion) {
@@ -108,12 +111,22 @@ export async function updatePassword({ userId, passwordHash, bumpTokenVersion = 
       if (!user) throw notFound();
       data.tokenVersion = (user.tokenVersion ?? 0) + 1;
     }
-    await db.orm.users.where({ id: userId }).update({
-      data,
-    });
+    await db.orm.users.where({ id: userId }).update(data);
   } catch (error) {
     if (error.name === 'AppError') throw error;
     logServerError(error, { action: 'updatePassword' });
+    throw databaseError();
+  }
+}
+
+export async function recordSignIn(userId) {
+  if (!isObjectIdString(userId)) throw validationError('Invalid user.');
+  try {
+    await db.orm.users.where({ id: userId }).update({
+      lastLoginAt: new Date(),
+    });
+  } catch (error) {
+    logServerError(error, { action: 'recordSignIn' });
     throw databaseError();
   }
 }
@@ -131,12 +144,13 @@ export async function incrementRateLimit({ identifier, windowSeconds }) {
       const existingWindowStart = new Date(existing.windowStart);
       if (existingWindowStart.getTime() < windowStart.getTime()) {
         await db.orm.rate_limits.where({ identifier }).update({
-          data: { count: 1, windowStart, updatedAt: now },
+          count: 1,
+          windowStart,
         });
         return { count: 1 };
       }
       await db.orm.rate_limits.where({ identifier }).update({
-        data: { count: existing.count + 1, updatedAt: now },
+        count: existing.count + 1,
       });
       return { count: existing.count + 1 };
     }
@@ -145,11 +159,10 @@ export async function incrementRateLimit({ identifier, windowSeconds }) {
       identifier,
       count: 1,
       windowStart,
-      updatedAt: now,
     });
     return { count: 1 };
   } catch (error) {
-    logServerError(error, { action: 'incrementRateLimit' });
+    logServerWarning(error, { action: 'incrementRateLimit' });
     throw databaseError();
   }
 }

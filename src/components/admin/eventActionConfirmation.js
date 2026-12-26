@@ -1,7 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import { useTransition } from 'react';
+import { useRouter } from 'next/navigation';
+import { useState, useTransition } from 'react';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -11,19 +12,33 @@ import {
 } from '@/lib/adminEventActions';
 
 export default function EventActionConfirmation({ event, action }) {
+  const router = useRouter();
   const [pending, startTransition] = useTransition();
+  const [error, setError] = useState('');
   const isArchive = action === 'archive';
   const isDelete = action === 'delete';
 
   function handleAction() {
+    setError('');
     startTransition(async () => {
-      if (isArchive) {
-        await archiveEvent(event.id);
-      } else if (isDelete) {
-        await moveEventToDeleted(event.id);
-      } else {
-        await unpublishEvent(event.id);
+      const result = isArchive
+        ? await archiveEvent(event.id)
+        : isDelete
+          ? await moveEventToDeleted(event.id)
+          : await unpublishEvent(event.id);
+
+      if (!result.ok) {
+        setError(result.message || 'The event could not be updated.');
+        return;
       }
+
+      router.push(
+        isArchive
+          ? `/admin/events/${event.id}/archive/success`
+          : isDelete
+            ? '/admin/events?updated=deleted'
+            : '/admin/events?updated=draft',
+      );
     });
   }
 
@@ -53,12 +68,20 @@ export default function EventActionConfirmation({ event, action }) {
             ? 'Private submission records are managed separately.'
             : 'Existing registration records stay in the private inbox.'}
       </div>
+      {error && (
+        <p
+          role="alert"
+          className="mt-3 rounded-[6px] border border-red-200 bg-red-50 px-3 py-2 font-switzer text-[12px] text-red-700"
+        >
+          {error}
+        </p>
+      )}
       <div className="mt-3 flex justify-end gap-2">
         <Button
           asChild
-          variant="outline"
+          variant="admin-outline"
+          size="sm"
           disabled={pending}
-          className="h-10 rounded-[7px] border-[#E8E3DD] bg-white px-[13px] text-[13px] font-semibold normal-case text-[#8B3A3A]"
         >
           <Link href={`/admin/events/${event.id}`}>Cancel</Link>
         </Button>
@@ -66,7 +89,8 @@ export default function EventActionConfirmation({ event, action }) {
           type="button"
           disabled={pending}
           onClick={handleAction}
-          className="h-10 rounded-[7px] px-[13px] text-[13px] font-semibold normal-case"
+          variant="admin"
+          size="sm"
         >
           {pending
             ? isArchive

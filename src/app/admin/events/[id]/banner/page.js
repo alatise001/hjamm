@@ -29,7 +29,7 @@ export default async function EventBannerPage({ params }) {
     getAdminDashboardData(),
   ]);
 
-  if (!event) notFound();
+  if (!event || event.deletedAt || event.status === 'ARCHIVED') notFound();
 
   return (
     <AdminShell submissionCount={dashboard.metrics.newSubmissions} user={user}>

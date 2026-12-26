@@ -11,17 +11,22 @@ import { appendAuditLog } from '@/lib/data/admin/audit';
 import {
   findUserByEmail,
   findUserById,
-  hashPassword,
   makeResetToken,
-  hashResetToken,
   createPasswordResetToken,
-  updatePassword,
 } from '@/lib/data/admin/auth';
-import { getAdminUserById, countActiveAdmins } from '@/lib/data/admin/access';
+import {
+  countActiveAdmins,
+  createAdminUser,
+  deleteAdminUser,
+  revokeUnusedResetTokens,
+  updateAdminUser,
+} from '@/lib/data/admin/access';
 import { newId } from '@/lib/defaults';
 import { isObjectIdString } from '@/lib/defaults';
-import { unauthorized, forbidden, notFound, conflict, validationError, publicError } from '@/lib/errors';
+import { forbidden, notFound, conflict, validationError, publicError, logServerError } from '@/lib/errors';
 import { revalidatePath } from 'next/cache';
+import { sendAuthEmail } from '@/lib/emailAuth';
+import { sendBestEffortEmail } from '@/lib/transactionalEmail';
 
 const inviteSchema = z.object({
   email: z.string().trim().email(),
@@ -35,7 +40,7 @@ const updateSchema = z.object({
   isActive: z.boolean().optional(),
 });
 
-export async function inviteUser(previousState, formData) {
+async function inviteUserInternal(previousState, formData) {
   void previousState;
   const actor = await requireRole('ADMIN')();
   if (actor?.denied) throw forbidden();
@@ -59,34 +64,40 @@ export async function inviteUser(previousState, formData) {
 
   const id = newId();
   try {
-    await (await import('@/prisma/db')).db.orm.users.create({
+    await createAdminUser({
       id,
       email,
       name: parsed.name ?? null,
-      username: null,
       passwordHash: placeholder,
       role: parsed.role,
       isActive: true,
-      tokenVersion: 0,
     });
   } catch (error) {
-    throw publicError(error, 'Could not create user.');
+    throw error;
   }
 
   // revoke older unused invites (none expected for new user, but safe)
   try {
-    await (await import('@/prisma/db')).db.orm.password_reset_tokens
-      .where({ userId: id, usedAt: null })
-      .update({ data: { usedAt: new Date() } });
-  } catch {
-    // ignore
+    await revokeUnusedResetTokens(id);
+  } catch (error) {
+    logServerError(error, { action: 'revokeInviteTokens' });
   }
 
   const token = makeResetToken();
   await createPasswordResetToken({ userId: id, token, ttlMinutes: 48 * 60 });
 
   const env = getCoreEnv();
-  const link = `${env.APP_URL}/admin/set-password?token=${token}&userId=${id}`;
+  const link = `${env.APP_URL}/admin/set-password?token=${encodeURIComponent(token)}&email=${encodeURIComponent(email)}`;
+  let delivery = null;
+  try {
+    delivery = await sendAuthEmail({
+      to: email,
+      link,
+      label: 'dashboard invitation',
+    });
+  } catch (error) {
+    logServerError(error, { action: 'sendInviteEmail' });
+  }
 
   try {
     await appendAuditLog({
@@ -96,16 +107,26 @@ export async function inviteUser(previousState, formData) {
       entityId: id,
       summary: `Invited ${email} as ${parsed.role}.`,
     });
-  } catch {
-    // audit failure does not roll back
+  } catch (error) {
+    logServerError(error, { action: 'inviteUserAudit' });
   }
 
   revalidatePath('/admin/access');
 
-  return { ok: true, message: 'Invite created.', link };
+  return {
+    ok: true,
+    message:
+      delivery?.mode === 'resend'
+        ? 'Invitation created and email sent.'
+        : delivery?.mode === 'dev-console'
+          ? 'Invitation created. The development link was printed to the server terminal.'
+          : 'Invitation created, but email delivery failed. Copy the link below.',
+    link,
+    delivered: Boolean(delivery?.delivered),
+  };
 }
 
-export async function updateDashboardUser(previousState, formData) {
+async function updateDashboardUserInternal(previousState, formData) {
   void previousState;
   const actor = await requireRole('ADMIN')();
   if (actor?.denied) throw forbidden();
@@ -113,7 +134,7 @@ export async function updateDashboardUser(previousState, formData) {
   const parsed = parseOrThrow(
     updateSchema,
     {
-      id: formData.get('id'),
+      id: formData.get('id') || formData.get('userId'),
       role: formData.get('role') || undefined,
       isActive: formData.get('isActive') === 'true' ? true : formData.get('isActive') === 'false' ? false : undefined,
     },
@@ -148,20 +169,16 @@ export async function updateDashboardUser(previousState, formData) {
   }
 
   try {
-    await (await import('@/prisma/db')).db.orm.users.where({ id: parsed.id }).update({
-      data: updateData,
-    });
+    await updateAdminUser({ id: parsed.id, data: updateData });
   } catch (error) {
-    throw publicError(error, 'Could not update user.');
+    throw error;
   }
 
   if (deactivated) {
     try {
-      await (await import('@/prisma/db')).db.orm.password_reset_tokens
-        .where({ userId: parsed.id, usedAt: null })
-        .update({ data: { usedAt: new Date() } });
-    } catch {
-      // ignore
+      await revokeUnusedResetTokens(parsed.id);
+    } catch (error) {
+      logServerError(error, { action: 'revokeDeactivatedUserTokens' });
     }
   }
 
@@ -170,11 +187,33 @@ export async function updateDashboardUser(previousState, formData) {
     const after = await countActiveAdmins();
     if (after === 0) {
       // revert
-      await (await import('@/prisma/db')).db.orm.users.where({ id: parsed.id }).update({
-        data: { role: target.role, isActive: target.isActive, tokenVersion: target.tokenVersion ?? 0 },
+      await updateAdminUser({
+        id: parsed.id,
+        data: {
+          role: target.role,
+          isActive: target.isActive,
+          tokenVersion: target.tokenVersion ?? 0,
+        },
       });
       throw conflict('Cannot remove or demote the last active admin.');
     }
+  }
+
+  if (roleChanged || deactivated || parsed.isActive === true) {
+    await sendBestEffortEmail({
+      to: target.email,
+      subject: 'Your HJAMM dashboard access changed',
+      heading: 'Dashboard access updated',
+      body: [
+        `Role: ${nextRole}`,
+        `Account status: ${nextActive ? 'Active' : 'Inactive'}`,
+        '',
+        nextActive
+          ? 'Your dashboard access has been updated.'
+          : 'Your dashboard access has been disabled.',
+      ].join('\n'),
+      label: 'account-access-change',
+    });
   }
 
   try {
@@ -185,10 +224,71 @@ export async function updateDashboardUser(previousState, formData) {
       entityId: parsed.id,
       summary: `Updated user ${target.email}.`,
     });
-  } catch {
-    // ignore
+  } catch (error) {
+    logServerError(error, { action: 'updateUserAudit' });
   }
 
   revalidatePath('/admin/access');
   return { ok: true, message: 'User updated.' };
+}
+
+export async function inviteUser(previousState, formData) {
+  try {
+    return await inviteUserInternal(previousState, formData);
+  } catch (error) {
+    return publicError(error);
+  }
+}
+
+export async function updateDashboardUser(previousState, formData) {
+  try {
+    return await updateDashboardUserInternal(previousState, formData);
+  } catch (error) {
+    return publicError(error);
+  }
+}
+
+export async function removeDashboardUser(previousState, formData) {
+  void previousState;
+  try {
+    const actor = await requireRole('ADMIN')();
+    if (actor?.denied) throw forbidden();
+    const id = formData.get('id');
+    if (!isObjectIdString(id)) throw validationError('Invalid user id.');
+    if (String(actor.id) === id) {
+      throw conflict('You cannot remove your own active account.');
+    }
+
+    const target = await findUserById(id);
+    if (!target) throw notFound();
+    if (target.role === 'ADMIN' && target.isActive) {
+      const activeAdmins = await countActiveAdmins();
+      if (activeAdmins <= 1) {
+        throw conflict('Cannot remove the last active admin.');
+      }
+    }
+
+    await revokeUnusedResetTokens(id);
+    await deleteAdminUser(id);
+    await sendBestEffortEmail({
+      to: target.email,
+      subject: 'Your HJAMM dashboard access was removed',
+      heading: 'Dashboard access removed',
+      body: 'Your HJAMM dashboard user account has been removed. If you believe this was an error, contact a ministry administrator.',
+      label: 'account-removal',
+    });
+    await appendAuditLog({
+      userId: actor.id,
+      action: 'REMOVE_USER',
+      entity: 'User',
+      entityId: id,
+      summary: `Removed dashboard user ${target.email}.`,
+    }).catch((error) => {
+      logServerError(error, { action: 'removeUserAudit' });
+    });
+    revalidatePath('/admin/access');
+    return { ok: true, message: 'User removed.' };
+  } catch (error) {
+    return publicError(error);
+  }
 }

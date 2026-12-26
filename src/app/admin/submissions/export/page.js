@@ -6,9 +6,15 @@ import ExportSubmissionsForm from './ExportSubmissionsForm';
 
 export const dynamic = 'force-dynamic';
 
-export default async function ExportSubmissionsPage() {
+export default async function ExportSubmissionsPage({ searchParams }) {
   const result = await requireRole('ADMIN')();
   if (result?.denied) return <AdminAccessDenied />;
 
-  return <ExportSubmissionsForm />;
+  const params = await searchParams;
+  return (
+    <ExportSubmissionsForm
+      initialType={params.type || 'all'}
+      initialStatus={params.status || 'all'}
+    />
+  );
 }

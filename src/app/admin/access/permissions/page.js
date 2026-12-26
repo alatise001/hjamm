@@ -26,9 +26,9 @@ export default async function RolePermissionsPage() {
           Access and roles
         </Link>
 
-          <section className="flex flex-col gap-[19px]">
+        <section className="mt-[19px] flex flex-col gap-[19px]">
           <div className="flex flex-col gap-3">
-            <h1 className="font-lora text-[36px] font-medium leading-[49px] text-admin-ink">
+            <h1 className="font-gambetta text-[36px] font-medium leading-[49px] text-admin-ink">
               Role permissions
             </h1>
             <p className="font-switzer text-[14px] leading-[19px] text-admin-muted">

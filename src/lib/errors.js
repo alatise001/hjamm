@@ -59,3 +59,10 @@ export function logServerError(error, context = {}) {
   const code = isAppError(error) ? error.code : "INTERNAL_ERROR";
   console.error("[server]", code, error?.name ?? "Error", context);
 }
+
+export function logServerWarning(error, context = {}) {
+  const code = isAppError(error) ? error.code : "DEPENDENCY_UNAVAILABLE";
+  const action = typeof context.action === "string" ? context.action : "dependency";
+  const causeCode = error?.cause?.code || error?.code || "UNKNOWN";
+  process.stderr.write(`[server] ${code} ${action} ${causeCode}\n`);
+}

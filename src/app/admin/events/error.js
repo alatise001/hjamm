@@ -26,7 +26,9 @@ export default function EventsError({ error, unstable_retry }) {
         <Button
           type="button"
           onClick={unstable_retry}
-          className="mt-6 h-10 rounded-[7px] px-5 text-[13px] font-semibold normal-case"
+          variant="admin"
+          size="sm"
+          className="mt-6"
         >
           Try again
         </Button>

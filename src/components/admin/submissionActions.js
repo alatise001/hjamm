@@ -1,8 +1,8 @@
 'use client';
 
-import { useTransition } from 'react';
+import { useState } from 'react';
 import { toast } from 'sonner';
-import { ChevronDown } from 'lucide-react';
+import { useRouter } from 'next/navigation';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -12,108 +12,117 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { markSubmissionAsReviewed } from '@/lib/adminSubmissionsActions';
+import { Switch } from '@/components/ui/switch';
+import { updateSubmission } from '@/lib/adminSubmissionsActions';
 
-const STATUS_OPTIONS = [
-  { value: 'NEW', label: 'New' },
-  { value: 'PRAYED_FOR', label: 'Prayed for' },
-  { value: 'HANDLED', label: 'Handled' },
-];
+const STATUS_LABELS = {
+  NEW: 'New',
+  PRAYED_FOR: 'Prayed for',
+  IN_PROGRESS: 'In progress',
+  HANDLED: 'Handled',
+};
+const STATUS_OPTIONS = {
+  prayer: ['NEW', 'PRAYED_FOR', 'HANDLED'],
+  volunteer: ['NEW', 'IN_PROGRESS', 'HANDLED'],
+  registration: ['NEW', 'IN_PROGRESS', 'HANDLED'],
+};
 
-const URGENT_OPTIONS = [
-  { value: 'false', label: 'Off' },
-  { value: 'true', label: 'On' },
-];
+export default function SubmissionActions({
+  id,
+  type,
+  currentStatus,
+  urgent = false,
+}) {
+  const router = useRouter();
+  const [status, setStatus] = useState(currentStatus);
+  const [isUrgent, setIsUrgent] = useState(Boolean(urgent));
+  const [pending, setPending] = useState(false);
 
-export default function SubmissionActions({ id, type, urgent }) {
-  const [pending, startTransition] = useTransition();
-
-  async function handleReview() {
-    startTransition(async () => {
-      try {
-        await markSubmissionAsReviewed({ id, type });
-        toast.success('Marked as reviewed');
-      } catch (error) {
-        toast.error(error.message ?? 'Review failed');
-      }
-    });
+  async function handleSave() {
+    setPending(true);
+    const formData = new FormData();
+    formData.set('id', id);
+    formData.set('type', type);
+    formData.set('status', status);
+    if (type === 'prayer') formData.set('urgent', String(isUrgent));
+    const result = await updateSubmission(null, formData);
+    setPending(false);
+    if (!result.ok) {
+      toast.error(result.message || 'Unable to save changes.');
+      return;
+    }
+    toast.success('Submission updated.');
+    router.refresh();
   }
 
   return (
-    <section className="px-4 py-4 space-y-4">
-      <div>
-        <p className="font-switzer text-[12px] font-semibold leading-[18px] text-admin-ink mb-2">
+    <div className="flex flex-col gap-4 p-[15px_17px]">
+      <div className="flex flex-col gap-1.5">
+        <label
+          htmlFor="submission-status"
+          className="font-switzer text-[12px] font-semibold leading-[17px] text-admin-ink"
+        >
           Status
-        </p>
-        <Select
-          defaultValue="NEW"
-          onValueChange={() => {}}
-        >
+        </label>
+        <Select value={status} onValueChange={setStatus}>
           <SelectTrigger
-            className="h-[38px] bg-white border border-admin-border rounded-[6px] font-switzer text-[13px] text-admin-muted"
+            id="submission-status"
+            className="h-[39px] w-full rounded-[6px] border-admin-border bg-white px-[10px] font-switzer text-[13px] text-admin-muted"
           >
-            <SelectValue placeholder="Select status" />
-            <ChevronDown
-              className="size-[16px] text-admin-muted"
-              aria-hidden="true"
-            />
+            <SelectValue />
           </SelectTrigger>
-          <SelectContent className="bg-white border border-admin-border font-switzer text-[13px]">
-            {STATUS_OPTIONS.map((option) => (
-              <SelectItem
-                key={option.value}
-                value={option.value}
-                className="text-admin-ink"
-              >
-                {option.label}
+          <SelectContent>
+            {STATUS_OPTIONS[type].map((value) => (
+              <SelectItem key={value} value={value}>
+                {STATUS_LABELS[value]}
               </SelectItem>
             ))}
           </SelectContent>
         </Select>
       </div>
 
-      <div>
-        <p className="font-switzer text-[12px] font-semibold leading-[18px] text-admin-ink mb-2">
-          Urgent flag
-        </p>
-        <Select
-          defaultValue={urgent ? 'true' : 'false'}
-          onValueChange={() => {}}
-        >
-          <SelectTrigger
-            className="h-[38px] bg-white border border-admin-border rounded-[6px] font-switzer text-[13px] text-admin-muted"
+      {type === 'prayer' && (
+        <div className="flex flex-col gap-1.5">
+          <label
+            htmlFor="submission-urgent"
+            className="font-switzer text-[12px] font-semibold leading-[17px] text-admin-ink"
           >
-            <SelectValue placeholder="Select urgency" />
-            <ChevronDown
-              className="size-[16px] text-admin-muted"
-              aria-hidden="true"
+            Flag as urgent
+          </label>
+          <div className="flex items-center gap-2">
+            <Switch
+              id="submission-urgent"
+              checked={isUrgent}
+              onCheckedChange={setIsUrgent}
             />
-          </SelectTrigger>
-          <SelectContent className="bg-white border border-admin-border font-switzer text-[13px]">
-            {URGENT_OPTIONS.map((option) => (
-              <SelectItem
-                key={option.value}
-                value={option.value}
-                className="text-admin-ink"
-              >
-                {option.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </div>
+            <span className="font-switzer text-[12px] text-admin-muted">
+              {isUrgent ? 'On' : 'Off'}
+            </span>
+          </div>
+          <p className="font-switzer text-[11px] leading-[16px] text-admin-muted">
+            {type === 'prayer'
+              ? 'Available statuses: New, Prayed for, Handled.'
+              : 'Mark as handled after the team follows up.'}
+          </p>
+        </div>
+      )}
 
-      <p className="font-switzer text-[12px] leading-[17px] text-admin-muted">
-        Mark as handled after the team follows up.
-      </p>
+      {type !== 'prayer' && (
+        <p className="font-switzer text-[11px] leading-[16px] text-admin-muted">
+          Mark as handled after the team follows up.
+        </p>
+      )}
 
       <Button
         type="button"
-        onClick={handleReview}
-        className="w-full h-[38px] rounded-[7px] bg-admin-red px-[13px] font-switzer text-[13px] font-semibold leading-[18px] text-white"
+        variant="admin"
+        size="sm"
+        disabled={pending}
+        onClick={handleSave}
+        className="w-full"
       >
-        Save changes
+        {pending ? 'Saving…' : 'Save changes'}
       </Button>
-    </section>
+    </div>
   );
 }

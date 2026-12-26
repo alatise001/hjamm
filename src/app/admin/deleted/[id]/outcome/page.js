@@ -2,7 +2,8 @@ import { notFound } from 'next/navigation';
 
 import RestoreDeletedActionResult from '@/components/admin/restoreDeletedActionResult';
 import { getRestorableItem } from '@/lib/adminDeleted';
-import { requireUser } from '@/lib/auth';
+import AdminAccessDenied from '@/components/admin/AdminAccessDenied';
+import { requireRole } from '@/lib/auth';
 
 export const dynamic = 'force-dynamic';
 
@@ -18,7 +19,8 @@ export async function generateMetadata({ params }) {
 }
 
 export default async function RestoreOutcomePage({ params }) {
-  await requireUser();
+  const result = await requireRole('ADMIN')();
+  if (result?.denied) return <AdminAccessDenied />;
   const { id } = await params;
   const item = await getRestorableItem(id);
 

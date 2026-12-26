@@ -1,1 +1,5 @@
-export { getDeletedRecords, getRestorableItem, getDeletedItem } from '@/lib/mock/deleted';
+export {
+  getDeletedRecords,
+  getDeletedItem,
+  getRestorableItem,
+} from '@/lib/data/admin/deleted';

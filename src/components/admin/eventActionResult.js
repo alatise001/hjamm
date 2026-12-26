@@ -1,6 +1,7 @@
 import Link from 'next/link';
 
 import AdminShell from '@/components/admin/adminShell';
+import { Button } from '@/components/ui/button';
 
 export default function EventActionResult({
   event,
@@ -46,19 +47,12 @@ export default function EventActionResult({
             </dl>
 
             <div>
-              <Link
-                href={returnHref}
-                className="inline-flex items-center rounded-[7px] bg-[#8B3A3A] px-[14px] py-[10px] font-switzer text-[13px] font-semibold leading-[18px] text-white"
-              >
-                Back to events
-              </Link>
+              <Button asChild variant="admin" size="sm">
+                <Link href={returnHref}>Back to events</Link>
+              </Button>
             </div>
           </section>
 
-          <p className="mt-[19px] rounded-[7px] bg-[#F5F1ED] px-[14px] py-3 font-switzer text-[12px] leading-[17px] text-[#4B5563]">
-            Sample event changes carry through to the lists during this
-            prototype session.
-          </p>
         </div>
       </main>
     </AdminShell>

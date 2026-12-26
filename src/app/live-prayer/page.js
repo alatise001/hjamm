@@ -1,243 +1,149 @@
-import PetitionForm from '@/components/petitoionForm'
-import { Button } from '@/components/ui/button'
-import { routes } from '@/routes'
-import { Clock3, KeyRound, Leaf, Phone, UsersRound, Hourglass, Calendar1, Heart, HandHelping } from 'lucide-react'
-import Link from 'next/link'
-import React from 'react'
+import Link from 'next/link';
+import { Clock3, HandHelping, KeyRound, Leaf, Phone, UsersRound } from 'lucide-react';
 
-export default function LivePrayer() {
+import PetitionForm from '@/components/petitoionForm';
+import { Button } from '@/components/ui/button';
+import { getPublicPrayerLines } from '@/lib/data/public/livePrayer';
+import { routes } from '@/routes';
 
-    const prayer = [
-        {
-            name: "Holy Spirit Prayer Line",
-            date: "10pm ET (Sat-Thurs) | 9pm ET (Fri)",
-            freq: "daily",
-            call: "+1-605-472-5461",
-            code: "181518",
-            icon: <Phone className=' text-[#D4AF37] h-5 w-5 md:h-6 md:w-6' />
-        },
-        {
-            name: "Rosary Prayer",
-            date: "9pm ET (Sat-Thurs) | 8pm ET (Fri)",
-            freq: "daily",
-            call: "+1-605-475-4820",
-            code: "347692",
-            icon: <HandHelping className=' text-[#D4AF37] h-5 w-5 md:h-6 md:w-6' />
-        },
-        {
-            name: "Gethsemane Hour Prayer",
-            date: "11:45pm ET Every Thursday",
-            freq: "WEEKLY - THURSDAY",
-            call: "+1-605-475-4820",
-            code: "347692",
-            icon: <Hourglass className=' text-[#D4AF37] h-5 w-5 md:h-6 md:w-6' />
-        },
-        {
-            name: "1st Sat. Devotion",
-            date: "12 Noon ET (1st Sat of every month)",
-            freq: "MONTHLY",
-            call: "+1-605-475-4820",
-            code: "347692",
-            icon: <Calendar1 className=' text-[#D4AF37] h-5 w-5 md:h-6 md:w-6' />
-        },
-        {
-            name: "Youth Ministry Prayer",
-            date: "1pm ET Every Saturday",
-            freq: "WEEKLY - SATURDAY",
-            call: "+1-712-775-7270",
-            code: "435567",
-            icon: <UsersRound className=' text-[#D4AF37] h-5 w-5 md:h-6 md:w-6' />
-        },
-        {
-            name: "Divine Mercy Prayer",
-            date: "3pm ET Every Friday",
-            freq: "WEEKLY - FRIDAY",
-            call: "+1-605-472-5461",
-            code: "1815180",
-            icon: <Heart className=' text-[#D4AF37] h-5 w-5 md:h-6 md:w-6' />
-        },
-    ]
+export const dynamic = 'force-dynamic';
 
-    return (
-        <div>
-            <section className="pt-36 pb-16 px-9.25 md:pt-50 h-fit md:h-[80vh] bg-[url('/livePrayerBg.jpg')] bg-cover bg-center flex flex-col gap-8 items-center bg-blend-overlay bg-black/80">
+function frequencyLabel(line) {
+  if (line.scheduleNote) return line.scheduleNote;
+  return line.frequency === 'DAILY'
+    ? 'Daily'
+    : line.frequency === 'WEEKLY'
+      ? 'Weekly'
+      : 'Monthly';
+}
 
-                <div className="flex flex-col gap-5">
-                    <h1 className="text-[36px] md:text-[72px] text-white font-gambetta font-medium text-center tracking-[-2.4px]">Our Live Prayer Lines</h1>
+export default async function LivePrayer() {
+  const prayerLines = await getPublicPrayerLines();
 
-                    <p className="text-[#C9C6C6] italic text-[14px] md:text-[24px] font-light font-switzer text-center">"For where two or three are gathered together in my name, there am I in the midst of
-                        them."</p>
-                </div>
-            </section>
+  return (
+    <div>
+      <section className="pt-36 pb-16 px-9.25 md:pt-50 h-fit md:h-[80vh] bg-[url('/livePrayerBg.jpg')] bg-cover bg-center flex flex-col gap-8 items-center bg-blend-overlay bg-black/80">
+        <div className="flex flex-col gap-5">
+          <h1 className="text-[36px] md:text-[72px] text-white font-gambetta font-medium text-center tracking-[-2.4px]">
+            Our Live Prayer Lines
+          </h1>
+          <p className="text-[#C9C6C6] italic text-[14px] md:text-[24px] font-light font-switzer text-center">
+            &quot;For where two or three are gathered together in my name, there
+            am I in the midst of them.&quot;
+          </p>
+        </div>
+      </section>
 
-            <section className='bg-[#fff] py-8 md:py-[70px] px-6 md:px-[48px] flex flex-col md:flex-row md:justify-between gap-10 md:gap-0 items-center'>
-                <div className=' flex flex-col md:flex-row justify-center items-center gap-4'>
-                    <div className='bg-[#F5F1ED] flex justify-center items-center h-10 w-10 aspect-square rounded-full md:h-16 md:w-16'>
-                        <UsersRound className=' text-[#8B3A3A] h-4 w-4 md:h-8 md:w-8' />
+      <section className="bg-white py-8 md:py-[70px] px-6 md:px-[48px] flex flex-col md:flex-row md:justify-between gap-10 items-center">
+        <Stat icon={UsersRound} value="1000+" label="DAILY INTERCESSORS" />
+        <Stat icon={Clock3} value="24/7" label="PRAYER COVERAGE" />
+        <Stat icon={Leaf} value="Infinite" label="SPIRITUAL GROWTH" />
+      </section>
 
+      <section className="bg-[#F5F1ED] py-8 md:py-[59px] px-6 md:px-[43px] flex flex-col gap-8 md:gap-10">
+        <div className="text-center flex flex-col md:items-start gap-2 w-[90%] mx-auto">
+          <h2 className="text-[#2C2C2C] font-gambetta text-2xl md:text-[32px]">
+            Prayer Directory
+          </h2>
+          <p className="text-[12px] md:text-[18px] font-switzer text-[#4A5565] leading-4.75">
+            Find the prayer line that speaks to your heart and join our
+            scheduled sessions.
+          </p>
+        </div>
+
+        <div className="flex flex-col lg:flex-row gap-10">
+          <div className="flex lg:w-[70%] flex-col gap-6">
+            {prayerLines.length === 0 ? (
+              <div className="rounded-[10px] bg-white p-8 text-center font-switzer text-[#6B7280]">
+                Prayer lines will appear here soon.
+              </div>
+            ) : (
+              prayerLines.map((line) => (
+                <article
+                  key={line.id}
+                  className="bg-white p-6 md:p-8 flex flex-col items-center md:items-start md:flex-row gap-6 md:gap-8 rounded-[10px]"
+                >
+                  <div className="bg-[#F5F1ED] flex justify-center items-center h-12 w-12 aspect-square rounded-full md:h-14 md:w-14">
+                    <Phone aria-hidden="true" className="text-[#D4AF37] h-5 w-5 md:h-6 md:w-6" />
+                  </div>
+                  <div className="flex flex-col items-center gap-2 md:gap-1 md:items-start">
+                    <div className="flex py-0.5 px-2 w-fit bg-[#D4AF37] rounded-[2px]">
+                      <p className="uppercase text-[8px] md:text-[10px] font-switzer font-bold tracking-[1px] text-white">
+                        {frequencyLabel(line)}
+                      </p>
                     </div>
-
-                    <div>
-                        <p className='text-[#2C2C2C] text-[18px] text-center md:text-left md:text-[24px] font-bold tracking-[-0.24px] font-gambetta'>
-                            1000+
-                        </p>
-
-                        <p className='text-[#6B7280] text-[10px] md:text-[14px] tracking-[1.4px] font-switzer'>
-                            DAILY INTERCESSORS
-                        </p>
+                    <p className="text-[#2C2C2C] text-[18px] md:text-[24px] font-semibold tracking-[-0.24px] font-gambetta">
+                      {line.name}
+                    </p>
+                    <div className="flex gap-2 md:gap-3 items-center">
+                      <Clock3 aria-hidden="true" className="text-[#8B3A3A] h-3 w-3 md:h-4 md:w-4" />
+                      <p className="text-[#6B7280] text-[10px] md:text-[14px] tracking-[1.4px] font-switzer">
+                        {line.scheduleNote || line.frequency}
+                      </p>
                     </div>
-
-                </div>
-
-                <div className=' flex flex-col md:flex-row justify-center items-center gap-4'>
-                    <div className='bg-[#F5F1ED] flex justify-center items-center h-10 w-10 aspect-square rounded-full md:h-16 md:w-16'>
-                        <Clock3 className=' text-[#8B3A3A] h-4 w-4 md:h-8 md:w-8' />
-
-                    </div>
-
-                    <div>
-                        <p className='text-[#2C2C2C] text-[18px] text-center md:text-left md:text-[24px] font-bold tracking-[-0.24px] font-gambetta'>
-                            24/7
-                        </p>
-
-                        <p className='text-[#6B7280] text-[10px] md:text-[14px] tracking-[1.4px] font-switzer'>
-                            PRAYER COVERAGE
-                        </p>
-                    </div>
-
-                </div>
-
-                <div className=' flex flex-col md:flex-row justify-center items-center gap-4'>
-                    <div className='bg-[#F5F1ED] flex justify-center items-center h-10 w-10 aspect-square rounded-full md:h-16 md:w-16'>
-                        <Leaf className=' text-[#8B3A3A] h-4 w-4 md:h-8 md:w-8' />
-
-                    </div>
-
-                    <div>
-                        <p className='text-[#2C2C2C] text-[18px] text-center md:text-left md:text-[24px] font-bold tracking-[-0.24px] font-gambetta'>
-                            Infinite
-                        </p>
-
-                        <p className='text-[#6B7280] text-[10px] md:text-[14px] tracking-[1.4px] font-switzer'>
-                            SPIRITUAL GROWTH
-                        </p>
-                    </div>
-
-                </div>
-
-            </section >
-
-            <section className='bg-[#F5F1ED] py-8 md:py-[59px] px-6 md:px-[43px] flex flex-col gap-8 md:gap-10'>
-                <div className="text-center flex flex-col md:items-start gap-2 w-[90%] mx-auto">
-                    <h2 className="text-[#2C2C2C] font-gambetta text-2xl md:text-[32px]">Prayer Directory</h2>
-                    <p className="text-[12px] md:text-[18px] font-switzer text-[#4A5565] leading-4.75 ">Find the prayer line that speaks to your heart and join our scheduled sessions.</p>
-                </div>
-
-
-                <div className='flex flex-col lg:flex-row gap-10'>
-
-                    <div className='flex lg:w-[70%] flex-col gap-6'>
-
-                        {
-                            prayer.map((item, index) => (
-
-                                <div key={index} className='bg-[#FFFFFF] p-6 md:p-8 flex flex-col items-center md:items-start md:flex-row gap-6 md:gap-8 rounded-[10px]'>
-                                    <div className='bg-[#F5F1ED] flex justify-center items-center h-12 w-12 aspect-square rounded-full md:h-14 md:w-14'>
-                                        {item.icon}
-
-                                    </div>
-
-                                    <div className='flex flex-col items-center gap-2 md:gap-1 md:items-start '>
-                                        <div className='flex py-0.5 px-2 w-fit h-fit bg-[#D4AF37] items-center justify-center rounded-[2px]'>
-                                            <p className='uppercase text-[8px] md:text-[10px] font-switzer font-bold tracking-[1px] text-white'>{item?.freq}</p>
-                                        </div>
-
-                                        <p className='text-[#2C2C2C] text-[18px] md:text-[24px] font-semibold tracking-[-0.24px] font-gambetta'>
-                                            {item?.name}
-                                        </p>
-
-                                        <div className='flex gap-2 md:gap-3 items-center'>
-                                            <Clock3 className=' text-[#8B3A3A] h-3 w-3 md:h-4 md:w-4' />
-                                            <p className='text-[#6B7280] text-[10px] md:text-[14px] tracking-[1.4px] font-switzer'>
-                                                {item?.time}
-                                            </p>
-                                        </div>
-                                    </div>
-
-                                    <div className='md:ml-auto flex flex-col gap-2 md:gap-3 items-center justify-center'>
-                                        <Button className='rounded-[0]  md:h-12 w-[200px]'>
-                                            <Phone />
-                                            CALL {item?.call}
-                                        </Button>
-
-                                        <Button className='rounded-[0] border-[#D4AF374D] w-[200px] text-[#4B5563] bg-white md:h-12'>
-                                            <KeyRound />
-                                            CODE: {item?.code}#
-                                        </Button>
-
-                                    </div>
-
-                                </div>
-
-                            ))
-                        }
-
-                    </div>
-
-                    <div className='flex flex-col gap-6 md:gap-10'>
-                        <div className='bg-white py-6 lg:py-10 flex flex-col gap-6 md:gap-10 rounded-[10px] px-6'>
-                            <div className="text-left flex flex-col md:items-start gap-2">
-                                <h2 className="text-[#2C2C2C] font-gambetta text-2xl md:text-[32px]">Submit a Prayer Request</h2>
-                                <p className="text-[12px] md:text-[18px] font-switzer text-[#4A5565] leading-4.75 ">Your intentions will be placed at the foot of the altar and remembered in our daily intercessory sessions.</p>
-                            </div>
-                            <PetitionForm />
-                        </div>
-
-
-                        <div className='bg-[#8B3A3A] text-left w-full rounded-[10px] py-4 lg:py-16 lg:px-8 px-6 flex flex-col gap-2'>
-                            <h2 className='text-white text-left text-[18px] font-semibold md:text-[20px] italic font-gambetta leading-10'>
-                                Need Guidance?
-                            </h2>
-
-                            <p className="text-[#FFFFFFCC] text-left font-switzer font-light text-[12px] md:text-[14px] ">
-                                Our spiritual directors are available for private consultation.
-                            </p>
-
-                            <div className=" flex flex-col lg:flex-row lg:justify-center gap-6 lg:gap-8 mt-3">
-
-                                <Button variant='outline' className=' md:w-fit tracking-[1.4px] w-full'>
-                                    <Link href={routes?.aboutUs} className="w-full md:w-fit">
-                                        CONTACT US
-                                    </Link>
-                                </Button>
-                            </div>
-                        </div>
-
-                    </div>
-                </div>
-            </section>
-
-            <section className=" bg-[#E8E3DD] text-center py-8 px-6 md:px-[185px] md:py-[96px] flex flex-col gap-7 md:gap-9">
-                <h2 className='text-[#2C2C2C] text-[24px] md:text-[48px] font-gambetta leading-6.5 md:leading-[48px] text-center'>
-                    Ready to Join the Prayer Community?
-                </h2>
-
-                <p className="text-[#4B5563] font-switzer font-light text-[12px] md:text-[20px] ">
-                    Whether you are a seasoned intercessor or just beginning your prayer journey, there is a place for you at
-                    our table of intercession.
-                </p>
-
-                <div className=" flex flex-col lg:flex-row lg:justify-center gap-6">
-                    <Button className='text-[#fff]  w-full lg:w-fit'>
-                        <Link href={'/#mission'} className="w-full md:w-fit">
-                            JOIN A MINISTRY
-                        </Link>
+                  </div>
+                  <div className="md:ml-auto flex flex-col gap-2 md:gap-3 items-center justify-center">
+                    <Button asChild className="rounded-[0] md:h-12 w-[200px]">
+                      <a href={`tel:${line.dialNumber.replace(/[^\d+]/g, '')}`}>
+                        <Phone aria-hidden="true" />
+                        CALL {line.dialNumber}
+                      </a>
                     </Button>
+                    <div className="flex h-12 w-[200px] items-center justify-center gap-2 border border-[#D4AF374D] bg-white font-switzer text-[12px] font-semibold text-[#4B5563]">
+                      <KeyRound aria-hidden="true" className="size-4" />
+                      CODE: {line.accessCode}#
+                    </div>
+                  </div>
+                </article>
+              ))
+            )}
+          </div>
 
-                </div>
+          <div className="flex flex-col gap-6 md:gap-10">
+            <div className="bg-white py-6 lg:py-10 flex flex-col gap-6 md:gap-10 rounded-[10px] px-6">
+              <div>
+                <h2 className="text-[#2C2C2C] font-gambetta text-2xl md:text-[32px]">
+                  Submit a Prayer Request
+                </h2>
+                <p className="mt-2 text-[12px] md:text-[18px] font-switzer text-[#4A5565] leading-4.75">
+                  Your intentions will be placed at the foot of the altar and
+                  remembered in our daily intercessory sessions.
+                </p>
+              </div>
+              <PetitionForm />
+            </div>
+            <div className="bg-[#8B3A3A] text-left w-full rounded-[10px] py-4 lg:py-16 lg:px-8 px-6 flex flex-col gap-2">
+              <h2 className="text-white text-[18px] font-semibold md:text-[20px] italic font-gambetta leading-10">
+                Need Guidance?
+              </h2>
+              <p className="text-[#FFFFFFCC] font-switzer font-light text-[12px] md:text-[14px]">
+                Our spiritual directors are available for private consultation.
+              </p>
+              <Button asChild variant="outline" className="mt-3 md:w-fit tracking-[1.4px] w-full">
+                <Link href={routes.aboutUs}>CONTACT US</Link>
+              </Button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+}
 
-            </section >
-
-        </div >
-    )
+function Stat({ icon: Icon, value, label }) {
+  return (
+    <div className="flex flex-col md:flex-row justify-center items-center gap-4">
+      <div className="bg-[#F5F1ED] flex justify-center items-center h-10 w-10 aspect-square rounded-full md:h-16 md:w-16">
+        <Icon aria-hidden="true" className="text-[#8B3A3A] h-4 w-4 md:h-8 md:w-8" />
+      </div>
+      <div>
+        <p className="text-[#2C2C2C] text-[18px] text-center md:text-left md:text-[24px] font-bold tracking-[-0.24px] font-gambetta">
+          {value}
+        </p>
+        <p className="text-[#6B7280] text-[10px] md:text-[14px] tracking-[1.4px] font-switzer">
+          {label}
+        </p>
+      </div>
+    </div>
+  );
 }

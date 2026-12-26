@@ -1,12 +1,26 @@
 'use client';
 
 import Link from 'next/link';
-import { Search, ChevronDown, ExternalLink } from 'lucide-react';
+import { Search } from 'lucide-react';
 
 import { routes } from '@/routes';
-import PaginationControls from '@/components/admin/paginationControls';
+import { formatDate } from '@/lib/date';
 import { useQueryUpdater } from '@/components/admin/useQueryParams';
-
+import Callout from '@/components/admin/callout';
+import PaginationControls from '@/components/admin/paginationControls';
+import SectionCard from '@/components/admin/sectionCard';
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+} from '@/components/ui/input-group';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import {
   Table,
   TableBody,
@@ -15,27 +29,20 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
-import { Input } from '@/components/ui/input';
-import SectionCard from '@/components/admin/sectionCard';
-import { InputGroup, InputGroupInput } from '../ui/input-group';
 
 const TYPE_OPTIONS = [
-  { value: '', label: 'All content types' },
-  { value: 'Event', label: 'Events' },
-  { value: 'Gallery', label: 'Galleries' },
-  { value: 'Book', label: 'Books' },
-  { value: 'Ministry', label: 'Ministries' },
-  { value: 'Team member', label: 'Team members' },
-  { value: 'Testimonial', label: 'Testimonials' },
-  { value: 'Gallery photo', label: 'Gallery photos' },
+  ['all', 'All content types'],
+  ['Event', 'Events'],
+  ['Gallery', 'Galleries'],
+  ['Book', 'Books'],
+  ['Ministry', 'Ministries'],
+  ['Team member', 'Team members'],
+  ['Testimonial', 'Testimonials'],
+  ['Gallery photo', 'Gallery photos'],
 ];
+const headerClass =
+  'h-11 px-4 py-3 font-switzer text-[12px] font-semibold text-admin-ink';
+const cellClass = 'h-[55px] px-4 py-2';
 
 export default function DeletedTable({
   entries,
@@ -49,152 +56,123 @@ export default function DeletedTable({
   const updateQuery = useQueryUpdater(params);
 
   return (
-    <section className="flex flex-col gap-6">
-      <section className="flex w-full items-center gap-8">
-        <InputGroup className="flex h-auto w-full items-center gap-8 rounded-[7px] border border-admin-border bg-white px-[12px] py-[9px]">
-          <Search aria-hidden="true" className="size-4" />
+    <section className="flex flex-col gap-4">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+        <InputGroup className="h-10 w-full flex-1 rounded-[7px] border border-admin-border bg-white px-3">
+          <InputGroupAddon align="inline-start">
+            <Search aria-hidden="true" className="size-4 text-admin-muted" />
+          </InputGroupAddon>
           <InputGroupInput
             value={search}
-            onChange={(event) => updateQuery({ search: event.target.value })}
+            onChange={(event) =>
+              updateQuery({ search: event.target.value, page: 1 })
+            }
             placeholder="Search deleted content…"
             aria-label="Search deleted content"
-            className="h-auto flex-1 text-left bg-transparent px-0 py-0 text-[#2C2C2C] placeholder:text-[#4B5563] focus-visible:ring-0"
+            className="font-switzer text-[12px]"
           />
         </InputGroup>
-
         <Select
           value={type || 'all'}
-          onValueChange={(value) => updateQuery({ type: value })}
+          onValueChange={(value) =>
+            updateQuery({ type: value === 'all' ? '' : value, page: 1 })
+          }
         >
-          <SelectTrigger className="flex h-auto w-[250px] items-center gap-9 rounded-[7px] border border-admin-border bg-white px-[11px] py-[9px] font-switzer text-[13px] font-semibold leading-[18px] text-[#2C2C2C] data-[state=open]:ring-0">
+          <SelectTrigger className="h-10 w-full rounded-[7px] border border-admin-border bg-white px-[11px] font-switzer text-[13px] text-admin-ink sm:w-[180px]">
             <SelectValue />
           </SelectTrigger>
-          <SelectContent className="bg-white border border-admin-border font-switzer text-[13px]">
-            {TYPE_OPTIONS.map((option) => (
-              <SelectItem
-                key={option.value}
-                value={option.value === '' ? 'all' : option.value}
-                className="text-[#2C2C2C]"
-              >
-                {option.label}
+          <SelectContent>
+            {TYPE_OPTIONS.map(([value, label]) => (
+              <SelectItem key={value} value={value}>
+                {label}
               </SelectItem>
             ))}
           </SelectContent>
         </Select>
-      </section>
+      </div>
 
-      <SectionCard>
-        <div className="overflow-hidden rounded-[9px] border border-admin-border bg-white">
-          <Table>
-            <TableHeader className="bg-[#F5F1ED]">
-              <TableRow>
-                <TableHead className="px-[16px] py-[11px] font-switzer text-[12px] font-semibold leading-[17px] text-[#4B5563] border-0">
+      <SectionCard className="overflow-hidden py-0">
+        <div className="overflow-x-auto">
+          <Table className="table-fixed">
+            <TableHeader className="bg-admin-panel">
+              <TableRow className="hover:bg-admin-panel">
+                <TableHead className={`${headerClass} w-[43%]`}>
                   Deleted item
                 </TableHead>
-                <TableHead className="w-[138px] shrink-0 px-[16px] py-[11px] font-switzer text-[12px] font-semibold leading-[17px] text-[#4B5563] border-0">
-                  Type
-                </TableHead>
-                <TableHead className="w-[139px] shrink-0 px-[16px] py-[11px] font-switzer text-[12px] font-semibold leading-[17px] text-[#4B5563] border-0">
+                <TableHead className={`${headerClass} w-[16%]`}>Type</TableHead>
+                <TableHead className={`${headerClass} w-[16%]`}>
                   Deleted on
                 </TableHead>
-                <TableHead className="w-[125px] shrink-0 px-[16px] py-[11px] font-switzer text-[12px] font-semibold leading-[17px] text-[#4B5563] border-0">
+                <TableHead className={`${headerClass} w-[15%]`}>
                   Time remaining
                 </TableHead>
-                <TableHead className="w-[78px] shrink-0 px-[16px] py-[11px] font-switzer text-[12px] font-semibold leading-[17px] text-[#4B5563] border-0">
-                  Record actions
+                <TableHead className={`${headerClass} w-[10%] text-right`}>
+                  Actions
                 </TableHead>
               </TableRow>
             </TableHeader>
-            {entries.length === 0 ? (
-              <TableBody>
+            <TableBody>
+              {entries.length === 0 ? (
                 <TableRow>
                   <TableCell
                     colSpan={5}
-                    className="px-[16px] py-[12px] text-center"
+                    className="h-28 text-center font-switzer text-[12px] text-admin-muted"
                   >
-                    <p className="font-switzer text-[12px] leading-[17px] text-[#4B5563]">
-                      No deleted records
-                    </p>
+                    No deleted records.
                   </TableCell>
                 </TableRow>
-              </TableBody>
-            ) : (
-              <TableBody>
-                {entries.flatMap((entry, index) => [
-                  <TableRow key={entry.id}>
-                    <TableCell className="px-[16px] py-[12px] border-0">
-                      <div className="flex min-w-0 flex-col gap-2">
-                        <p className="truncate font-switzer text-[13px] font-semibold leading-[18px] text-[#2C2C2C]">
-                          {entry.title}
-                        </p>
-                        <p className="truncate font-switzer text-[11px] leading-[15px] text-[#4B5563]">
-                          {entry.typeLabel}
-                        </p>
-                      </div>
+              ) : (
+                entries.map((entry) => (
+                  <TableRow
+                    key={entry.id}
+                    className="border-b border-admin-border last:border-0"
+                  >
+                    <TableCell className={cellClass}>
+                      <p className="font-switzer text-[13px] font-semibold text-admin-ink">
+                        {entry.title}
+                      </p>
+                      <p className="font-switzer text-[11px] text-admin-muted">
+                        {entry.typeLabel}
+                      </p>
                     </TableCell>
-                    <TableCell className="w-[138px] shrink-0 px-[16px] py-[12px] border-0 font-switzer text-[13px] leading-[18px] text-[#2C2C2C]">
-                      {entry.contentType}
+                    <TableCell className={cellClass}>{entry.contentType}</TableCell>
+                    <TableCell className={cellClass}>
+                      {formatDate(entry.deletedAt)}
                     </TableCell>
-                    <TableCell className="w-[139px] shrink-0 px-[16px] py-[12px] border-0 font-switzer text-[13px] leading-[18px] text-[#2C2C2C]">
-                      {entry.deletedOn}
-                    </TableCell>
-                    <TableCell className="w-[125px] shrink-0 px-[16px] py-[12px] border-0 font-switzer text-[13px] leading-[18px] text-[#2C2C2C]">
+                    <TableCell className={cellClass}>
                       {entry.timeRemaining}
                     </TableCell>
-                    <TableCell className="w-[78px] shrink-0 px-[16px] py-[12px] border-0">
+                    <TableCell className={`${cellClass} text-right`}>
                       <Link
-                        href={routes.adminRestoreDeleted(entry.id)}
-                        className="font-switzer text-[13px] font-semibold leading-[18px] text-admin-red hover:underline"
+                        href={routes.adminRestoreDeleted(
+                          entry.id.replace(':', '~'),
+                        )}
+                        className="font-switzer text-[13px] font-semibold text-admin-red hover:underline"
                       >
                         Restore
                       </Link>
                     </TableCell>
-                  </TableRow>,
-                  index !== entries.length - 1 && (
-                    <TableRow key={`divider-${entry.id}`}>
-                      <TableCell
-                        colSpan={5}
-                        className="h-px bg-[#E8E3DD] p-0"
-                      />
-                    </TableRow>
-                  ),
-                ])}
-              </TableBody>
-            )}
+                  </TableRow>
+                ))
+              )}
+            </TableBody>
           </Table>
         </div>
         {total > 0 && (
-          <div className="flex items-center justify-between gap-8 px-[15px] py-[8px]">
-            <p className="font-switzer text-[12px] leading-[17px] text-[#4B5563]">
-              Recently deleted records
-            </p>
-            <PaginationControls
-              params={params}
-              currentPage={currentPage}
-              total={total}
-              pageCount={pageCount}
-            />
-          </div>
+          <PaginationControls
+            params={params}
+            currentPage={currentPage}
+            total={total}
+            pageCount={pageCount}
+          />
         )}
       </SectionCard>
 
-      <SectionCard className="p-[11px_13px] bg-[#F5F1ED]">
-        <div className="flex items-center gap-[10px] rounded-[8px] px-[13px] py-[11px]">
-          <ExternalLink
-            aria-hidden="true"
-            className="size-4 shrink-0 text-[#722F2F]"
-          />
-          <div className="flex flex-col gap-2">
-            <p className="font-switzer text-[12px] font-semibold leading-[17px] text-[#722F2F]">
-              30-day recovery window
-            </p>
-            <p className="font-switzer text-[12px] leading-[17px] text-[#4B5563]">
-              Deleted items stay here for 30 days. Archived events are listed
-              separately under Events.
-            </p>
-          </div>
-        </div>
-      </SectionCard>
+      <Callout
+        title="30-day recovery window"
+        description="Deleted items stay here for 30 days. Archived events are listed separately under Events."
+        icon="externalLink"
+      />
     </section>
   );
 }

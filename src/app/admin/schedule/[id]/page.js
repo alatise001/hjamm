@@ -1,7 +1,6 @@
 import { notFound } from 'next/navigation';
 
 import { getAdminScheduleEntry } from '@/lib/adminLiturgicalSessions';
-import { updateScheduleEntry } from '@/lib/adminLiturgicalSessionsActions';
 import LiturgicalScheduleEditForm from '@/components/admin/liturgicalScheduleEditForm';
 import { requireUser } from '@/lib/auth';
 
@@ -20,7 +19,5 @@ export default async function EditLiturgicalSessionPage({ params }) {
     notFound();
   }
 
-  return (
-    <LiturgicalScheduleEditForm entry={entry} action={updateScheduleEntry} />
-  );
+  return <LiturgicalScheduleEditForm entry={entry} />;
 }

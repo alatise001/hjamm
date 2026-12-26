@@ -1,209 +1,244 @@
 'use client';
 
 import { useActionState, useState } from 'react';
+import { ExternalLink } from 'lucide-react';
 
 import { updateAdminSettings } from '@/lib/adminSettingsActions';
-import { routes } from '@/routes';
+import PageHeader from '@/components/admin/pageHeader';
+import SectionCard from '@/components/admin/sectionCard';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Switch } from '@/components/ui/switch';
-import SectionCard from '@/components/admin/sectionCard';
+import { Textarea } from '@/components/ui/textarea';
 
-const inputClassName = `border-none bg-transparent p-0 h-auto text-[12px] leading-[17px] text-[#2C2C2C] focus:ring-0 focus-visible:ring-0`;
+const fieldClass =
+  'h-[39px] rounded-[6px] border-admin-border bg-white px-[10px] py-[9px] font-switzer text-[13px] text-admin-muted shadow-none';
 
-function FieldRow({ label, name, defaultValue, suffix }) {
-  return (
-    <div className="flex items-center gap-8 rounded-[6px] border border-admin-border bg-white px-[9px] py-[10px]">
-      <span className="font-switzer text-[12px] font-semibold leading-[17px] text-admin-ink">
-        {label}
-      </span>
-      <Input
-        name={name}
-        defaultValue={defaultValue ?? ''}
-        className={`${inputClassName} flex-1`}
-      />
-      {suffix}
-    </div>
-  );
-}
-
+// Phase 9 settings editor for the single public SiteSettings record.
 export default function SiteSettingsForm({ settings, saved }) {
-  const [state, formAction] = useActionState(updateAdminSettings, null);
-  const [announcementToggle, setAnnouncementToggle] = useState(
+  const [state, formAction, pending] = useActionState(updateAdminSettings, null);
+  const [announcementActive, setAnnouncementActive] = useState(
     settings?.announcementActive ?? false,
   );
+  const errors = state?.fieldErrors || {};
+  const showSaved = saved || state?.ok;
 
   return (
     <form action={formAction} className="flex flex-col gap-[19px]">
-      <section className="flex items-center justify-between gap-[12px]">
-        <div className="flex flex-col gap-3">
-          <h1 className="font-lora text-[36px] font-medium leading-[49px] text-admin-ink">
-            Site settings
-          </h1>
-          <p className="font-switzer text-[14px] leading-[19px] text-admin-muted">
-            Manage public contact details, website links, footer copy and announcements.
-          </p>
-        </div>
-        <Button type="submit" variant="admin" size="sm">
-          Save settings
-        </Button>
-      </section>
+      <PageHeader
+        title="Site settings"
+        description="Manage public contact details, website links, footer copy and announcements."
+        action={
+          <Button type="submit" variant="admin" size="sm" disabled={pending}>
+            {pending ? 'Saving…' : 'Save settings'}
+          </Button>
+        }
+      />
 
-      {saved && (
-        <section className="flex items-center gap-7 rounded-[7px] bg-[#E5F1E9] px-[13px] py-[10px] text-[#225943]">
-          <span className="font-switzer text-[12px] leading-[17px]">
-            Settings saved successfully.
-          </span>
+      {showSaved && (
+        <section
+          role="status"
+          className="rounded-[7px] bg-admin-success-bg px-[13px] py-[10px] font-switzer text-[12px] text-admin-success-text"
+        >
+          Settings saved successfully.
         </section>
       )}
 
       {state && !state.ok && (
-        <section className="flex items-center gap-11 rounded-[7px] border border-[#EAC1BA] bg-[#FCF1EE] px-[13px] py-[11px]">
-          <section className="flex items-center gap-2 rounded-full bg-[#8F2825] px-2 py-[7px]">
-            <span className="font-switzer text-[11px] font-semibold leading-[17px] text-white">
-              !
-            </span>
-          </section>
-          <div className="flex flex-col gap-2">
-            <p className="font-switzer text-[14px] font-semibold leading-[20px] text-[#8F2825]">
-              Couldn&apos;t save settings
-            </p>
-            <p className="font-switzer text-[13px] leading-[18px] text-[#8F2825]">
-              Please correct the highlighted fields and try again.
-            </p>
-          </div>
+        <section
+          role="alert"
+          className="rounded-[7px] border border-admin-error-border bg-admin-error-bg px-[13px] py-[11px]"
+        >
+          <p className="font-switzer text-[14px] font-semibold text-admin-error-text">
+            Couldn’t save settings
+          </p>
+          <p className="font-switzer text-[13px] text-admin-error-text">
+            {state.message || 'Correct the highlighted fields and try again.'}
+          </p>
         </section>
       )}
 
-      <section className="flex gap-[15px]">
+      <section className="flex flex-col gap-[15px] lg:flex-row lg:items-start">
         <div className="flex min-w-0 flex-1 flex-col gap-[13px]">
           <SectionCard className="p-[15px_17px]">
-            <div className="flex flex-col gap-12">
-              <h2 className="font-lora text-[20px] font-medium leading-[27px] text-admin-ink">
-                Contact & links
-              </h2>
-              <div className="flex flex-col gap-5">
-                <FieldRow
-                  label="Contact email"
+            <h2 className="font-gambetta text-[20px] font-medium leading-[27px] text-admin-ink">
+              Contact & links
+            </h2>
+            <div className="mt-3 grid gap-3 sm:grid-cols-2">
+              <Field label="Contact email" error={errors.contactEmail}>
+                <Input
                   name="contactEmail"
-                  defaultValue={settings?.contactEmail}
+                  type="email"
+                  defaultValue={settings?.contactEmail ?? ''}
+                  placeholder="contact@example.org"
+                  className={withError(fieldClass, errors.contactEmail)}
                 />
-                <FieldRow
-                  label="Contact phone"
+              </Field>
+              <Field label="Contact phone" error={errors.contactPhone}>
+                <Input
                   name="contactPhone"
-                  defaultValue={settings?.contactPhone}
+                  defaultValue={settings?.contactPhone ?? ''}
+                  placeholder="+234 800 000 0000"
+                  className={withError(fieldClass, errors.contactPhone)}
                 />
-                <FieldRow
+              </Field>
+              <div className="sm:col-span-2">
+                <Field label="Address" error={errors.address}>
+                  <Input
+                    name="address"
+                    defaultValue={settings?.address ?? ''}
+                    placeholder="Ministry address"
+                    className={withError(fieldClass, errors.address)}
+                  />
+                </Field>
+              </div>
+              <div className="sm:col-span-2">
+                <Field
                   label="External donation link"
-                  name="donateUrl"
-                  defaultValue={settings?.donateUrl}
-                  suffix={
-                    <span className="text-[12px] leading-[17px] text-[#4B5563]">
-                      ↗
-                    </span>
-                  }
-                />
+                  error={errors.donateUrl}
+                >
+                  <div className="relative">
+                    <Input
+                      name="donateUrl"
+                      type="url"
+                      defaultValue={settings?.donateUrl ?? ''}
+                      placeholder="https://example.org/donate"
+                      className={`${withError(fieldClass, errors.donateUrl)} pr-9`}
+                    />
+                    <ExternalLink
+                      aria-hidden="true"
+                      className="absolute right-3 top-3 size-4 text-admin-muted"
+                    />
+                  </div>
+                </Field>
               </div>
             </div>
           </SectionCard>
 
           <SectionCard className="p-[15px_17px]">
-            <div className="flex flex-col gap-12">
-              <h2 className="font-lora text-[20px] font-medium leading-[27px] text-admin-ink">
-                Social links
-              </h2>
-              <div className="flex flex-col gap-5">
-                <FieldRow
-                  label="Instagram"
-                  name="instagramUrl"
-                  defaultValue={settings?.instagramUrl}
-                />
-                <FieldRow
-                  label="Facebook"
-                  name="facebookUrl"
-                  defaultValue={settings?.facebookUrl}
-                />
-                <FieldRow
-                  label="YouTube"
-                  name="youtubeUrl"
-                  defaultValue={settings?.youtubeUrl}
-                />
-                <FieldRow
-                  label="TikTok"
-                  name="tiktokUrl"
-                  defaultValue={settings?.tiktokUrl}
-                />
-              </div>
+            <h2 className="font-gambetta text-[20px] font-medium leading-[27px] text-admin-ink">
+              Social links
+            </h2>
+            <div className="mt-3 grid gap-3 sm:grid-cols-2">
+              {[
+                ['Instagram', 'instagramUrl', settings?.instagramUrl],
+                ['Facebook', 'facebookUrl', settings?.facebookUrl],
+                ['YouTube', 'youtubeUrl', settings?.youtubeUrl],
+                ['TikTok', 'tiktokUrl', settings?.tiktokUrl],
+              ].map(([label, name, value]) => (
+                <Field key={name} label={label} error={errors[name]}>
+                  <Input
+                    name={name}
+                    type="url"
+                    defaultValue={value ?? ''}
+                    placeholder="https://…"
+                    className={withError(fieldClass, errors[name])}
+                  />
+                </Field>
+              ))}
             </div>
           </SectionCard>
 
           <SectionCard className="p-[15px_17px]">
-            <div className="flex flex-col gap-12">
-              <h2 className="font-lora text-[20px] font-medium leading-[27px] text-admin-ink">
-                Footer text
-              </h2>
-              <div className="flex flex-col gap-5">
-                <FieldRow
-                  label="Website footer"
-                  name="footerText"
-                  defaultValue={settings?.footerText}
-                />
-              </div>
-            </div>
+            <h2 className="font-gambetta text-[20px] font-medium leading-[27px] text-admin-ink">
+              Footer text
+            </h2>
+            <Field label="Website footer" error={errors.footerText}>
+              <Textarea
+                name="footerText"
+                defaultValue={settings?.footerText ?? ''}
+                placeholder="Write the short ministry description shown in the footer."
+                className="mt-2 min-h-[82px] rounded-[6px] border-admin-border bg-white px-[10px] py-[9px] font-switzer text-[13px] shadow-none"
+              />
+            </Field>
           </SectionCard>
         </div>
 
-        <div className="flex w-[360px] shrink-0 flex-col gap-[13px]">
+        <aside className="flex w-full shrink-0 flex-col gap-[13px] lg:w-[292px]">
           <SectionCard className="p-[15px_17px]">
-            <div className="flex flex-col gap-12">
-              <h2 className="font-lora text-[20px] font-medium leading-[27px] text-admin-ink">
-                Announcement banner
-              </h2>
-              <p className="font-switzer text-[13px] leading-[18px] text-[#4B5563]">
-                The banner appears across the public website when switched on.
-              </p>
-              <div className="flex items-center gap-8">
-                <span className="font-switzer text-[12px] font-semibold leading-[17px] text-admin-ink">
-                  Show announcement
-                </span>
-                <Switch
-                  checked={announcementToggle}
-                  onCheckedChange={setAnnouncementToggle}
+            <h2 className="font-gambetta text-[20px] font-medium leading-[27px] text-admin-ink">
+              Announcement banner
+            </h2>
+            <p className="mt-2 font-switzer text-[12px] leading-[17px] text-admin-muted">
+              The banner appears across the public website when switched on.
+            </p>
+            <div className="mt-3 flex items-center gap-3">
+              <span className="font-switzer text-[12px] font-semibold text-admin-ink">
+                Show announcement
+              </span>
+              <Switch
+                checked={announcementActive}
+                onCheckedChange={setAnnouncementActive}
+                aria-label="Show announcement banner"
+              />
+              <span className="font-switzer text-[12px] font-semibold text-admin-ink">
+                {announcementActive ? 'On' : 'Off'}
+              </span>
+            </div>
+            <input
+              type="hidden"
+              name="announcementActive"
+              value={String(announcementActive)}
+            />
+            <div className="mt-3">
+              <Field label="Message" error={errors.announcementText}>
+                <Input
+                  name="announcementText"
+                  defaultValue={settings?.announcementText ?? ''}
+                  placeholder="Advert services are now on the calendar."
+                  className={withError(
+                    fieldClass,
+                    errors.announcementText,
+                  )}
                 />
-                <span className="font-switzer text-[12px] font-semibold leading-[17px] text-admin-ink">
-                  {announcementToggle ? 'On' : 'Off'}
-                </span>
-              </div>
-              <input
-                type="hidden"
-                name="announcementActive"
-                value={String(announcementToggle)}
-              />
-              <FieldRow
-                label="Message"
-                name="announcementText"
-                defaultValue={settings?.announcementText}
-              />
-              <FieldRow
-                label="Optional link"
-                name="announcementUrl"
-                defaultValue={settings?.announcementUrl}
-              />
+              </Field>
+            </div>
+            <div className="mt-3">
+              <Field label="Optional link" error={errors.announcementUrl}>
+                <Input
+                  name="announcementUrl"
+                  type="url"
+                  defaultValue={settings?.announcementUrl ?? ''}
+                  placeholder="https://hjamm.org/events"
+                  className={withError(fieldClass, errors.announcementUrl)}
+                />
+              </Field>
             </div>
           </SectionCard>
 
-          <SectionCard className="p-[15px_17px]">
-            <div className="flex flex-col gap-12">
-              <h2 className="font-lora text-[20px] font-medium leading-[27px] text-admin-ink">
-                Before saving
-              </h2>
-              <p className="font-switzer text-[13px] leading-[18px] text-[#4B5563]">
-                Changes to settings can affect every public page. Confirm contact details and links with HJAMM before publishing.
-              </p>
-            </div>
+          <SectionCard className="bg-admin-panel p-[15px_17px]">
+            <h2 className="font-gambetta text-[20px] font-medium leading-[27px] text-admin-ink">
+              Before saving
+            </h2>
+            <p className="mt-3 font-switzer text-[12px] leading-[17px] text-admin-muted">
+              Changes to settings can affect every public page. Confirm contact
+              details and links with HJAMM before publishing.
+            </p>
           </SectionCard>
-        </div>
+        </aside>
       </section>
     </form>
+  );
+}
+
+function withError(className, error) {
+  return `${className} ${
+    error ? 'border-admin-error-field bg-admin-error-bg' : ''
+  }`;
+}
+
+function Field({ label, error, children }) {
+  return (
+    <div className="flex flex-col gap-1.5">
+      <label className="font-switzer text-[12px] font-semibold leading-[17px] text-admin-ink">
+        {label}
+      </label>
+      {children}
+      {error && (
+        <p className="font-switzer text-[12px] font-semibold text-admin-error-text">
+          {error}
+        </p>
+      )}
+    </div>
   );
 }

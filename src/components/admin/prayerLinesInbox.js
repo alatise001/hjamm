@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ExternalLink, Phone, Plus } from 'lucide-react';
+import { Phone, Plus } from 'lucide-react';
 
 import { routes } from '@/routes';
 
@@ -14,10 +14,13 @@ import {
 import Callout from '@/components/admin/callout';
 import EmptyState from '@/components/admin/emptyState';
 import PageHeader from '@/components/admin/pageHeader';
-import SectionCard from '@/components/admin/sectionCard';
 import PrayerLineFilters from '@/components/admin/prayerLineFilters';
 import PrayerLineToggle from '@/components/admin/prayerLineToggle';
 import PaginationControls from '@/components/admin/paginationControls';
+import { Button } from '@/components/ui/button';
+
+const headerClass = 'h-11 px-4 py-3 font-switzer text-[12px] font-semibold text-admin-ink';
+const cellClass = 'h-[55px] px-4 py-2';
 
 export default function PrayerLinesInbox({
   lines,
@@ -33,17 +36,16 @@ export default function PrayerLinesInbox({
         title="Prayer lines"
         description="Manage dial-in information and availability on Live Prayers."
         action={
-          <Link
-            href={routes.adminNewPrayerLine}
-            className="flex items-center gap-7 rounded-[7px] bg-admin-red px-[11px] py-[8px] font-switzer text-[13px] font-semibold leading-[18px] text-white"
-          >
-            <Plus aria-hidden="true" className="size-4" />
-            Add prayer line
-          </Link>
+          <Button asChild variant="admin" size="sm">
+            <Link href={routes.adminNewPrayerLine}>
+              <Plus aria-hidden="true" className="size-4" />
+              Add prayer line
+            </Link>
+          </Button>
         }
       />
 
-      <section className="flex flex-col gap-6">
+      <section className="mt-5 flex flex-col gap-4">
         {notice && (
           <section className="flex items-center gap-4 rounded-[7px] px-[13px] py-[10px] bg-[#E5F1E9] text-[#225943]">
             <div className="flex flex-col gap-1">
@@ -59,33 +61,32 @@ export default function PrayerLinesInbox({
 
         <PrayerLineFilters search={params.search} availability={params.availability} params={params} />
 
-        <SectionCard className="overflow-hidden">
+        <div className="overflow-hidden rounded-[9px] border border-admin-border bg-white">
           {lines.length > 0 ? (
-            <div className="overflow-x-auto">
-              <Table>
+            <Table className="table-fixed">
                 <TableHeader className="bg-[#F5F1ED]">
-                  <TableRow>
-                    <TableHead className="px-4 py-[11px] font-switzer text-[12px] font-semibold leading-[17px] text-admin-ink text-left">
+                  <TableRow className="hover:bg-[#F5F1ED]">
+                    <TableHead className={`${headerClass} w-[34%]`}>
                       Prayer line
                     </TableHead>
-                    <TableHead className="px-4 py-[11px] w-[150px] font-switzer text-[12px] font-semibold leading-[17px] text-admin-ink text-left">
+                    <TableHead className={`${headerClass} w-[19%]`}>
                       Frequency
                     </TableHead>
-                    <TableHead className="px-4 py-[11px] w-[220px] font-switzer text-[12px] font-semibold leading-[17px] text-admin-ink text-left">
+                    <TableHead className={`${headerClass} w-[28%]`}>
                       Dial-in / access code
                     </TableHead>
-                    <TableHead className="px-4 py-[11px] w-[113px] font-switzer text-[12px] font-semibold leading-[17px] text-admin-ink text-left">
+                    <TableHead className={`${headerClass} w-[12%]`}>
                       Availability
                     </TableHead>
-                    <TableHead className="px-4 py-[11px] w-[60px] font-switzer text-[12px] font-semibold leading-[17px] text-admin-ink text-left">
-                      Record actions
+                    <TableHead className={`${headerClass} w-[7%] text-right`}>
+                      Actions
                     </TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {lines.map((line) => (
-                    <TableRow key={line.id} className="h-auto">
-                      <TableCell className="px-4 py-[12px]">
+                    <TableRow key={line.id}>
+                      <TableCell className={cellClass}>
                         <div className="flex flex-col gap-2">
                           <span className="font-switzer text-[13px] font-semibold leading-[18px] text-admin-ink">
                             {line.name}
@@ -95,12 +96,12 @@ export default function PrayerLinesInbox({
                           </span>
                         </div>
                       </TableCell>
-                      <TableCell className="px-4 py-[12px] w-[150px]">
+                      <TableCell className={`${cellClass} truncate`}>
                         <span className="font-switzer text-[13px] leading-[18px] text-admin-ink">
                           {line.frequencyDisplay}
                         </span>
                       </TableCell>
-                      <TableCell className="px-4 py-[12px] w-[220px]">
+                      <TableCell className={cellClass}>
                         <div className="flex flex-col gap-2">
                           <span className="flex items-center gap-7 font-switzer text-[13px] leading-[18px] text-admin-ink">
                             <Phone aria-hidden="true" className="size-4 text-admin-muted" />
@@ -111,13 +112,13 @@ export default function PrayerLinesInbox({
                           </span>
                         </div>
                       </TableCell>
-                      <TableCell className="px-4 py-[12px] w-[113px]">
+                      <TableCell className={cellClass}>
                         <PrayerLineToggle
                           lineId={line.id}
                           isActive={line.isActive}
                         />
                       </TableCell>
-                      <TableCell className="px-4 py-[12px] w-[60px]">
+                      <TableCell className={`${cellClass} text-right`}>
                         <Link
                           href={routes.adminEditPrayerLine(line.id)}
                           className="font-switzer text-[13px] font-semibold leading-[18px] text-admin-red hover:underline"
@@ -129,20 +130,20 @@ export default function PrayerLinesInbox({
                   ))}
                 </TableBody>
               </Table>
-            </div>
           ) : (
             <EmptyState
               title="No prayer lines found."
               description="Add a prayer line or adjust your search and filters."
             />
           )}
-        </SectionCard>
+        </div>
 
         {total > 0 && (
           <PaginationControls
             params={params}
             currentPage={currentPage}
             total={total}
+            pageCount={pageCount}
           />
         )}
 

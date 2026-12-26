@@ -12,7 +12,14 @@ if (!databaseUrl) {
   throw new Error('DATABASE_URL is required');
 }
 
-const databaseName = new URL(databaseUrl).pathname.slice(1).split('/')[0];
+function databaseNameFromMongoUrl(value: string) {
+  const match = value.match(
+    /^mongodb(?:\+srv)?:\/\/(?:[^@/]+@)?[^/?]+\/([^?/]*)/,
+  );
+  return match?.[1] ? decodeURIComponent(match[1]) : '';
+}
+
+const databaseName = databaseNameFromMongoUrl(databaseUrl);
 
 if (!databaseName) {
   throw new Error('DATABASE_URL must include a database name');

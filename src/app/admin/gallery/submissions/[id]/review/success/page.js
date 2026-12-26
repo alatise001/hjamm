@@ -9,8 +9,7 @@ export const dynamic = 'force-dynamic';
 export async function generateMetadata({ params, searchParams }) {
   const { id } = await params;
   const paramsObj = await searchParams;
-  const action = paramsObj.get('action') || 'approved';
-  const photo = await getAdminPhoto(id);
+  const action = paramsObj.action || 'approved';
 
   return {
     title: `Photo ${action} | HJAMM Admin`,
@@ -21,7 +20,7 @@ export default async function GalleryActionSuccessPage({ params, searchParams })
   await requireUser();
   const { id } = await params;
   const paramsObj = await searchParams;
-  const action = paramsObj.get('action') || 'approved';
+  const action = paramsObj.action || 'approved';
   const photo = await getAdminPhoto(id);
 
   const isApproved = action === 'approved';

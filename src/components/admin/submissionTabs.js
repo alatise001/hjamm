@@ -33,12 +33,12 @@ export default function SubmissionTabs({ tab, params }) {
 
   return (
     <Tabs value={tab} onValueChange={updateQuery}>
-      <TabsList className="flex flex-row gap-3 bg-transparent p-0 rounded-none">
+      <TabsList className="flex h-auto gap-1 bg-transparent p-0 rounded-none">
         {TABS.map((item) => (
           <TabsTrigger
             key={item.value}
             value={item.value}
-            className="rounded-[6px] px-2 py-2 font-switzer text-[13px] font-semibold leading-[18px] transition-colors data-[state=active]:bg-admin-panel-active data-[state=active]:font-semibold data-[state=active]:text-admin-red-dark"
+            className="h-8 rounded-[6px] px-3 font-switzer text-[12px] font-semibold leading-[17px] transition-colors data-[state=active]:bg-admin-panel-active data-[state=active]:text-admin-red-dark"
           >
             {item.label}
           </TabsTrigger>

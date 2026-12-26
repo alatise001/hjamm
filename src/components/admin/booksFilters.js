@@ -32,7 +32,7 @@ export default function BooksFilters({ search, tab, order, params }) {
   const updateQuery = useQueryUpdater(params);
 
   return (
-    <section className="flex items-center justify-between gap-6">
+    <section className="flex flex-col gap-3">
       <Tabs value={tab} onValueChange={(value) => updateQuery({ tab: value })}>
         <TabsList className="flex flex-row gap-3 bg-transparent p-0 rounded-none">
           {TABS.map((item) => (
@@ -47,8 +47,8 @@ export default function BooksFilters({ search, tab, order, params }) {
         </TabsList>
       </Tabs>
 
-      <section className="flex items-center gap-8">
-        <InputGroup className="flex items-center gap-2 w-50 rounded-[7px] border border-admin-border bg-white px-[12px] py-[9px]">
+      <section className="flex flex-col gap-3 sm:flex-row sm:items-center">
+        <InputGroup className="h-10 w-full rounded-[7px] border border-admin-border bg-white px-[12px] font-switzer text-[12px] sm:max-w-[700px] sm:flex-1">
           <InputGroupAddon align="inline-start">
             <Search aria-hidden="true" className="size-4 text-admin-muted" />
           </InputGroupAddon>
@@ -65,7 +65,7 @@ export default function BooksFilters({ search, tab, order, params }) {
           value={order}
           onValueChange={(value) => updateQuery({ order: value })}
         >
-          <SelectTrigger className="flex items-center gap-9 rounded-[7px] border border-admin-border bg-white px-[11px] py-[9px] font-switzer text-[13px] font-semibold leading-[18px] text-admin-ink data-[state=open]:ring-0">
+          <SelectTrigger className="h-10 w-full rounded-[7px] border border-admin-border bg-white px-[11px] font-switzer text-[13px] text-admin-ink sm:w-[170px]">
             <SelectValue placeholder="Display order" />
           </SelectTrigger>
           <SelectContent className="bg-white border border-admin-border font-switzer text-[13px]">

@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import Image from 'next/image';
+import { Plus } from 'lucide-react';
 
 import { routes } from '@/routes';
 
@@ -17,6 +18,12 @@ import PageHeader from '@/components/admin/pageHeader';
 import SectionCard from '@/components/admin/sectionCard';
 import PaginationControls from '@/components/admin/paginationControls';
 import BooksFilters from '@/components/admin/booksFilters';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+
+const headerClass =
+  'h-11 px-4 py-3 font-switzer text-[12px] font-semibold text-admin-ink';
+const cellClass = 'h-[52px] px-4 py-2';
 
 export default function BooksInbox({
   entries,
@@ -32,16 +39,16 @@ export default function BooksInbox({
         title="Books"
         description="Curate the Books page and featured books on Home."
         action={
-          <Link
-            href={routes.adminNewBook}
-            className="flex items-center gap-7 rounded-[7px] bg-admin-red px-[13px] py-[10px] font-switzer text-[13px] font-semibold leading-[18px] text-white"
-          >
-            Add book
-          </Link>
+          <Button asChild variant="admin" size="sm">
+            <Link href={routes.adminNewBook}>
+              <Plus aria-hidden="true" className="size-4" />
+              Add book
+            </Link>
+          </Button>
         }
       />
 
-      <section className="flex flex-col gap-6">
+      <section className="mt-5 flex flex-col gap-4">
         {notice && (
           <section className="flex items-center gap-4 rounded-[7px] px-[13px] py-[10px] bg-[#E5F1E9] text-[#225943]">
             <div className="flex flex-col gap-1">
@@ -62,44 +69,48 @@ export default function BooksInbox({
           params={params}
         />
 
-        <SectionCard className="overflow-hidden">
+        <SectionCard className="overflow-hidden py-0">
           {entries.length > 0 ? (
             <>
               <div className="overflow-x-auto">
-                <Table>
-                  <TableHeader className="bg-[#F5F1ED]">
-                    <TableRow>
-                      <TableHead className="px-4 py-[11px] font-switzer text-[12px] font-semibold leading-[17px] text-admin-ink text-left">
+                <Table className="table-fixed">
+                  <TableHeader className="bg-admin-panel">
+                    <TableRow className="hover:bg-admin-panel">
+                      <TableHead className={`${headerClass} w-[43%]`}>
                         Book
                       </TableHead>
-                      <TableHead className="px-4 py-[11px] w-[160px] font-switzer text-[12px] font-semibold leading-[17px] text-admin-ink text-left">
+                      <TableHead className={`${headerClass} w-[21%]`}>
                         Author
                       </TableHead>
-                      <TableHead className="px-4 py-[11px] w-[80px] font-switzer text-[12px] font-semibold leading-[17px] text-admin-ink text-left">
+                      <TableHead className={`${headerClass} w-[14%]`}>
                         Price
                       </TableHead>
-                      <TableHead className="px-4 py-[11px] w-[107px] font-switzer text-[12px] font-semibold leading-[17px] text-admin-ink text-left">
+                      <TableHead className={`${headerClass} w-[14%]`}>
                         Visibility
                       </TableHead>
-                      <TableHead className="px-4 py-[11px] w-[65px] font-switzer text-[12px] font-semibold leading-[17px] text-admin-ink text-left">
-                        Record actions
+                      <TableHead className={`${headerClass} w-[8%] text-right`}>
+                        Actions
                       </TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
                     {entries.map((entry) => (
-                      <TableRow key={entry.id} className="h-auto border-b border-admin-border">
-                        <TableCell className="px-4 py-[12px]">
-                          <div className="flex items-center gap-9">
-                            <Image
-                              src={entry.coverImageUrl || ''}
-                              alt=""
-                              width={30}
-                              height={39}
-                              className="rounded-[3px] object-cover"
-                              style={{ objectFit: 'cover' }}
-                            />
-                            <div className="flex flex-col gap-2">
+                      <TableRow key={entry.id} className="border-b border-admin-border">
+                        <TableCell className={cellClass}>
+                          <div className="flex items-center gap-3">
+                            {entry.coverImageUrl ? (
+                              <Image
+                                src={entry.coverImageUrl}
+                                alt=""
+                                width={30}
+                                height={39}
+                                unoptimized
+                                className="rounded-[3px] object-cover"
+                              />
+                            ) : (
+                              <span className="h-[39px] w-[30px] rounded-[3px] bg-admin-panel" />
+                            )}
+                            <div className="flex min-w-0 flex-col gap-1">
                               <span className="font-switzer text-[13px] font-semibold leading-[18px] text-admin-ink">
                                 {entry.title}
                               </span>
@@ -109,28 +120,33 @@ export default function BooksInbox({
                             </div>
                           </div>
                         </TableCell>
-                        <TableCell className="px-4 py-[12px] w-[160px]">
+                        <TableCell className={cellClass}>
                           <span className="font-switzer text-[13px] leading-[18px] text-admin-ink">
                             {entry.author || '—'}
                           </span>
                         </TableCell>
-                        <TableCell className="px-4 py-[12px] w-[80px]">
+                        <TableCell className={cellClass}>
                           <span className="font-switzer text-[13px] leading-[18px] text-admin-ink">
-                            ₦{Number(entry.price).toLocaleString()}
+                            {entry.currency === 'USD' ? '$' : '₦'}
+                            {Number(entry.price).toLocaleString('en-US', {
+                              minimumFractionDigits: 2,
+                              maximumFractionDigits: 2,
+                            })}
                           </span>
                         </TableCell>
-                        <TableCell className="px-4 py-[12px] w-[107px]">
-                          {entry.isVisible ? (
-                            <span className="rounded-full bg-admin-success-bg text-admin-success-text px-3 py-[3px] font-switzer text-[11px] font-semibold leading-[15px]">
-                              Visible
-                            </span>
-                          ) : (
-                            <span className="rounded-full bg-admin-panel text-admin-ink px-3 py-[3px] font-switzer text-[11px] font-semibold leading-[15px]">
-                              Hidden
-                            </span>
-                          )}
+                        <TableCell className={cellClass}>
+                          <Badge
+                            variant="outline"
+                            className={`rounded-full border-transparent px-2.5 py-0.5 font-switzer text-[11px] font-semibold ${
+                              entry.isVisible
+                                ? 'bg-admin-success-bg text-admin-success-text'
+                                : 'bg-admin-draft-bg text-admin-draft-text'
+                            }`}
+                          >
+                            {entry.isVisible ? 'Visible' : 'Hidden'}
+                          </Badge>
                         </TableCell>
-                        <TableCell className="px-4 py-[12px] w-[65px]">
+                        <TableCell className={`${cellClass} text-right`}>
                           <Link
                             href={routes.adminEditBook(entry.id)}
                             className="font-switzer text-[13px] font-semibold leading-[18px] text-admin-red hover:underline"
@@ -149,6 +165,7 @@ export default function BooksInbox({
                   params={params}
                   currentPage={currentPage}
                   total={total}
+                  pageCount={pageCount}
                 />
               )}
             </>

@@ -6,105 +6,73 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import { Badge } from '@/components/ui/badge';
+import SectionCard from '@/components/admin/sectionCard';
 
 const PERMISSIONS = [
-  {
-    permission: 'Create and edit website content',
-    admin: 'Allowed',
-    editor: 'Allowed',
-  },
-  {
-    permission: 'Publish and manage website content',
-    admin: 'Allowed',
-    editor: 'Allowed',
-  },
-  {
-    permission: 'Review and export private submissions',
-    admin: 'Allowed',
-    editor: 'Not allowed',
-  },
-  {
-    permission: 'Manage dashboard users and roles',
-    admin: 'Allowed',
-    editor: 'Not allowed',
-  },
-  {
-    permission: 'Change site-wide settings',
-    admin: 'Allowed',
-    editor: 'Not allowed',
-  },
+  ['Create and edit website content', true, true],
+  ['Publish and manage website content', true, true],
+  ['Review and export private submissions', true, false],
+  ['Manage dashboard users and roles', true, false],
+  ['Change site-wide settings', true, false],
 ];
-
-function StatusBadge({ status }) {
-  if (status === 'Allowed') {
-    return (
-      <span
-        className="inline-flex items-center rounded-full px-[8px] py-[3px] font-switzer text-[11px] font-semibold leading-[15px] bg-[#E5F1E9] text-[#225943]"
-      >
-        Allowed
-      </span>
-    );
-  }
-
-  return (
-    <span className="font-switzer text-[12px] leading-[17px] text-[#4B5563]">
-      Not allowed
-    </span>
-  );
-}
 
 export default function PermissionsMatrix() {
   return (
-    <section className="rounded-[9px] border border-admin-border bg-white p-[15px_17px]">
-      <h2 className="font-lora text-[20px] font-medium leading-[27px] text-admin-ink mb-[12px]">
+    <SectionCard className="overflow-hidden p-[15px_17px]">
+      <h2 className="mb-3 font-gambetta text-[20px] font-medium leading-[27px] text-admin-ink">
         Permissions matrix
       </h2>
-
-      <Table>
-        <TableHeader className="bg-[#F5F1ED]">
-          <TableRow className="rounded-[6px] overflow-hidden">
-            <TableHead
-              className="px-[9px] py-2 font-switzer text-[13px] font-semibold leading-[18px] text-admin-ink border-0"
-            >
-              Permission
-            </TableHead>
-            <TableHead
-              className="w-[175px] shrink-0 px-[9px] py-2 font-switzer text-[13px] font-semibold leading-[18px] text-admin-ink border-0"
-            >
-              Admin
-            </TableHead>
-            <TableHead
-              className="w-[175px] shrink-0 px-[9px] py-2 font-switzer text-[13px] font-semibold leading-[18px] text-admin-ink border-0"
-            >
-              Editor
-            </TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {PERMISSIONS.map((perm, index) => (
-            <TableRow
-              key={perm.permission}
-              className="border-b border-[#E8E3DD] hover:none last:border-0"
-            >
-              <TableCell
-                className="px-[9px] py-2 font-switzer text-[13px] leading-[18px] text-admin-ink border-0"
-              >
-                {perm.permission}
-              </TableCell>
-              <TableCell
-                className="w-[175px] shrink-0 px-[9px] py-2 border-0"
-              >
-                <StatusBadge status={perm.admin} />
-              </TableCell>
-              <TableCell
-                className="w-[175px] shrink-0 px-[9px] py-2 border-0"
-              >
-                <StatusBadge status={perm.editor} />
-              </TableCell>
+      <div className="overflow-hidden rounded-[6px] border border-admin-border">
+        <Table className="table-fixed">
+          <TableHeader className="bg-admin-panel">
+            <TableRow className="hover:bg-admin-panel">
+              <TableHead className="h-11 w-[60%] px-3 py-2 font-switzer text-[12px] font-semibold text-admin-ink">
+                Permission
+              </TableHead>
+              <TableHead className="h-11 w-[20%] px-3 py-2 font-switzer text-[12px] font-semibold text-admin-ink">
+                Admin
+              </TableHead>
+              <TableHead className="h-11 w-[20%] px-3 py-2 font-switzer text-[12px] font-semibold text-admin-ink">
+                Editor
+              </TableHead>
             </TableRow>
-          ))}
-        </TableBody>
-      </Table>
-    </section>
+          </TableHeader>
+          <TableBody>
+            {PERMISSIONS.map(([permission, admin, editor]) => (
+              <TableRow
+                key={permission}
+                className="border-b border-admin-border last:border-0"
+              >
+                <TableCell className="h-[49px] px-3 py-2 font-switzer text-[13px] text-admin-ink">
+                  {permission}
+                </TableCell>
+                <TableCell className="h-[49px] px-3 py-2">
+                  <PermissionStatus allowed={admin} />
+                </TableCell>
+                <TableCell className="h-[49px] px-3 py-2">
+                  <PermissionStatus allowed={editor} />
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </div>
+    </SectionCard>
+  );
+}
+
+function PermissionStatus({ allowed }) {
+  return allowed ? (
+    <Badge
+      variant="outline"
+      className="rounded-full border-transparent bg-admin-success-bg px-2.5 py-0.5 font-switzer text-[11px] font-semibold text-admin-success-text"
+    >
+      Allowed
+    </Badge>
+  ) : (
+    <span className="font-switzer text-[12px] text-admin-muted">
+      Not allowed
+    </span>
   );
 }

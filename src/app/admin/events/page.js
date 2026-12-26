@@ -3,9 +3,11 @@ import Link from 'next/link';
 
 import AdminShell from '@/components/admin/adminShell';
 import EventsTable from '@/components/admin/eventsTable';
+import { Button } from '@/components/ui/button';
 import { getAdminDashboardData } from '@/lib/adminDashboard';
 import { getAdminEvents } from '@/lib/adminEvents';
 import { requireUser } from '@/lib/auth';
+import { EVENT_CATEGORIES } from '@/lib/eventConstants';
 
 export const metadata = {
   title: 'Events | HJAMM Admin',
@@ -22,8 +24,21 @@ export default async function AdminEventsPage({ searchParams }) {
     params.status === 'ARCHIVED'
       ? params.status
       : 'ALL';
+  const category = EVENT_CATEGORIES.some(
+    ({ value }) => value === params.category,
+  )
+    ? params.category
+    : 'ALL';
+  const month =
+    typeof params.month === 'string' &&
+    /^\d{4}-\d{2}$/.test(params.month)
+      ? params.month
+      : 'ALL';
+  const search = typeof params.search === 'string' ? params.search.trim() : '';
+  const page = Math.max(1, Number(params.page) || 1);
+  const query = { status, category, month, search, page: String(page) };
   const [events, dashboard] = await Promise.all([
-    getAdminEvents(),
+    getAdminEvents({ status, category, month, search, page, limit: 5 }),
     getAdminDashboardData(),
   ]);
 
@@ -51,22 +66,28 @@ export default async function AdminEventsPage({ searchParams }) {
                 Manage events on Home, Events, the calendar and Upcoming Soon.
               </p>
             </div>
-            <Link
-              href="/admin/events/new"
-              className="inline-flex h-[34px] w-fit items-center gap-2 rounded-[7px] bg-[#8B3A3A] px-[13px] py-[9px] font-switzer text-[13px] font-semibold text-white"
-            >
-              <Image
-                src="/admin-assets/plus-events.svg"
-                alt=""
-                width={16}
-                height={16}
-                className="size-4"
-              />
-              New event
-            </Link>
+            <Button asChild variant="admin" size="sm">
+              <Link href="/admin/events/new">
+                <Image
+                  src="/admin-assets/plus-events.svg"
+                  alt=""
+                  width={16}
+                  height={16}
+                  className="size-4"
+                />
+                New event
+              </Link>
+            </Button>
           </div>
 
-          <EventsTable events={events} initialStatus={status} />
+          <EventsTable
+            events={events.entries}
+            months={events.months}
+            params={query}
+            total={events.total}
+            page={events.page}
+            pageCount={events.pageCount}
+          />
         </div>
       </main>
     </AdminShell>

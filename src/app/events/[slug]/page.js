@@ -1,31 +1,12 @@
 import Link from 'next/link';
+import Image from 'next/image';
 import { notFound } from 'next/navigation';
 
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, ArrowRight, Calendar, Clock, Cross, DollarSign, MapPin, UsersRound } from 'lucide-react';
-import { getPublicEvent } from '@/lib/data/public/events';
+import { ArrowLeft, ArrowRight, Calendar, Clock, DollarSign, ImageIcon, MapPin, UsersRound } from 'lucide-react';
+import { getPublicEvent, getPublicEvents } from '@/lib/data/public/events';
 import { routes } from '@/routes';
-
-const categoryLabels = {
-  WORKSHOP: 'Workshop',
-  RETREAT: 'Retreat',
-  CONVENTION: 'Convention',
-  YOUTH: 'Youth',
-  LITURGICAL: 'Liturgy',
-  PRAYER: 'Prayer',
-};
-
-function formatEventDate(date) {
-  return new Intl.DateTimeFormat('en-US', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-    hour: 'numeric',
-    minute: '2-digit',
-    hour12: true,
-    timeZone: 'Africa/Lagos',
-  }).format(new Date(date));
-}
+import { formatEventDate } from '@/lib/date';
 
 export const dynamic = 'force-dynamic';
 
@@ -41,11 +22,19 @@ export default async function EventDetailsPage({ params }) {
   const { slug } = await params;
   const event = await getPublicEvent(slug);
   if (!event) notFound();
+  const { entries } = await getPublicEvents({ limit: 4 });
+  const relatedEvents = entries
+    .filter((candidate) => candidate.id !== event.id)
+    .slice(0, 3);
 
-  const endOrStart = event.endDate ?? event.startDate;
-  const cost = event.fee != null
-    ? `$${Number(event.fee).toFixed(2)} ${event.fee === 0 ? 'free' : '/ person'}`
-    : 'Free';
+  const cost =
+    event.fee != null && Number(event.fee) > 0
+      ? new Intl.NumberFormat('en-NG', {
+          style: 'currency',
+          currency: event.currency || 'NGN',
+          maximumFractionDigits: 2,
+        }).format(Number(event.fee))
+      : 'Free';
 
   return (
     <div className="pt-[100px] lg:pt-[163px]">
@@ -63,16 +52,19 @@ export default async function EventDetailsPage({ params }) {
 
         <div>
           {event.bannerImageUrl ? (
-            <img
-              src={event.bannerImageUrl}
-              alt={event.title}
-              className="h-[60vh] lg:h-[773px] w-full object-cover"
-            />
+            <div className="relative h-[60vh] w-full lg:h-[773px]">
+              <Image
+                src={event.bannerImageUrl}
+                alt={event.title}
+                fill
+                unoptimized
+                className="object-cover"
+                sizes="100vw"
+              />
+            </div>
           ) : (
             <div className="h-[60vh] lg:h-[773px] w-full bg-[#F5F1ED] flex items-center justify-center">
-              <svg className="text-[#8B3A3A] size-12" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-              </svg>
+              <ImageIcon aria-hidden="true" className="size-12 text-[#8B3A3A]" />
             </div>
           )}
 
@@ -131,17 +123,18 @@ export default async function EventDetailsPage({ params }) {
                 </p>
               </div>
               {event.registrationUrl ? (
-                <a
-                  href={event.registrationUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="Button h-12.5 w-full md:w-fit text-[14px] lg:text-[14px] font-semibold tracking-[1.4px] mt-[24px] rounded-[7px] border border-[#8B3A3A] bg-[#8B3A3A] px-[13px] text-white"
-                >
-                  Register Now
-                </a>
+                <Button asChild className="mt-6 h-12 w-full md:w-fit">
+                  <a
+                    href={event.registrationUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Register Now
+                  </a>
+                </Button>
               ) : (
-                <Button className="h-12.5 w-full md:w-fit text-[14px] lg:text-[14px] font-semibold tracking-[1.4px] mt-[24px]">
-                  Register Now
+                <Button disabled className="mt-6 h-12 w-full md:w-fit">
+                  Registration not open
                 </Button>
               )}
             </div>
@@ -154,12 +147,33 @@ export default async function EventDetailsPage({ params }) {
           Commit to the Encounter
         </h2>
         <div className="flex flex-col md:flex-row md:justify-center gap-6 lg:gap-8">
-          <Button className="bg-white h-[52px] md:w-fit tracking-[1.4px] text-[#8B3A3A] w-full">
-            REGISTER NOW
-          </Button>
-          <Button variant="outline" className="h-13 md:w-fit tracking-[1.4px] lg:gap-8 w-full">
-            <ArrowRight className="h-5 w-5 lg:h-6 lg:w-6" />
-            VIEW ALL EVENTS
+          {event.registrationUrl ? (
+            <Button asChild className="h-[52px] w-full bg-white text-[#8B3A3A] md:w-fit">
+              <a
+                href={event.registrationUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Register now
+              </a>
+            </Button>
+          ) : (
+            <Button
+              disabled
+              className="h-[52px] w-full bg-white text-[#8B3A3A] md:w-fit"
+            >
+              Registration not open
+            </Button>
+          )}
+          <Button
+            asChild
+            variant="outline"
+            className="h-13 w-full tracking-[1.4px] md:w-fit lg:gap-8"
+          >
+            <Link href={routes.events}>
+              <ArrowRight className="h-5 w-5 lg:h-6 lg:w-6" />
+              View all events
+            </Link>
           </Button>
         </div>
       </section>
@@ -179,6 +193,45 @@ export default async function EventDetailsPage({ params }) {
             </div>
           </div>
         </div>
+        {relatedEvents.length > 0 && (
+          <div className="grid gap-4 md:grid-cols-3">
+            {relatedEvents.map((related) => (
+              <Link
+                key={related.id}
+                href={routes.eventsDetails(related.slug)}
+                className="overflow-hidden rounded-[9px] border border-[#E8E3DD] bg-white"
+              >
+                {related.bannerImageUrl ? (
+                  <div className="relative h-40">
+                    <Image
+                      src={related.bannerImageUrl}
+                      alt={related.title}
+                      fill
+                      unoptimized
+                      className="object-cover"
+                      sizes="(min-width: 768px) 33vw, 100vw"
+                    />
+                  </div>
+                ) : (
+                  <div className="flex h-40 items-center justify-center bg-[#F5F1ED]">
+                    <ImageIcon
+                      aria-hidden="true"
+                      className="size-8 text-[#8B3A3A]"
+                    />
+                  </div>
+                )}
+                <div className="p-4">
+                  <h3 className="font-gambetta text-[18px] text-[#2C2C2C]">
+                    {related.title}
+                  </h3>
+                  <p className="mt-1 font-switzer text-[12px] text-[#4B5563]">
+                    {formatEventDate(related.startDate)}
+                  </p>
+                </div>
+              </Link>
+            ))}
+          </div>
+        )}
       </section>
     </div>
   );

@@ -3,4 +3,4 @@ export {
   getAdminTestimonials,
   getAdminTeamMember,
   getAdminTestimonial,
-} from '@/lib/mock/team';
+} from '@/lib/data/admin/content';

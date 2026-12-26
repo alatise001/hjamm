@@ -17,6 +17,11 @@ import SectionCard from '@/components/admin/sectionCard';
 import LiturgicalScheduleFilters from '@/components/admin/liturgicalScheduleFilters';
 import LiturgicalScheduleTabs from '@/components/admin/liturgicalScheduleTabs';
 import PaginationControls from '@/components/admin/paginationControls';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+
+const headerClass = 'h-11 px-4 py-3 font-switzer text-[12px] font-semibold text-admin-ink';
+const cellClass = 'h-[55px] px-4 py-2';
 
 export default function LiturgicalSessionsInbox({
   entries,
@@ -32,24 +37,27 @@ export default function LiturgicalSessionsInbox({
         title="Liturgical schedule"
         description="Manage the recurring live sessions featured on Home."
         action={
-          <Link
-            href={routes.adminNewLiturgicalSession}
-            className="flex items-center gap-7 rounded-[7px] bg-admin-red px-[13px] py-[10px] font-switzer text-[13px] font-semibold leading-[18px] text-white"
-          >
-            Add session
-          </Link>
+          <Button asChild variant="admin" size="sm">
+            <Link href={routes.adminNewLiturgicalSession}>Add session</Link>
+          </Button>
         }
       />
 
-      <section className="flex flex-col gap-6">
+      <section className="mt-5 flex flex-col gap-4">
         {notice && (
-          <section className="flex items-center gap-4 rounded-[7px] px-[13px] py-[10px] bg-[#E5F1E9] text-[#225943]">
+          <section className="flex items-center gap-4 rounded-[7px] bg-admin-success-bg px-[13px] py-[10px] text-admin-success-text">
             <div className="flex flex-col gap-1">
               <p className="font-switzer text-[13px] font-semibold leading-[18px]">
-                Session {notice.visibility === 'published' ? 'published' : 'saved as draft'}
+                Session{' '}
+                {notice.visibility === 'published'
+                  ? 'published'
+                  : 'saved as draft'}
               </p>
               <p className="font-switzer text-[13px] leading-[18px]">
-                {notice.name} {notice.visibility === 'published' ? 'is visible in Live Events.' : 'saved as a draft.'}
+                {notice.name}{' '}
+                {notice.visibility === 'published'
+                  ? 'is visible in Live Events.'
+                  : 'saved as a draft.'}
               </p>
             </div>
           </section>
@@ -64,34 +72,34 @@ export default function LiturgicalSessionsInbox({
           params={params}
         />
 
-        <SectionCard className="overflow-hidden">
+        <SectionCard className="overflow-hidden py-0">
           {entries.length > 0 ? (
             <>
               <div className="overflow-x-auto">
-                <Table>
+                <Table className="table-fixed">
                   <TableHeader className="bg-admin-panel">
-                    <TableRow>
-                      <TableHead className="px-4 py-[11px] font-switzer text-[12px] font-semibold leading-[17px] text-admin-ink text-left">
+                    <TableRow className="hover:bg-admin-panel">
+                      <TableHead className={`${headerClass} w-[39%]`}>
                         Session
                       </TableHead>
-                      <TableHead className="px-4 py-[11px] w-[112px] font-switzer text-[12px] font-semibold leading-[17px] text-admin-ink text-left">
-                        Time (WAT)
+                      <TableHead className={`${headerClass} w-[15%]`}>
+                        Time
                       </TableHead>
-                      <TableHead className="px-4 py-[11px] w-[165px] font-switzer text-[12px] font-semibold leading-[17px] text-admin-ink text-left">
+                      <TableHead className={`${headerClass} w-[24%]`}>
                         Recurrence
                       </TableHead>
-                      <TableHead className="px-4 py-[11px] w-[107px] font-switzer text-[12px] font-semibold leading-[17px] text-admin-ink text-left">
+                      <TableHead className={`${headerClass} w-[12%]`}>
                         Status
                       </TableHead>
-                      <TableHead className="px-4 py-[11px] w-[65px] font-switzer text-[12px] font-semibold leading-[17px] text-admin-ink text-left">
-                        Record actions
+                      <TableHead className={`${headerClass} w-[10%] text-right`}>
+                        Actions
                       </TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
                     {entries.map((entry) => (
-                      <TableRow key={entry.id} className="h-auto border-b border-admin-border">
-                        <TableCell className="px-4 py-[12px]">
+                      <TableRow key={entry.id} className="border-b border-admin-border">
+                        <TableCell className={cellClass}>
                           <div className="flex flex-col gap-2">
                             <span className="font-switzer text-[13px] font-semibold leading-[18px] text-admin-ink">
                               {entry.title}
@@ -103,28 +111,29 @@ export default function LiturgicalSessionsInbox({
                             )}
                           </div>
                         </TableCell>
-                        <TableCell className="px-4 py-[12px] w-[112px]">
+                        <TableCell className={cellClass}>
                           <span className="font-switzer text-[13px] leading-[18px] text-admin-ink">
                             {entry.time}
                           </span>
                         </TableCell>
-                        <TableCell className="px-4 py-[12px] w-[165px]">
+                        <TableCell className={cellClass}>
                           <span className="font-switzer text-[13px] leading-[18px] text-admin-ink">
                             {entry.recurrence}
                           </span>
                         </TableCell>
-                        <TableCell className="px-4 py-[12px] w-[107px]">
-                          {entry.isActive ? (
-                            <span className="rounded-full bg-admin-success-bg text-admin-success-text px-3 py-[3px] font-switzer text-[11px] font-semibold leading-[15px]">
-                              Published
-                            </span>
-                          ) : (
-                            <span className="rounded-full bg-admin-draft-bg text-admin-draft-text px-3 py-[3px] font-switzer text-[11px] font-semibold leading-[15px]">
-                              Draft
-                            </span>
-                          )}
+                        <TableCell className={cellClass}>
+                          <Badge
+                            variant="outline"
+                            className={`border-transparent rounded-full px-2.5 py-0.5 font-switzer text-[11px] font-semibold ${
+                              entry.isActive
+                                ? 'bg-admin-success-bg text-admin-success-text'
+                                : 'bg-admin-draft-bg text-admin-draft-text'
+                            }`}
+                          >
+                            {entry.isActive ? 'Published' : 'Draft'}
+                          </Badge>
                         </TableCell>
-                        <TableCell className="px-4 py-[12px] w-[65px]">
+                        <TableCell className={`${cellClass} text-right`}>
                           <Link
                             href={routes.adminEditLiturgicalSession(entry.id)}
                             className="font-switzer text-[13px] font-semibold leading-[18px] text-admin-red hover:underline"
@@ -143,6 +152,7 @@ export default function LiturgicalSessionsInbox({
                   params={params}
                   currentPage={currentPage}
                   total={total}
+                  pageCount={pageCount}
                 />
               )}
             </>
@@ -156,7 +166,7 @@ export default function LiturgicalSessionsInbox({
 
         <Callout
           title="Schedule timezone"
-          description="Times are shown in Africa/Lagos (UTC+1). Set the timezone when editing an entry."
+          description="Times retain the timezone selected for each entry. Visitors see the next occurrence in their own local timezone."
           icon="externalLink"
         />
       </section>

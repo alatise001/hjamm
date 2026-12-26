@@ -2,10 +2,9 @@
 
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useCallback } from 'react';
-import { ChevronDown, Search, Upload } from 'lucide-react';
+import { Search, Upload } from 'lucide-react';
 import { routes } from '@/routes';
 
-import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import {
   Select,
@@ -20,7 +19,6 @@ import {
   InputGroup,
   InputGroupAddon,
   InputGroupInput,
-  InputGroupText,
 } from '@/components/ui/input-group';
 import Link from 'next/link';
 
@@ -52,10 +50,10 @@ export default function GalleryControls({ search, sort }) {
   );
 
   return (
-    <section className="flex items-center gap-10">
-      <div className="flex w-full items-center gap-8">
+    <section className="flex flex-col gap-3 sm:flex-row sm:items-center">
+      <div className="flex w-full flex-1 flex-col gap-3 sm:flex-row">
         <Field>
-          <InputGroup className="flex items-center gap-1 w-50 rounded-[7px] border border-admin-border bg-white py-[9px] font-switzer text-[13px] font-semibold leading-[18px] text-admin-muted">
+          <InputGroup className="h-10 w-full rounded-[7px] border border-admin-border bg-white font-switzer text-[13px] text-admin-muted sm:max-w-[360px]">
             <InputGroupInput
               value={search}
               onChange={(event) => {
@@ -64,8 +62,6 @@ export default function GalleryControls({ search, sort }) {
               placeholder="Search collections…"
               aria-label="Search collections"
               className="flex-1 px-0 py-0 placeholder:text-admin-muted"
-
-              // className="flex-1 px-0 py-0 text-[12px] h-full leading-[17px] rounded-[7px] bg-white text-admin-muted placeholder:text-admin-muted"
             />
 
             <InputGroupAddon align="inline-start">
@@ -80,7 +76,7 @@ export default function GalleryControls({ search, sort }) {
             updateQuery({ sort: value });
           }}
         >
-          <SelectTrigger className="flex items-center gap-3 w-50 rounded-[7px] border border-admin-border bg-white px-[11px] py-[9px] font-switzer text-[13px] font-semibold leading-[18px] text-admin-muted data-[state=open]:text-admin-ink">
+          <SelectTrigger className="h-10 w-full rounded-[7px] border border-admin-border bg-white px-[11px] font-switzer text-[13px] text-admin-muted sm:w-[170px]">
             <SelectValue placeholder="Sort" />
           </SelectTrigger>
           <SelectContent className="bg-white border border-admin-border font-switzer text-[13px]">
@@ -96,19 +92,12 @@ export default function GalleryControls({ search, sort }) {
           </SelectContent>
         </Select>
       </div>
-      <Link href={`${routes.adminBulkUploadGallery}`}>
-        <Button
-          type="button"
-          variant="admin-outline"
-          className="flex items-center capitalize h-[36px] md:h-[36px] gap-2"
-          onClick={() => {
-            updateQuery({ bulkUpload: 'true' });
-          }}
-        >
+      <Button asChild variant="admin-outline" size="sm">
+        <Link href={routes.adminBulkUploadGallery}>
           <Upload aria-hidden="true" className="size-4" />
           Bulk upload
-        </Button>
-      </Link>
+        </Link>
+      </Button>
     </section>
   );
 }

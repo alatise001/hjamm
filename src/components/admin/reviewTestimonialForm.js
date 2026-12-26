@@ -7,12 +7,17 @@ import { formatDate } from '@/lib/date';
 import { routes } from '@/routes';
 import { approveTestimonial, hideTestimonial } from '@/lib/adminTeamActions';
 import SectionCard from '@/components/admin/sectionCard';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 
 function StatusBadge({ status }) {
   return (
-    <span className="inline-flex w-fit items-center rounded-full bg-[#F7EFDB] px-3 py-[3px] font-switzer text-[11px] font-semibold leading-[15px] tracking-[0.1em] text-[#765318]">
+    <Badge
+      variant="outline"
+      className="w-fit rounded-full border-transparent bg-admin-draft-bg px-3 py-[3px] font-switzer text-[11px] font-semibold text-admin-draft-text"
+    >
       {status === 'PENDING' ? 'Pending' : 'Published'}
-    </span>
+    </Badge>
   );
 }
 
@@ -44,7 +49,7 @@ export default function ReviewTestimonialForm({ testimonial }) {
       </Link>
 
       <div className="flex flex-col gap-3">
-        <h1 className="font-lora text-[36px] font-medium leading-[49px] text-admin-ink">
+        <h1 className="font-gambetta text-[36px] font-medium leading-[49px] text-admin-ink">
           {heading}
         </h1>
         <p className="font-switzer text-[14px] leading-[19px] text-admin-muted">
@@ -52,21 +57,21 @@ export default function ReviewTestimonialForm({ testimonial }) {
         </p>
       </div>
 
-      <section className="flex gap-[15px]">
+      <section className="flex flex-col gap-[15px] lg:flex-row lg:items-start">
         <div className="flex min-w-0 flex-1 flex-col gap-[13px]">
           <SectionCard className="p-[15px_17px]">
             <div className="flex flex-col gap-12">
-              <h2 className="font-lora text-[20px] font-medium leading-[27px] text-admin-ink">
+              <h2 className="font-gambetta text-[20px] font-medium leading-[27px] text-admin-ink">
                 Support through prayer
               </h2>
-              <p className="font-switzer text-[18px] leading-[25px] text-[#2C2C2C]">
+              <p className="font-switzer text-[18px] leading-[25px] text-admin-ink">
                 {testimonial.quote}
               </p>
-              <div className="flex flex-col gap-4 rounded-[7px] border border-admin-border bg-[#F5F1ED] p-[11px_13px]">
-                <p className="font-switzer text-[12px] font-semibold leading-[17px] text-[#722F2F]">
+              <div className="flex flex-col gap-4 rounded-[7px] border border-admin-border bg-admin-panel p-[11px_13px]">
+                <p className="font-switzer text-[12px] font-semibold leading-[17px] text-admin-red-dark">
                   Attribution
                 </p>
-                <p className="font-switzer text-[12px] leading-[17px] text-[#4B5563]">
+                <p className="font-switzer text-[12px] leading-[17px] text-admin-muted">
                   Display name: {authorName} · {verb} {formatDate(testimonial.createdAt)}
                 </p>
               </div>
@@ -74,14 +79,14 @@ export default function ReviewTestimonialForm({ testimonial }) {
           </SectionCard>
         </div>
 
-        <div className="flex w-[320px] shrink-0 flex-col gap-[13px]">
+        <div className="flex w-full shrink-0 flex-col gap-[13px] lg:w-[292px]">
           <SectionCard className="p-[15px_17px]">
             <div className="flex flex-col gap-12">
-              <h2 className="font-lora text-[20px] font-medium leading-[27px] text-admin-ink">
+              <h2 className="font-gambetta text-[20px] font-medium leading-[27px] text-admin-ink">
                 Moderation
               </h2>
               <StatusBadge status={testimonial.status} />
-              <p className="font-switzer text-[12px] leading-[17px] text-[#4B5563]">
+              <p className="font-switzer text-[12px] leading-[17px] text-admin-muted">
                 {moderationDescription}
               </p>
               <div className="flex items-center gap-8">
@@ -93,12 +98,9 @@ export default function ReviewTestimonialForm({ testimonial }) {
                       name="next"
                       value={routes.adminTestimonialOutcome(testimonial.id)}
                     />
-                    <button
-                      type="submit"
-                      className="flex items-center gap-2 rounded-[7px] bg-admin-red px-[13px] py-[10px] font-switzer text-[13px] font-semibold leading-[18px] text-white hover:bg-admin-red-dark"
-                    >
+                    <Button type="submit" variant="admin" size="sm">
                       Approve
-                    </button>
+                    </Button>
                   </form>
                 ) : (
                   <form action={hideTestimonial}>
@@ -108,12 +110,9 @@ export default function ReviewTestimonialForm({ testimonial }) {
                       name="next"
                       value={routes.adminTestimonialOutcome(testimonial.id)}
                     />
-                    <button
-                      type="submit"
-                      className="flex items-center gap-2 rounded-[7px] border border-admin-border bg-white px-[13px] py-[10px] font-switzer text-[13px] font-semibold leading-[18px] text-admin-red hover:bg-admin-panel active:bg-admin-border"
-                    >
+                    <Button type="submit" variant="admin-outline" size="sm">
                       Hide testimonial
-                    </button>
+                    </Button>
                   </form>
                 )}
               </div>

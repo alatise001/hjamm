@@ -6,6 +6,9 @@ import Footer from "@/components/footer";
 import HeaderDesktop from "@/components/headerDesktop";
 import { Toaster } from "@/components/ui/sonner"
 import SiteChrome from "@/components/siteChrome";
+import AnnouncementBanner from "@/components/announcementBanner";
+import { getPublicSiteSettings } from "@/lib/data/public/settings";
+import { getPublicMinistries } from "@/lib/data/public/ministries";
 
 
 const geistSans = Geist({
@@ -52,7 +55,13 @@ export const metadata = {
   description: "A Place of Prayer, Healing, and Encounter with Christ.",
 };
 
-export default function RootLayout({ children }) {
+export const dynamic = 'force-dynamic';
+
+export default async function RootLayout({ children }) {
+  const [settings, ministries] = await Promise.all([
+    getPublicSiteSettings(),
+    getPublicMinistries(),
+  ]);
   return (
     <html
       lang="en"
@@ -60,13 +69,18 @@ export default function RootLayout({ children }) {
     >
       <body className="min-h-full">
         <SiteChrome>
-          <Header />
-          <HeaderDesktop />
+          <AnnouncementBanner settings={settings} />
+          <Header announcementActive={settings.announcementActive} />
+          <HeaderDesktop
+            announcementActive={settings.announcementActive}
+            donateUrl={settings.donateUrl}
+            ministries={ministries}
+          />
         </SiteChrome>
         {children}
         <SiteChrome>
           <Toaster position="top-center" />
-          <Footer />
+          <Footer settings={settings} />
         </SiteChrome>
       </body>
     </html>

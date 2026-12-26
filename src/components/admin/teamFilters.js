@@ -2,7 +2,6 @@
 
 import { Search } from 'lucide-react';
 
-import { Input } from '@/components/ui/input';
 import {
   Select,
   SelectContent,
@@ -30,8 +29,8 @@ export default function TeamFilters({ search, order, tab, params }) {
     tab === 'testimonials' ? 'Search testimonials…' : 'Search leadership profiles…';
 
   return (
-    <section className="flex w-full items-center gap-8">
-      <InputGroup className="flex h-9 w-full items-center gap-2 rounded-[7px] border border-admin-border bg-white px-3 font-switzer text-[13px] leading-[18px] text-admin-muted">
+    <section className="flex w-full flex-col gap-3 sm:flex-row sm:items-center">
+      <InputGroup className="h-10 w-full flex-1 rounded-[7px] border border-admin-border bg-white px-3 font-switzer text-[12px] text-admin-muted">
         <InputGroupAddon align="inline-start">
           <Search aria-hidden="true" className="size-4" />
         </InputGroupAddon>
@@ -45,7 +44,7 @@ export default function TeamFilters({ search, order, tab, params }) {
       </InputGroup>
 
       <Select value={order} onValueChange={(value) => updateQuery({ order: value })}>
-        <SelectTrigger className="flex h-9 w-50 items-center gap-3 rounded-[7px] border border-admin-border bg-white px-[11px] font-switzer text-[13px] font-semibold leading-[18px] text-[#2C2C2C] data-[state=open]:ring-0">
+        <SelectTrigger className="h-10 w-full rounded-[7px] border border-admin-border bg-white px-[11px] font-switzer text-[13px] text-admin-ink sm:w-[170px]">
           <SelectValue />
         </SelectTrigger>
         <SelectContent className="bg-white border border-admin-border font-switzer text-[13px]">

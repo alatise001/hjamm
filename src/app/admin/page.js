@@ -11,17 +11,19 @@ export const metadata = {
 export const dynamic = 'force-dynamic';
 
 export default async function AdminOverviewPage() {
-  const user = await requireUser();
-
+  let user;
   let data;
 
   try {
+    user = await requireUser();
     data = await getAdminDashboardData();
   } catch (error) {
-    console.error('Unable to load the admin dashboard', error);
+    if (error?.name !== 'AppError') {
+      throw error;
+    }
 
     return (
-      <AdminShell submissionCount={0} user={user}>
+      <AdminShell submissionCount={0} user={null}>
         <DashboardError />
       </AdminShell>
     );

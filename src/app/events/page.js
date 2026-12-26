@@ -1,31 +1,17 @@
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
+import Image from 'next/image';
+import { CalendarDays, ImageIcon } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { getPublicEvents } from '@/lib/data/public/events';
 import { routes } from '@/routes';
+import { EVENT_CATEGORIES } from '@/lib/eventConstants';
+import { formatEventDate } from '@/lib/date';
 
-const categoryLabels = {
-  WORKSHOP: 'Workshop',
-  RETREAT: 'Retreat',
-  CONVENTION: 'Convention',
-  YOUTH: 'Youth',
-  LITURGICAL: 'Liturgy',
-  PRAYER: 'Prayer',
-};
-
-function formatEventDate(date) {
-  return new Intl.DateTimeFormat('en-US', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-    hour: 'numeric',
-    minute: '2-digit',
-    hour12: true,
-    timeZone: 'Africa/Lagos',
-  }).format(new Date(date));
-}
+const categoryLabels = Object.fromEntries(
+  EVENT_CATEGORIES.map((cat) => [cat.value, cat.label]),
+);
 
 export const metadata = {
   title: 'Events | HJAMM',
@@ -36,28 +22,28 @@ export const dynamic = 'force-dynamic';
 export default async function EventsPage({ searchParams }) {
   const params = await searchParams;
   const search = typeof params.search === 'string' ? params.search : '';
-  const category = params.category || 'ALL';
+  const category = EVENT_CATEGORIES.some(
+    ({ value }) => value === params.category,
+  )
+    ? params.category
+    : 'ALL';
   const page = Math.max(1, Number(params.page) || 1);
 
   const { entries, total, pageCount } = await getPublicEvents({
     page,
     limit: 12,
-  });
-
-  const filtered = entries.filter((event) => {
-    const matchSearch =
-      !search || event.title.toLowerCase().includes(search.toLowerCase());
-    const matchCat = category === 'ALL' || event.category === category;
-    return matchSearch && matchCat;
+    search,
+    category,
   });
 
   return (
     <div className="w-full">
       <section className="pt-36 pb-16 px-9.25 md:pt-50 h-fit md:h-[80vh] bg-[url('/eventBg.png')] bg-cover bg-center flex flex-col gap-8 items-center bg-blend-overlay bg-black/50">
         <div className="h-[48px] w-[48px] md:h-[62px] md:w-[62px] rounded-full border-[1.3px] border-[#FFFFFF33] flex items-center justify-center">
-          <svg className="text-[#D4AF37] h-6 md:h-9 md:w-9 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-          </svg>
+          <CalendarDays
+            aria-hidden="true"
+            className="h-6 w-6 text-[#D4AF37] md:h-9 md:w-9"
+          />
         </div>
         <div className="flex flex-col gap-5">
           <h1 className="text-[36px] md:text-[72px] text-white font-gambetta font-medium text-center tracking-[-2.4px]">
@@ -79,24 +65,37 @@ export default async function EventsPage({ searchParams }) {
           </h2>
         </div>
 
-        <div className="mt-4 flex flex-col lg:flex-row lg:items-center lg:gap-4">
-          <div className="relative mt-2 lg:mt-0 lg:w-[260px]">
+        <form className="mt-4 grid gap-3 sm:grid-cols-[minmax(0,1fr)_180px_auto]">
+          <div className="relative">
             <Input
-              value={search}
+              name="search"
+              defaultValue={search}
               placeholder="Search by event title"
               aria-label="Search by event title"
               className="h-[38px] rounded-[6px] border-[#E8E3DD] pl-9 pr-10 text-[12px] shadow-none w-full"
             />
           </div>
-          <Link
-            href="/admin/events/new"
-            className="inline-flex h-[34px] w-fit items-center gap-2 rounded-[7px] bg-[#8B3A3A] px-[13px] py-[9px] font-switzer text-[13px] font-semibold text-white"
-          >
-            New event
-          </Link>
-        </div>
+          <label>
+            <span className="sr-only">Event category</span>
+            <select
+              name="category"
+              defaultValue={category}
+              className="h-[38px] w-full rounded-[6px] border border-[#E8E3DD] bg-white px-3 font-switzer text-[12px] text-[#2C2C2C]"
+            >
+              <option value="ALL">All categories</option>
+              {EVENT_CATEGORIES.map((item) => (
+                <option key={item.value} value={item.value}>
+                  {item.label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <Button type="submit" size="sm" className="normal-case">
+            Find events
+          </Button>
+        </form>
 
-        {filtered.length === 0 ? (
+        {entries.length === 0 ? (
           <div className="mt-8 flex min-h-[138px] flex-col items-start justify-center px-[18px] py-6">
             <h2 className="font-gambetta text-[20px] font-medium leading-[22px] text-[#2C2C2C]">
               No matching events
@@ -107,23 +106,26 @@ export default async function EventsPage({ searchParams }) {
           </div>
         ) : (
           <div className="mt-4 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-            {filtered.map((event) => (
+            {entries.map((event) => (
               <Link
                 key={event.id}
                 href={routes.eventsDetails(event.slug)}
                 className="block rounded-[9px] border border-[#E8E3DD] bg-white overflow-hidden"
               >
                 {event.bannerImageUrl ? (
-                  <img
-                    src={event.bannerImageUrl}
-                    alt={event.title}
-                    className="h-[160px] w-full object-cover"
-                  />
+                  <div className="relative h-[160px] w-full">
+                    <Image
+                      src={event.bannerImageUrl}
+                      alt={event.title}
+                      fill
+                      unoptimized
+                      className="object-cover"
+                      sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
+                    />
+                  </div>
                 ) : (
                   <div className="h-[160px] w-full bg-[#F5F1ED] flex items-center justify-center">
-                    <svg className="text-[#8B3A3A] size-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                    </svg>
+                    <ImageIcon aria-hidden="true" className="size-8 text-[#8B3A3A]" />
                   </div>
                 )}
                 <div className="p-4">
@@ -148,33 +150,35 @@ export default async function EventsPage({ searchParams }) {
         )}
         {pageCount > 1 && (
           <div className="mt-6 flex items-center justify-between">
-              <Button
-                asChild
-                disabled={page === 1}
-                variant="outline"
-                className="h-9 rounded-[6px] border-[#E8E3DD] px-3 text-[12px] disabled:opacity-40"
-              >
-                <Link
-                  href={`/events?${new URLSearchParams({ search, category, page: String(page - 1) }).toString()}`}
-                >
+              {page > 1 ? (
+                <Button asChild variant="outline" size="sm">
+                  <Link
+                    href={`/events?${new URLSearchParams({ search, category, page: String(page - 1) }).toString()}`}
+                  >
+                    Previous
+                  </Link>
+                </Button>
+              ) : (
+                <Button variant="outline" size="sm" disabled>
                   Previous
-                </Link>
-              </Button>
+                </Button>
+              )}
               <span className="font-switzer text-[12px] text-[#4B5563]">
-                Page {page} of {pageCount}
+                {total} event{total === 1 ? '' : 's'} · Page {page} of {pageCount}
               </span>
-              <Button
-                asChild
-                disabled={page === pageCount}
-                variant="outline"
-                className="h-9 rounded-[6px] border-[#E8E3DD] px-3 text-[12px] disabled:opacity-40"
-              >
-                <Link
-                  href={`/events?${new URLSearchParams({ search, category, page: String(page + 1) }).toString()}`}
-                >
+              {page < pageCount ? (
+                <Button asChild variant="outline" size="sm">
+                  <Link
+                    href={`/events?${new URLSearchParams({ search, category, page: String(page + 1) }).toString()}`}
+                  >
+                    Next
+                  </Link>
+                </Button>
+              ) : (
+                <Button variant="outline" size="sm" disabled>
                   Next
-                </Link>
-              </Button>
+                </Button>
+              )}
             </div>
           )}
         </section>

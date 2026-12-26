@@ -3,4 +3,4 @@ export {
   getAdminScheduleEntry,
   getAdminScheduleEntriesCount,
   frequencyLabel,
-} from '@/lib/mock/schedule';
+} from '@/lib/data/admin/schedule';

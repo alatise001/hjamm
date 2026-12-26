@@ -3,8 +3,9 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { ChevronDown, Menu, X } from 'lucide-react';
+import { LogOut, Menu, X } from 'lucide-react';
 import { useState } from 'react';
+import { signOut } from '@/lib/adminAuthActions';
 
 const navigation = [
   {
@@ -113,7 +114,13 @@ function SidebarContent({ submissionCount = 0, user }) {
       {navigation.map((section) => {
         const items = user && user.role === 'ADMIN'
           ? section.items
-          : section.items.filter((item) => item.href !== '/admin/settings' && item.href !== '/admin/access' && item.href !== '/admin/deleted');
+          : section.items.filter(
+              (item) =>
+                item.href !== '/admin/settings' &&
+                item.href !== '/admin/access' &&
+                item.href !== '/admin/deleted' &&
+                item.href !== '/admin/submissions',
+            );
         if (items.length === 0) return null;
         return (
           <nav key={section.label} aria-label={section.label} className="flex flex-col gap-[3px]">
@@ -163,11 +170,7 @@ function SidebarContent({ submissionCount = 0, user }) {
 
       <div className="flex-1" />
       <div className="h-px w-full bg-[#E8E3DD]" />
-      <button
-        type="button"
-        className="flex items-center gap-2 px-1 py-1 text-left"
-        aria-label="Open workspace account menu"
-      >
+      <div className="flex items-center gap-2 px-1 py-1">
         <Image
           src="/admin-assets/access-small.svg"
           alt=""
@@ -177,14 +180,23 @@ function SidebarContent({ submissionCount = 0, user }) {
         />
         <span className="flex flex-1 flex-col font-switzer">
           <span className="text-[12px] font-semibold leading-[17px] text-[#2C2C2C]">
-            Ministry staff
+            {user?.name || user?.email || 'Ministry staff'}
           </span>
           <span className="text-[11px] leading-[15px] text-[#4B5563]">
-            Admin access
+            {user?.role === 'ADMIN' ? 'Admin access' : 'Editor access'}
           </span>
         </span>
-        <ChevronDown aria-hidden="true" className="size-3.5 text-[#4B5563]" />
-      </button>
+        <form action={signOut}>
+          <button
+            type="submit"
+            className="inline-flex items-center gap-1.5 rounded-[6px] px-2 py-1.5 font-switzer text-[11px] font-semibold text-admin-red hover:bg-admin-panel"
+            aria-label="Sign out of the admin dashboard"
+          >
+            <LogOut aria-hidden="true" className="size-3.5" />
+            Sign out
+          </button>
+        </form>
+      </div>
     </>
   );
 }
@@ -277,8 +289,8 @@ export default function AdminShell({
         </header>
 
         {showNavigation && menuOpen && (
-          <aside className="absolute inset-x-0 top-[63px] z-40 flex max-h-[calc(100vh-63px)] flex-col gap-[15px] overflow-y-auto border-b border-[#E8E3DD] bg-white px-4 py-5 lg:hidden">
-          <SidebarContent submissionCount={submissionCount} user={user} />
+          <aside className="fixed inset-x-0 bottom-0 top-[63px] z-40 flex flex-col gap-[15px] overflow-y-auto border-b border-[#E8E3DD] bg-white px-4 py-5 lg:hidden">
+            <SidebarContent submissionCount={submissionCount} user={user} />
           </aside>
         )}
 

@@ -59,10 +59,10 @@ export default async function GalleryPage({ searchParams }) {
 
         <GalleryControls search={search} sort={sort} />
 
-        <SectionCard className="p-0">
+        <SectionCard className="overflow-hidden p-0">
           {tab === 'collections' ? (
             collections.length > 0 ? (
-              <div className="flex overflow-x-auto gap-14 px-4 py-4">
+              <div className="grid gap-4 p-4 sm:grid-cols-2 xl:grid-cols-3">
                 {collections.map((collection) => (
                   <CollectionCard key={collection.id} collection={collection} />
                 ))}

@@ -14,7 +14,8 @@ export default function PrayerLineToggle({ lineId, isActive }) {
     setPending(true);
 
     try {
-      await togglePrayerLineActive(lineId, nextChecked);
+      const result = await togglePrayerLineActive(lineId, nextChecked);
+      if (!result.ok) throw new Error(result.message || 'Update failed.');
     } catch {
       setChecked(Boolean(isActive));
     } finally {

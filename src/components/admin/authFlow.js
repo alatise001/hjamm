@@ -1,6 +1,6 @@
 'use client';
 
-import { useActionState, useState } from 'react';
+import { useActionState, useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -120,25 +120,31 @@ export default function AdminAuthFlow({
 }) {
   const router = useRouter();
   const [showPassword, setShowPassword] = useState(false);
+  const [showNewPassword, setShowNewPassword] = useState(false);
+  const [showConfirmation, setShowConfirmation] = useState(false);
   const [passwordError, setPasswordError] = useState('');
   const [signInState, boundSignInAction] = useActionState(signInAction || (() => null), null);
   const [requestResetState, boundRequestResetAction] = useActionState(requestResetAction || (() => null), null);
   const [setPasswordState, boundSetPasswordAction] = useActionState(setPasswordAction || (() => null), null);
   const content = copy[mode];
 
-  function handleSetPassword(event) {
-    event.preventDefault();
-    const form = new FormData(event.currentTarget);
-    const password = form.get('password');
-    const confirmation = form.get('confirmation');
+  useEffect(() => {
+    if (setPasswordState?.ok) {
+      const timer = window.setTimeout(() => {
+        router.replace('/admin/sign-in');
+      }, 900);
+      return () => window.clearTimeout(timer);
+    }
+  }, [router, setPasswordState?.ok]);
 
-    if (password !== confirmation) {
+  function validatePasswords(event) {
+    const formData = new FormData(event.currentTarget);
+    if (formData.get('password') !== formData.get('confirmation')) {
+      event.preventDefault();
       setPasswordError('The passwords do not match.');
       return;
     }
-
     setPasswordError('');
-    router.push('/admin/sign-in');
   }
 
   return (
@@ -300,6 +306,7 @@ export default function AdminAuthFlow({
           {mode === 'setPassword' && (
             <form
               action={boundSetPasswordAction}
+              onSubmit={validatePasswords}
               className="mt-5 flex flex-col gap-4"
             >
               <input
@@ -330,31 +337,69 @@ export default function AdminAuthFlow({
                 </p>
               )}
               <Field id="new-password" label="New password">
-                <Input
-                  id="new-password"
-                  name="password"
-                  type="password"
-                  autoComplete="new-password"
-                  required
-                  minLength={8}
-                  placeholder="Enter a new password"
-                  className="h-10 rounded-[6px] border-[#E8E3DD] px-2.5 py-2 text-[13px] text-[#4B5563] shadow-none placeholder:text-[#4B5563]"
-                />
+                <div className="relative">
+                  <Input
+                    id="new-password"
+                    name="password"
+                    type={showNewPassword ? 'text' : 'password'}
+                    autoComplete="new-password"
+                    required
+                    minLength={8}
+                    placeholder="Enter a new password"
+                    className="h-10 rounded-[6px] border-[#E8E3DD] px-2.5 py-2 pr-10 text-[13px] text-[#4B5563] shadow-none placeholder:text-[#4B5563]"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowNewPassword((visible) => !visible)}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#4B5563]"
+                    aria-label={
+                      showNewPassword
+                        ? 'Hide new password'
+                        : 'Show new password'
+                    }
+                  >
+                    {showNewPassword ? (
+                      <EyeOff aria-hidden="true" className="size-4" />
+                    ) : (
+                      <Eye aria-hidden="true" className="size-4" />
+                    )}
+                  </button>
+                </div>
               </Field>
 
               <Field id="confirm-password" label="Confirm password">
-                <Input
-                  id="confirm-password"
-                  name="confirmation"
-                  type="password"
-                  autoComplete="new-password"
-                  required
-                  minLength={8}
-                  placeholder="Enter your new password again"
-                  aria-invalid={Boolean(passwordError)}
-                  aria-describedby={passwordError ? 'password-error' : undefined}
-                  className="h-10 rounded-[6px] border-[#E8E3DD] px-2.5 py-2 text-[13px] text-[#4B5563] shadow-none placeholder:text-[#4B5563]"
-                />
+                <div className="relative">
+                  <Input
+                    id="confirm-password"
+                    name="confirmation"
+                    type={showConfirmation ? 'text' : 'password'}
+                    autoComplete="new-password"
+                    required
+                    minLength={8}
+                    placeholder="Enter your new password again"
+                    aria-invalid={Boolean(passwordError)}
+                    aria-describedby={
+                      passwordError ? 'password-error' : undefined
+                    }
+                    className="h-10 rounded-[6px] border-[#E8E3DD] px-2.5 py-2 pr-10 text-[13px] text-[#4B5563] shadow-none placeholder:text-[#4B5563]"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowConfirmation((visible) => !visible)}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#4B5563]"
+                    aria-label={
+                      showConfirmation
+                        ? 'Hide password confirmation'
+                        : 'Show password confirmation'
+                    }
+                  >
+                    {showConfirmation ? (
+                      <EyeOff aria-hidden="true" className="size-4" />
+                    ) : (
+                      <Eye aria-hidden="true" className="size-4" />
+                    )}
+                  </button>
+                </div>
               </Field>
 
               {passwordError && (

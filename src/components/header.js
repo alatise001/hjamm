@@ -7,7 +7,7 @@ import Link from 'next/link';
 import { routes } from '../routes';
 import { usePathname } from 'next/navigation';
 
-export default function Header() {
+export default function Header({ announcementActive = false }) {
   const pathname = usePathname();
 
   const navList = [
@@ -57,7 +57,7 @@ export default function Header() {
   return (
     <div className="lg:hidden">
       <header
-        className={`w-full fixed inset-0 h-24 z-40  ${isMenuOpen ? 'bg-[#8B3A3A]' : 'bg-transparent'} `}
+        className={`fixed inset-x-0 h-24 z-40 ${announcementActive ? 'top-10' : 'top-0'} ${isMenuOpen ? 'bg-[#8B3A3A]' : 'bg-transparent'} `}
       >
         <div className="h-full flex items-center justify-between p-4">
           <Link href="/" className="flex gap-2 items-center">
@@ -99,7 +99,7 @@ export default function Header() {
 
       {isMenuOpen && (
         <div
-          className={`fixed top-24 left-0 h-[calc(100vh-6rem)] z-40 flex flex-col overflow-y-auto bg-[#8B3A3A] w-full transition-color duration-300  ${isMenuOpen ? 'translate-x-0' : 'translate-x-full'}`}
+          className={`fixed left-0 z-40 flex w-full flex-col overflow-y-auto bg-[#8B3A3A] transition-color duration-300 ${announcementActive ? 'top-[136px] h-[calc(100vh-136px)]' : 'top-24 h-[calc(100vh-6rem)]'} ${isMenuOpen ? 'translate-x-0' : 'translate-x-full'}`}
         >
           <div className="flex-1 flex flex-col justify-center items-center px-4 pb-8 overflow-y-auto">
             {/* Navigation Links */}

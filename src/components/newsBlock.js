@@ -1,30 +1,38 @@
-import Link from 'next/link'
-import React from 'react'
+import Image from 'next/image';
+import Link from 'next/link';
+import { ArrowRight } from 'lucide-react';
 
 export default function NewsBlock({ type, name, description, img, route }) {
-    return (
-
-        <div className=" h-fit rounded-[10px]  border border-[#0000001A] shadow">
-            <div className="  outline-1 bg-[url('/heroBg.jpg')] rounded-t-[10px] bg-cover bg-center h-[204px]" style={{ backgroundImage: `url(${img})` }} />
-
-            <div className="px-6 py-6.5 flex flex-col gap-3 rounded-b-[10px] bg-white">
-
-                <h3 className='text-[10px] font-bold font-switzer leading-3.5 tracking-[2px] text-[#D4AF37] uppercase'>{type}</h3>
-
-                <h2 className="text-[#2C2C2C] text-base font-bold font-gambetta leading-6 tracking-[-0.24px]">
-                    {name}
-                </h2>
-
-                <p className="text-[12px] text-[#6B7280] font-switzer leading-5.5">
-                    {description}
-                </p>
-
-                <Link href={{ pathname: route, query: { name: name } }} className="w-full md:w-fit hover:underline">
-                    <p className="text-[10px] pt-3.5 font-bold text-[#8B3A3A] uppercase hover:underline tracking-[1.65px] font-switzer">
-                        See more
-                    </p>
-                </Link>
-            </div>
-        </div >
-    )
+  return (
+    <article className="flex h-full flex-col overflow-hidden rounded-[10px] border border-black/10 bg-white shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
+      <div className="relative h-[204px] overflow-hidden bg-[#F5F1ED]">
+        <Image
+          src={img}
+          alt=""
+          fill
+          unoptimized
+          className="object-cover"
+          sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
+        />
+      </div>
+      <div className="flex flex-1 flex-col gap-3 p-6">
+        <p className="font-switzer text-[10px] font-bold uppercase tracking-[2px] text-[#D4AF37]">
+          {type}
+        </p>
+        <h3 className="font-gambetta text-[20px] font-medium leading-7 tracking-[-0.24px] text-[#2C2C2C]">
+          {name}
+        </h3>
+        <p className="line-clamp-3 font-switzer text-[14px] leading-6 text-[#6B7280]">
+          {description}
+        </p>
+        <Link
+          href={route}
+          className="mt-auto flex w-fit items-center gap-2 font-switzer text-[11px] font-bold uppercase tracking-[1.65px] text-[#8B3A3A]"
+        >
+          See more
+          <ArrowRight aria-hidden="true" className="size-3.5" />
+        </Link>
+      </div>
+    </article>
+  );
 }

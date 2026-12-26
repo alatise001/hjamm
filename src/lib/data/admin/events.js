@@ -1,64 +1,158 @@
 import "server-only";
 
-import { db } from "@/prisma/db";
-import { newId, isObjectIdString, generateSlug, slugSuffix, DEFAULTS, withDefaults } from "@/lib/defaults";
-import { databaseError, logServerError, notFound, conflict, validationError } from "@/lib/errors";
-import { appendAuditLog } from "@/lib/data/admin/audit";
+import { cache } from "react";
+import { MongoFieldFilter } from "@prisma/orm-mongo/query-ast/execution";
 
-function eventToEntry(e) {
-  return { ...e, id: String(e.id) };
+import { db } from "@/prisma/db";
+import { requireRole } from "@/lib/auth";
+import {
+  DEFAULTS,
+  generateSlug,
+  isObjectIdString,
+  newId,
+  slugSuffix,
+  withDefaults,
+} from "@/lib/defaults";
+import { getEventMonthKey, parseEventDateTime } from "@/lib/date";
+import { EVENT_CATEGORIES } from "@/lib/eventConstants";
+import { appendAuditLog } from "@/lib/data/admin/audit";
+import {
+  conflict,
+  databaseError,
+  forbidden,
+  logServerError,
+  notFound,
+  validationError,
+} from "@/lib/errors";
+
+const EVENT_STATUSES = ["PUBLISHED", "DRAFT", "ARCHIVED"];
+const EVENT_CATEGORY_VALUES = new Set(EVENT_CATEGORIES.map(({ value }) => value));
+
+function eventToEntry(event) {
+  return { ...event, id: String(event.id) };
 }
 
-export async function getAdminEvents({ status, search, page, limit } = {}) {
-  try {
-    const pageNumber = Math.max(1, Number(page) || 1);
-    const pageSize = Math.min(Math.max(1, Number(limit) || 20), 100);
+async function requireEditor() {
+  const user = await requireRole("EDITOR", "ADMIN")();
+  if (user?.denied) throw forbidden();
+  return user;
+}
 
-    const all = await db.orm.events.where({}).all();
-    let filtered = all.filter((e) => !e.deletedAt);
-    if (status && ["PUBLISHED", "DRAFT", "ARCHIVED"].includes(status)) {
-      filtered = filtered.filter((e) => e.status === status);
+async function requireAdmin() {
+  const user = await requireRole("ADMIN")();
+  if (user?.denied) throw forbidden();
+  return user;
+}
+
+function parseEventDate(value, label) {
+  if (value === undefined || value === null || value === "") return null;
+  const parsed = parseEventDateTime(value);
+  if (!parsed) throw validationError(`Invalid ${label}.`);
+  return parsed;
+}
+
+async function findEventRecord(id) {
+  if (!isObjectIdString(id)) throw validationError("Invalid event id.");
+  return db.orm.events.where({ id }).first();
+}
+
+async function resolveSlug(title, excludeId) {
+  const base = generateSlug(title);
+  if (!base) throw validationError("Unable to generate a slug from the title.");
+
+  let slug = base;
+  let index = 1;
+
+  while (index <= 50) {
+    let query = db.orm.events.where({ slug });
+    if (excludeId) {
+      query = query.where(MongoFieldFilter.neq("id", excludeId));
     }
-    if (typeof search === "string" && search.trim()) {
-      const needle = search.trim().toLowerCase();
-      filtered = filtered.filter((e) => e.title.toLowerCase().includes(needle));
-    }
-    filtered.sort((a, b) => new Date(a.startDate) - new Date(b.startDate));
+    const existing = await query.first();
+    if (!existing) return slug;
+    slug = slugSuffix(base, index);
+    index += 1;
+  }
+
+  throw conflict("Unable to create a unique slug.");
+}
+
+export async function getAdminEvents({
+  status = "ALL",
+  search = "",
+  category = "ALL",
+  month = "ALL",
+  page = 1,
+  limit = DEFAULTS.pageSize ?? 20,
+} = {}) {
+  await requireEditor();
+
+  const pageNumber = Math.max(1, Number(page) || 1);
+  const pageSize = Math.min(Math.max(1, Number(limit) || 20), 100);
+  const query = typeof search === "string" ? search.trim().toLowerCase() : "";
+
+  try {
+    const records = await db.orm.events.where({}).all();
+    const filtered = records
+      .filter((event) => !event.deletedAt)
+      .filter((event) => status === "ALL" || event.status === status)
+      .filter((event) => category === "ALL" || event.category === category)
+      .filter((event) => {
+        if (month === "ALL") return true;
+        return getEventMonthKey(event.startDate) === month;
+      })
+      .filter((event) => !query || event.title.toLowerCase().includes(query))
+      .sort((a, b) => new Date(a.startDate) - new Date(b.startDate));
 
     const total = filtered.length;
     const pageCount = Math.max(1, Math.ceil(total / pageSize));
     const currentPage = Math.min(pageNumber, pageCount);
-
     const entries = filtered
       .slice((currentPage - 1) * pageSize, currentPage * pageSize)
       .map(eventToEntry);
 
-    return { entries, total, page: currentPage, limit: pageSize, pageCount };
+    const months = Array.from(
+      new Set(
+        records
+          .filter((event) => !event.deletedAt)
+          .map((event) => getEventMonthKey(event.startDate)),
+      ),
+    ).sort();
+
+    return {
+      entries,
+      total,
+      page: currentPage,
+      limit: pageSize,
+      pageCount,
+      months,
+    };
   } catch (error) {
     logServerError(error, { action: "getAdminEvents" });
     throw databaseError();
   }
 }
 
-export async function getAdminEvent(id) {
-  if (!isObjectIdString(id)) throw validationError("Invalid event id.");
+export const getAdminEvent = cache(async function getAdminEvent(id) {
+  await requireEditor();
+
   try {
-    const event = await db.orm.events.where({ id }).first();
-    if (!event) return null;
-    return eventToEntry(event);
+    const event = await findEventRecord(id);
+    return event ? eventToEntry(event) : null;
   } catch (error) {
     if (error.name === "AppError") throw error;
     logServerError(error, { action: "getAdminEvent" });
     throw databaseError();
   }
-}
+});
 
 export async function getAdminEventBySlug(slug) {
+  await requireEditor();
+
   if (typeof slug !== "string" || !slug) throw validationError("Invalid slug.");
   try {
     const event = await db.orm.events.where({ slug }).first();
-    if (!event) return null;
-    return eventToEntry(event);
+    return event ? eventToEntry(event) : null;
   } catch (error) {
     if (error.name === "AppError") throw error;
     logServerError(error, { action: "getAdminEventBySlug" });
@@ -66,62 +160,50 @@ export async function getAdminEventBySlug(slug) {
   }
 }
 
-async function resolveSlug(title, excludeId) {
-  const base = generateSlug(title);
-  if (!base) throw validationError("Unable to generate a slug from the title.");
-  let slug = base;
-  let index = 1;
-  while (true) {
-    const where = { slug };
-    if (excludeId) where.id = { not: excludeId };
-    const existing = await db.orm.events.where(where).first();
-    if (!existing) return slug;
-    slug = slugSuffix(base, index);
-    index += 1;
-    if (index > 50) throw conflict("Unable to create a unique slug.");
+export async function createEventData(input) {
+  const user = await requireEditor();
+  if (!EVENT_CATEGORY_VALUES.has(input.category)) {
+    throw validationError("Invalid event category.");
   }
-}
 
-export async function createEventData({ userId, ...input }) {
-  if (!isObjectIdString(userId)) throw validationError("Invalid user.");
   const defaults = withDefaults({}, "event");
-  const data = {
-    title: input.title,
-    slug: await resolveSlug(input.title),
-    category: input.category,
-    summary: input.summary ?? null,
-    description: input.description,
-    startDate: input.startDate ? new Date(input.startDate) : null,
-    endDate: input.endDate ? new Date(input.endDate) : null,
-    venue: input.venue ?? null,
-    fee: input.fee != null ? Number(input.fee) : null,
-    currency: input.currency ?? defaults.currency,
-    capacity: input.capacity != null ? Number(input.capacity) : null,
-    registrationUrl: input.registrationUrl ?? null,
-    bannerImageUrl: input.bannerImageUrl ?? null,
-    bannerPublicId: input.bannerPublicId ?? null,
-    status: input.status ?? defaults.status,
-    publishedAt: input.status === "PUBLISHED" ? new Date() : null,
-  };
-
-  if (data.endDate && data.startDate && data.endDate <= data.startDate) {
+  const startDate = parseEventDate(input.startDate, "start date and time");
+  const endDate = parseEventDate(input.endDate, "end date and time");
+  if (!startDate) throw validationError("Start date and time is required.");
+  if (endDate && endDate <= startDate) {
     throw validationError("End date must be after start date.");
   }
 
   try {
     const event = await db.orm.events.create({
       id: newId(),
-      ...data,
-      createdAt: new Date(),
-      updatedAt: new Date(),
+      title: input.title,
+      slug: await resolveSlug(input.title),
+      category: input.category,
+      summary: input.summary ?? null,
+      description: input.description,
+      startDate,
+      endDate,
+      venue: input.venue ?? null,
+      fee: input.fee != null ? Number(input.fee) : null,
+      currency: input.currency ?? defaults.currency,
+      capacity: input.capacity != null ? Number(input.capacity) : null,
+      registrationUrl: input.registrationUrl ?? null,
+      bannerImageUrl: null,
+      bannerPublicId: null,
+      status: input.status ?? defaults.status,
+      publishedAt: input.status === "PUBLISHED" ? new Date() : null,
+      deletedAt: null,
     });
+
     await appendAuditLog({
-      userId,
+      userId: String(user.id),
       action: "CREATE",
       entity: "Event",
       entityId: event.id,
       summary: `Created event "${event.title}".`,
     });
+
     return eventToEntry(event);
   } catch (error) {
     if (error.name === "AppError") throw error;
@@ -130,56 +212,66 @@ export async function createEventData({ userId, ...input }) {
   }
 }
 
-export async function updateEventData({ userId, id, ...input }) {
-  if (!isObjectIdString(userId)) throw validationError("Invalid user.");
-  if (!isObjectIdString(id)) throw validationError("Invalid event id.");
-  const event = await getAdminEvent(id);
+export async function updateEventData({ id, ...input }) {
+  const user = await requireEditor();
+  if (!EVENT_CATEGORY_VALUES.has(input.category)) {
+    throw validationError("Invalid event category.");
+  }
+
+  let event;
+  try {
+    event = await findEventRecord(id);
+  } catch (error) {
+    if (error.name === "AppError") throw error;
+    logServerError(error, { action: "updateEventData.find" });
+    throw databaseError();
+  }
+
   if (!event) throw notFound();
   if (event.status === "ARCHIVED") throw conflict("Cannot edit an archived event.");
   if (event.deletedAt) throw conflict("Cannot edit a deleted event.");
 
-  const data = {};
-  if (input.title !== undefined) data.title = input.title;
-  if (input.category !== undefined) data.category = input.category;
-  if (input.summary !== undefined) data.summary = input.summary ?? null;
-  if (input.description !== undefined) data.description = input.description;
-  if (input.startDate !== undefined)
-    data.startDate = input.startDate ? new Date(input.startDate) : null;
-  if (input.endDate !== undefined)
-    data.endDate = input.endDate ? new Date(input.endDate) : null;
-  if (input.venue !== undefined) data.venue = input.venue ?? null;
-  if (input.fee !== undefined) data.fee = input.fee != null ? Number(input.fee) : null;
-  if (input.currency !== undefined) data.currency = input.currency;
-  if (input.capacity !== undefined)
-    data.capacity = input.capacity != null ? Number(input.capacity) : null;
-  if (input.registrationUrl !== undefined)
-    data.registrationUrl = input.registrationUrl ?? null;
-  if (input.bannerImageUrl !== undefined)
-    data.bannerImageUrl = input.bannerImageUrl ?? null;
-  if (input.bannerPublicId !== undefined)
-    data.bannerPublicId = input.bannerPublicId ?? null;
-  if (input.status !== undefined) data.status = input.status;
-  if (input.publishedAt !== undefined)
-    data.publishedAt = input.publishedAt ? new Date(input.publishedAt) : null;
-
-  const startDate = data.startDate ?? event.startDate;
-  const endDate = data.endDate ?? event.endDate;
-  if (endDate && startDate && endDate <= startDate) {
+  const startDate = parseEventDate(input.startDate, "start date and time");
+  const endDate = parseEventDate(input.endDate, "end date and time");
+  if (!startDate) throw validationError("Start date and time is required.");
+  if (endDate && endDate <= startDate) {
     throw validationError("End date must be after start date.");
   }
 
-  data.updatedAt = new Date();
+  const statusChangedToPublished =
+    input.status === "PUBLISHED" && event.status !== "PUBLISHED";
+  const data = {
+    title: input.title,
+    category: input.category,
+    summary: input.summary ?? null,
+    description: input.description,
+    startDate,
+    endDate,
+    venue: input.venue ?? null,
+    fee: input.fee != null ? Number(input.fee) : null,
+    currency: input.currency ?? event.currency,
+    capacity: input.capacity != null ? Number(input.capacity) : null,
+    registrationUrl: input.registrationUrl ?? null,
+    status: input.status,
+    publishedAt:
+      input.status === "PUBLISHED"
+        ? event.publishedAt ?? new Date()
+        : null,
+  };
+
+  if (statusChangedToPublished) data.publishedAt = new Date();
 
   try {
-    await db.orm.events.where({ id }).update({ ...data });
+    await db.orm.events.where({ id }).update(data);
     await appendAuditLog({
-      userId,
+      userId: String(user.id),
       action: "UPDATE",
       entity: "Event",
       entityId: id,
-      summary: `Updated event "${event.title}".`,
+      summary: `Updated event "${input.title}".`,
     });
-    return getAdminEvent(id);
+    const updated = await findEventRecord(id);
+    return eventToEntry(updated);
   } catch (error) {
     if (error.name === "AppError") throw error;
     logServerError(error, { action: "updateEventData" });
@@ -187,22 +279,52 @@ export async function updateEventData({ userId, id, ...input }) {
   }
 }
 
-export async function archiveEventData({ userId, id }) {
-  if (!isObjectIdString(userId)) throw validationError("Invalid user.");
-  if (!isObjectIdString(id)) throw validationError("Invalid event id.");
-  const event = await getAdminEvent(id);
+export async function updateEventBannerData({ id, bannerImageUrl, bannerPublicId }) {
+  const user = await requireEditor();
+  const event = await findEventRecord(id);
   if (!event) throw notFound();
-  if (event.status === "ARCHIVED") throw conflict("Event is already archived.");
+  if (event.status === "ARCHIVED") throw conflict("Cannot edit an archived event.");
+  if (event.deletedAt) throw conflict("Cannot edit a deleted event.");
+
   try {
-    await db.orm.events.where({ id }).update({ status: "ARCHIVED", updatedAt: new Date() });
+    await db.orm.events.where({ id }).update({
+      bannerImageUrl,
+      bannerPublicId,
+    });
     await appendAuditLog({
-      userId,
+      userId: String(user.id),
+      action: "UPDATE",
+      entity: "Event",
+      entityId: id,
+      summary: `Replaced banner for event "${event.title}".`,
+    });
+    return eventToEntry(event);
+  } catch (error) {
+    if (error.name === "AppError") throw error;
+    logServerError(error, { action: "updateEventBannerData" });
+    throw databaseError();
+  }
+}
+
+export async function archiveEventData({ id }) {
+  const user = await requireAdmin();
+  const event = await findEventRecord(id);
+  if (!event) throw notFound();
+  if (event.deletedAt) throw conflict("Cannot archive a deleted event.");
+  if (event.status === "ARCHIVED") throw conflict("Event is already archived.");
+
+  try {
+    await db.orm.events
+      .where({ id })
+      .update({ status: "ARCHIVED" });
+    await appendAuditLog({
+      userId: String(user.id),
       action: "ARCHIVE",
       entity: "Event",
       entityId: id,
       summary: `Archived event "${event.title}".`,
     });
-    return getAdminEvent(id);
+    return eventToEntry({ ...event, status: "ARCHIVED" });
   } catch (error) {
     if (error.name === "AppError") throw error;
     logServerError(error, { action: "archiveEventData" });
@@ -210,22 +332,28 @@ export async function archiveEventData({ userId, id }) {
   }
 }
 
-export async function unpublishEventData({ userId, id }) {
-  if (!isObjectIdString(userId)) throw validationError("Invalid user.");
-  if (!isObjectIdString(id)) throw validationError("Invalid event id.");
-  const event = await getAdminEvent(id);
+export async function unpublishEventData({ id }) {
+  const user = await requireEditor();
+  const event = await findEventRecord(id);
   if (!event) throw notFound();
-  if (event.status !== "PUBLISHED") throw conflict("Only published events can be unpublished.");
+  if (event.deletedAt) throw conflict("Cannot unpublish a deleted event.");
+  if (event.status !== "PUBLISHED") {
+    throw conflict("Only published events can be unpublished.");
+  }
+
   try {
-    await db.orm.events.where({ id }).update({ status: "DRAFT", publishedAt: null, updatedAt: new Date() });
+    await db.orm.events.where({ id }).update({
+      status: "DRAFT",
+      publishedAt: null,
+    });
     await appendAuditLog({
-      userId,
+      userId: String(user.id),
       action: "UNPUBLISH",
       entity: "Event",
       entityId: id,
       summary: `Unpublished event "${event.title}".`,
     });
-    return getAdminEvent(id);
+    return eventToEntry({ ...event, status: "DRAFT", publishedAt: null });
   } catch (error) {
     if (error.name === "AppError") throw error;
     logServerError(error, { action: "unpublishEventData" });
@@ -233,25 +361,32 @@ export async function unpublishEventData({ userId, id }) {
   }
 }
 
-export async function softDeleteEventData({ userId, id }) {
-  if (!isObjectIdString(userId)) throw validationError("Invalid user.");
-  if (!isObjectIdString(id)) throw validationError("Invalid event id.");
-  const event = await getAdminEvent(id);
+export async function softDeleteEventData({ id }) {
+  const user = await requireAdmin();
+  const event = await findEventRecord(id);
   if (!event) throw notFound();
   if (event.deletedAt) throw conflict("Event is already deleted.");
+
   try {
-    await db.orm.events.where({ id }).update({ deletedAt: new Date(), updatedAt: new Date() });
+    const deletedAt = new Date();
+    await db.orm.events
+      .where({ id })
+      .update({ deletedAt });
     await appendAuditLog({
-      userId,
+      userId: String(user.id),
       action: "DELETE",
       entity: "Event",
       entityId: id,
       summary: `Moved event "${event.title}" to recently deleted.`,
     });
-    return getAdminEvent(id);
+    return eventToEntry({ ...event, deletedAt });
   } catch (error) {
     if (error.name === "AppError") throw error;
     logServerError(error, { action: "softDeleteEventData" });
     throw databaseError();
   }
+}
+
+export function isEventStatus(value) {
+  return EVENT_STATUSES.includes(value);
 }

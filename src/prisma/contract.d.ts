@@ -17,7 +17,7 @@ import type {
 } from '@prisma/orm-mongo/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'da2c6676b1975172e902a4b92abde7f1ee25b7f456b1ccdedc54ae7a238c8a9e'>;
+  StorageHashBase<'549b26a69d77ae3f5a1b33d71bbb61cb8d864d5b502894b84bcead02740d47bf'>;
 export type ExecutionHash =
   ExecutionHashBase<'1816907b140f3ab1c2ce79af76d339a7c7aed932fa1a654cfb23240cd15dbb63'>;
 export type ProfileHash =
@@ -211,6 +211,7 @@ export namespace Models {
     deletedAt: FieldOutputTypes['__unbound__']['Ministry']['deletedAt'];
     description: FieldOutputTypes['__unbound__']['Ministry']['description'];
     id: FieldOutputTypes['__unbound__']['Ministry']['id'];
+    imagePublicId: FieldOutputTypes['__unbound__']['Ministry']['imagePublicId'];
     imageUrl: FieldOutputTypes['__unbound__']['Ministry']['imageUrl'];
     isVisible: FieldOutputTypes['__unbound__']['Ministry']['isVisible'];
     meetingSchedule: FieldOutputTypes['__unbound__']['Ministry']['meetingSchedule'];
@@ -728,6 +729,7 @@ type ContractBase = Omit<
                     readonly createdAt: { readonly bsonType: 'date' };
                     readonly deletedAt: { readonly bsonType: readonly ['null', 'date'] };
                     readonly description: { readonly bsonType: 'string' };
+                    readonly imagePublicId: { readonly bsonType: readonly ['null', 'string'] };
                     readonly imageUrl: { readonly bsonType: readonly ['null', 'string'] };
                     readonly isVisible: { readonly bsonType: 'bool' };
                     readonly meetingSchedule: { readonly bsonType: readonly ['null', 'string'] };
@@ -1749,6 +1751,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/objectId@1' };
               };
+              readonly imagePublicId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/string@1' };
+              };
               readonly imageUrl: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/string@1' };
@@ -1801,6 +1807,7 @@ type ContractBase = Omit<
                 readonly deletedAt: { readonly field: 'deletedAt' };
                 readonly description: { readonly field: 'description' };
                 readonly id: { readonly field: '_id' };
+                readonly imagePublicId: { readonly field: 'imagePublicId' };
                 readonly imageUrl: { readonly field: 'imageUrl' };
                 readonly isVisible: { readonly field: 'isVisible' };
                 readonly meetingSchedule: { readonly field: 'meetingSchedule' };

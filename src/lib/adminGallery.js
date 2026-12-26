@@ -9,5 +9,5 @@ export {
   approveSubmittedPhoto,
   rejectSubmittedPhoto,
   updateGalleryPhoto,
-  deleteGalleryPhoto,
-} from '@/lib/mock/gallery';
+  softDeleteGalleryPhoto,
+} from '@/lib/data/admin/gallery';

@@ -2,6 +2,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 
 import { Button } from '@/components/ui/button';
+import { routes } from '@/routes';
 
 function MetricCard({ title, value, detail, icon }) {
   return (
@@ -50,7 +51,7 @@ function EventsPanel({ events }) {
           </p>
         </div>
         <Link
-          href="/admin/events"
+          href={routes.adminEvents}
           className="font-switzer text-[12px] font-semibold text-[#8B3A3A]"
         >
           View events
@@ -105,7 +106,7 @@ function SubmissionsPanel({ submissions }) {
           </p>
         </div>
         <Link
-          href="/admin/submissions"
+          href={routes.adminSubmissions}
           className="font-switzer text-[12px] font-semibold text-[#8B3A3A]"
         >
           Open inbox
@@ -128,9 +129,12 @@ function SubmissionsPanel({ submissions }) {
                 />
               </span>
               <div className="min-w-0 flex-1">
-                <p className="truncate font-switzer text-[13px] font-semibold leading-[18px] text-[#2C2C2C]">
+                <Link
+                  href={`${routes.adminSubmissionDetails(submission.id)}?type=${submission.type}`}
+                  className="truncate font-switzer text-[13px] font-semibold leading-[18px] text-[#2C2C2C] hover:text-admin-red"
+                >
                   {submission.title}
-                </p>
+                </Link>
                 <p className="font-switzer text-[12px] leading-[17px] text-[#4B5563]">
                   {submission.date}
                 </p>
@@ -155,8 +159,45 @@ function SubmissionsPanel({ submissions }) {
   );
 }
 
+function ActivityPanel({ activity }) {
+  return (
+    <section className="min-w-0 flex-1 overflow-hidden rounded-[9px] border border-admin-border bg-white">
+      <div className="px-4 py-[14px]">
+        <h2 className="font-gambetta text-[20px] font-medium leading-[27px] text-admin-ink">
+          Recent activity
+        </h2>
+        <p className="font-switzer text-[12px] leading-[17px] text-admin-muted">
+          Latest changes from dashboard staff
+        </p>
+      </div>
+      <div className="h-px bg-admin-border" />
+      {activity.length === 0 ? (
+        <PanelEmpty label="activity" />
+      ) : (
+        activity.map((item, index) => (
+          <div key={item.id}>
+            <div className="px-4 py-[13px]">
+              <p className="font-switzer text-[13px] font-semibold leading-[18px] text-admin-ink">
+                {item.summary}
+              </p>
+              <p className="mt-1 font-switzer text-[12px] text-admin-muted">
+                {item.date}
+              </p>
+            </div>
+            {index < activity.length - 1 && (
+              <div className="h-px bg-admin-border" />
+            )}
+          </div>
+        ))
+      )}
+    </section>
+  );
+}
+
 export default function AdminDashboard({ data }) {
-  const { metrics, upcomingEvents, submissions, todayLabel } = data;
+  const { metrics, upcomingEvents, submissions, activity, todayLabel, role } =
+    data;
+  const isAdmin = role === 'ADMIN';
 
   return (
     <main className="px-4 py-6 sm:px-6 lg:px-8 lg:py-7">
@@ -174,7 +215,7 @@ export default function AdminDashboard({ data }) {
             asChild
             className="h-9 w-fit rounded-[7px] px-[13px] py-[9px] text-[13px] font-semibold normal-case"
           >
-            <Link href="/admin/events/new">
+            <Link href={routes.adminNewEvent}>
               <Image
                 src="/admin-assets/plus.svg"
                 alt=""
@@ -219,9 +260,13 @@ export default function AdminDashboard({ data }) {
             icon="/admin-assets/events-small.svg"
           />
           <MetricCard
-            title="New submissions"
-            value={metrics.newSubmissions}
-            detail={`${metrics.urgentSubmissions} flagged urgent`}
+            title={isAdmin ? 'New submissions' : 'Pending testimonials'}
+            value={isAdmin ? metrics.newSubmissions : metrics.pendingTestimonials}
+            detail={
+              isAdmin
+                ? `${metrics.urgentSubmissions} flagged urgent`
+                : 'Awaiting review'
+            }
             icon="/admin-assets/submissions-small.svg"
           />
           <MetricCard
@@ -240,8 +285,18 @@ export default function AdminDashboard({ data }) {
 
         <section className="mt-5 flex flex-col gap-[14px] xl:flex-row">
           <EventsPanel events={upcomingEvents} />
-          <SubmissionsPanel submissions={submissions} />
+          {isAdmin ? (
+            <SubmissionsPanel submissions={submissions} />
+          ) : (
+            <ActivityPanel activity={activity} />
+          )}
         </section>
+
+        {isAdmin && activity.length > 0 && (
+          <section className="mt-[14px]">
+            <ActivityPanel activity={activity} />
+          </section>
+        )}
 
         <p className="mt-4 flex items-center gap-2 font-switzer text-[12px] leading-[17px] text-[#4B5563]">
           <Image

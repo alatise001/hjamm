@@ -23,6 +23,7 @@ export const routes = {
     adminOverview: "/admin",
     adminSubmissions: "/admin/submissions",
     adminEvents: "/admin/events",
+    adminNewEvent: "/admin/events/new",
     adminGallery: "/admin/gallery",
     adminNewGalleryCollection: "/admin/gallery/new",
     adminManageGalleryCollection: (id) => `/admin/gallery/${id}`,

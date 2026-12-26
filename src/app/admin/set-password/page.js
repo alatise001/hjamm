@@ -5,8 +5,8 @@ export const metadata = {
   title: 'Set a new password | HJAMM Admin',
 };
 
-export default function AdminSetPasswordPage({ searchParams }) {
-  const params = searchParams;
+export default async function AdminSetPasswordPage({ searchParams }) {
+  const params = await searchParams;
   return (
     <AdminAuthFlow
       mode="setPassword"

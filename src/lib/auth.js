@@ -5,7 +5,7 @@ import { redirect } from 'next/navigation';
 import { getCoreEnv } from '@/lib/env';
 import { signToken, verifyToken } from '@/lib/authToken';
 import { db } from '@/prisma/db';
-import { logServerError } from '@/lib/errors';
+import { databaseError, logServerWarning } from '@/lib/errors';
 
 const COOKIE_NAME = 'admin_session';
 const SESSION_MAX_AGE_SECONDS = 86400; // 1 day
@@ -34,7 +34,17 @@ export async function requireUser() {
     }
   }
 
-  const user = await db.orm.users.where({ email: payload.email }).first();
+  let user;
+  try {
+    user = payload.userId
+      ? await db.orm.users.where({ id: payload.userId }).first()
+      : payload.legacyEmail
+        ? await db.orm.users.where({ email: payload.legacyEmail.toLowerCase() }).first()
+        : null;
+  } catch (error) {
+    logServerWarning(error, { action: 'requireUser' });
+    throw databaseError();
+  }
 
   if (!user || !user.isActive) {
     try {
@@ -74,10 +84,10 @@ export function requireRole(...roles) {
   };
 }
 
-export async function setSessionCookie({ email, tokenVersion }) {
+export async function setSessionCookie({ userId, tokenVersion }) {
   const env = getCoreEnv();
   const token = await signToken({
-    email,
+    userId,
     tokenVersion,
     secret: env.JWT_SECRET,
     expiresInSeconds: SESSION_MAX_AGE_SECONDS,

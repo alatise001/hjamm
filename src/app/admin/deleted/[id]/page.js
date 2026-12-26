@@ -1,11 +1,9 @@
-import Link from 'next/link';
-import { ArrowLeft } from 'lucide-react';
 import { notFound } from 'next/navigation';
 
-import { routes } from '@/routes';
 import { getDeletedItem } from '@/lib/adminDeleted';
 import RestoreDeletedForm from '@/components/admin/restoreDeletedForm';
-import { requireUser } from '@/lib/auth';
+import AdminAccessDenied from '@/components/admin/AdminAccessDenied';
+import { requireRole } from '@/lib/auth';
 
 export const metadata = {
   title: 'Restore deleted item | HJAMM Admin',
@@ -14,7 +12,8 @@ export const metadata = {
 export const dynamic = 'force-dynamic';
 
 export default async function RestoreDeletedPage({ params }) {
-  await requireUser();
+  const result = await requireRole('ADMIN')();
+  if (result?.denied) return <AdminAccessDenied />;
   const { id } = await params;
   const item = await getDeletedItem(id);
 

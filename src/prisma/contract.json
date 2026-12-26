@@ -1199,6 +1199,13 @@
                   "kind": "scalar"
                 }
               },
+              "imagePublicId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "mongo/string@1",
+                  "kind": "scalar"
+                }
+              },
               "imageUrl": {
                 "nullable": true,
                 "type": {
@@ -1289,6 +1296,9 @@
                 },
                 "id": {
                   "field": "_id"
+                },
+                "imagePublicId": {
+                  "field": "imagePublicId"
                 },
                 "imageUrl": {
                   "field": "imageUrl"
@@ -3226,6 +3236,12 @@
                     "description": {
                       "bsonType": "string"
                     },
+                    "imagePublicId": {
+                      "bsonType": [
+                        "null",
+                        "string"
+                      ]
+                    },
                     "imageUrl": {
                       "bsonType": [
                         "null",
@@ -4080,7 +4096,7 @@
         "kind": "mongo-database"
       }
     },
-    "storageHash": "da2c6676b1975172e902a4b92abde7f1ee25b7f456b1ccdedc54ae7a238c8a9e"
+    "storageHash": "549b26a69d77ae3f5a1b33d71bbb61cb8d864d5b502894b84bcead02740d47bf"
   },
   "execution": {
     "executionHash": "1816907b140f3ab1c2ce79af76d339a7c7aed932fa1a654cfb23240cd15dbb63",

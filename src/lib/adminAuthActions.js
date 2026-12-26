@@ -5,7 +5,6 @@ import { redirect } from 'next/navigation';
 import { headers } from 'next/headers';
 import { z } from 'zod';
 
-import { db } from '@/prisma/db';
 import { requireUser, setSessionCookie, clearSessionCookie } from '@/lib/auth';
 import {
   findUserByEmail,
@@ -16,9 +15,12 @@ import {
   consumePasswordResetToken,
   updatePassword,
   incrementRateLimit,
+  recordSignIn,
 } from '@/lib/data/admin/auth';
 import { appendAuditLog } from '@/lib/data/admin/audit';
 import { sendAuthEmail } from '@/lib/emailAuth';
+import { sendBestEffortEmail } from '@/lib/transactionalEmail';
+import { getCoreEnv } from '@/lib/env';
 import { publicError, logServerError } from '@/lib/errors';
 import { parseOrThrow } from '@/lib/validation';
 
@@ -66,8 +68,8 @@ export async function signIn(previousState, formData) {
   let rate;
   try {
     rate = await incrementRateLimit({ identifier, windowSeconds: SIGN_IN_WINDOW_SECONDS });
-  } catch {
-    return publicError({ ok: false, message: 'Too many attempts. Try again later.', code: 'RATE_LIMITED' });
+  } catch (error) {
+    return publicError(error);
   }
   if (rate.count > SIGN_IN_MAX) {
     return publicError({ ok: false, message: 'Too many attempts. Try again later.', code: 'RATE_LIMITED' });
@@ -104,8 +106,8 @@ export async function signIn(previousState, formData) {
   }
 
   try {
-    await setSessionCookie({ email: user.email, tokenVersion: user.tokenVersion ?? 0 });
-    await db.orm.users.where({ id: user.id }).update({ lastLoginAt: new Date() });
+    await setSessionCookie({ userId: String(user.id), tokenVersion: user.tokenVersion ?? 0 });
+    await recordSignIn(String(user.id));
     await audit({
       userId: user.id,
       action: 'SIGN_IN',
@@ -160,8 +162,8 @@ export async function requestReset(previousState, formData) {
   let rate;
   try {
     rate = await incrementRateLimit({ identifier, windowSeconds: RESET_WINDOW_SECONDS });
-  } catch {
-    return publicError({ ok: false, message: 'Too many attempts. Try again later.', code: 'RATE_LIMITED' });
+  } catch (error) {
+    return publicError(error);
   }
   if (rate.count > RESET_MAX) {
     return publicError({ ok: false, message: 'Too many attempts. Try again later.', code: 'RATE_LIMITED' });
@@ -195,7 +197,8 @@ export async function requestReset(previousState, formData) {
   }
 
   try {
-    const link = `${process.env.APP_URL}/admin/reset-password?token=${token}&email=${encodeURIComponent(parsed.email)}`;
+    const env = getCoreEnv();
+    const link = `${env.APP_URL}/admin/reset-password?token=${encodeURIComponent(token)}&email=${encodeURIComponent(parsed.email)}`;
     await sendAuthEmail({ to: parsed.email, link, label: 'password reset' });
   } catch (error) {
     logServerError(error, { action: 'requestResetEmail' });
@@ -256,6 +259,14 @@ export async function resetPassword(previousState, formData) {
     return publicError({ ok: false, message: 'Something went wrong. Please try again.', code: 'INTERNAL_ERROR' });
   }
 
+  await sendBestEffortEmail({
+    to: parsed.email,
+    subject: 'Your HJAMM password was changed',
+    heading: 'Password updated',
+    body: 'Your HJAMM admin password was changed successfully. If this was not you, contact an administrator immediately.',
+    label: 'password-reset-confirmation',
+  });
+
   revalidatePath('/admin/sign-in');
   return { ok: true, message: 'Password updated. You can sign in.' };
 }
@@ -314,6 +325,18 @@ export async function setPassword(previousState, formData) {
     logServerError(error, { action: 'setPassword' });
     return publicError({ ok: false, message: 'Something went wrong. Please try again.', code: 'INTERNAL_ERROR' });
   }
+
+  await sendBestEffortEmail({
+    to: parsed.email,
+    subject: 'Your HJAMM admin account is ready',
+    heading: 'Account setup completed',
+    body: 'Your HJAMM admin password has been set successfully. You can now sign in to the dashboard.',
+    action: {
+      label: 'Open admin sign-in',
+      url: `${getCoreEnv().APP_URL}/admin/sign-in`,
+    },
+    label: 'set-password-confirmation',
+  });
 
   revalidatePath('/admin/sign-in');
   return { ok: true, message: 'Password set. You can sign in.' };

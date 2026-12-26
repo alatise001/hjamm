@@ -27,20 +27,20 @@ export default function PrayerLineFilters({ search, availability, params }) {
   const updateQuery = useQueryUpdater(params);
 
   return (
-    <section className="flex w-full items-center gap-8">
-      <Field>
-        <InputGroup className="flex items-center gap-1 w-50 rounded-[7px] border border-admin-border bg-white py-[9px] font-switzer text-[13px] font-semibold leading-[18px] text-admin-muted">
+    <section className="flex w-full flex-col gap-3 sm:flex-row sm:items-center">
+      <Field className="w-full sm:max-w-[360px]">
+        <InputGroup className="h-10 w-full rounded-[7px] border border-admin-border bg-white">
           <InputGroupInput
             value={search}
             onChange={(event) => {
-              updateQuery({ search: event.target.value });
+              updateQuery({ search: event.target.value, page: 1 });
             }}
             placeholder="Search by name or frequency…"
             aria-label="Search prayer lines"
-            className="flex-1 px-0 py-0 placeholder:text-admin-muted"
+            className="font-switzer text-[12px] placeholder:text-admin-muted"
           />
           <InputGroupAddon align="inline-start">
-            <Search />
+            <Search aria-hidden="true" className="size-4" />
           </InputGroupAddon>
         </InputGroup>
       </Field>
@@ -48,10 +48,10 @@ export default function PrayerLineFilters({ search, availability, params }) {
       <Select
         defaultValue={availability}
         onValueChange={(nextValue) => {
-          updateQuery({ availability: nextValue });
+          updateQuery({ availability: nextValue, page: 1 });
         }}
       >
-        <SelectTrigger className="flex items-center gap-3 w-50 rounded-[7px] border border-admin-border bg-white px-[11px] py-[9px] font-switzer text-[13px] font-semibold leading-[18px] text-admin-muted data-[state=open]:text-admin-ink">
+        <SelectTrigger className="h-10 w-full rounded-[7px] border border-admin-border bg-white px-[11px] font-switzer text-[12px] text-admin-muted sm:w-[160px]">
           <SelectValue placeholder="All availability" />
         </SelectTrigger>
         <SelectContent className="bg-white border border-admin-border font-switzer text-[13px]">

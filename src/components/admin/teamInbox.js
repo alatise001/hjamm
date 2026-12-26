@@ -19,6 +19,12 @@ import PaginationControls from '@/components/admin/paginationControls';
 import TeamTabs from '@/components/admin/teamTabs';
 import TeamFilters from '@/components/admin/teamFilters';
 import TestimonialActions from '@/components/admin/testimonialActions';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+
+const headerClass =
+  'h-11 px-4 py-3 font-switzer text-[12px] font-semibold text-admin-ink';
+const cellClass = 'h-[52px] px-4 py-2';
 
 function padOrder(value) {
   return String(value ?? 0).padStart(2, '0');
@@ -27,10 +33,10 @@ function padOrder(value) {
 function TestimonialStatus({ status }) {
   const styles =
     status === 'APPROVED'
-      ? 'bg-[#E5F1E9] text-[#225943]'
+      ? 'bg-admin-success-bg text-admin-success-text'
       : status === 'PENDING'
-        ? 'bg-[#F7EFDB] text-[#765318]'
-        : 'bg-[#F5F1ED] text-[#4B5563]';
+        ? 'bg-admin-draft-bg text-admin-draft-text'
+        : 'bg-admin-panel text-admin-muted';
   const label =
     status === 'APPROVED' ? 'Approved' : status === 'PENDING' ? 'Pending' : 'Hidden';
 
@@ -61,19 +67,18 @@ export default function TeamInbox({
         title="Team and testimonials"
         description="Manage leadership profiles and moderate testimonials for About Us."
         action={
-          <Link
-            href={routes.adminNewTeam}
-            className="flex items-center gap-[7px] rounded-[7px] bg-admin-red px-[11px] py-[8px] font-switzer text-[13px] font-semibold leading-[18px] text-white"
-          >
-            <Plus aria-hidden="true" className="size-4" />
-            Add profile
-          </Link>
+          <Button asChild variant="admin" size="sm">
+            <Link href={routes.adminNewTeam}>
+              <Plus aria-hidden="true" className="size-4" />
+              Add profile
+            </Link>
+          </Button>
         }
       />
 
-      <section className="flex flex-col gap-6">
+      <section className="mt-5 flex flex-col gap-4">
         {notice && (
-          <div className="flex items-center gap-7 rounded-[7px] bg-[#E5F1E9] px-[13px] py-[10px] text-[#225943]">
+          <div className="flex items-center gap-7 rounded-[7px] bg-admin-success-bg px-[13px] py-[10px] text-admin-success-text">
             <div className="flex flex-col gap-2">
               <p className="font-switzer text-[13px] font-semibold leading-[18px]">
                 {notice.action === 'created' ? 'Profile created' : 'Profile updated'}
@@ -87,7 +92,7 @@ export default function TeamInbox({
         )}
 
         {testimonialNotice && (
-          <div className="flex items-center gap-7 rounded-[7px] bg-[#E5F1E9] px-[13px] py-[10px] text-[#225943]">
+          <div className="flex items-center gap-7 rounded-[7px] bg-admin-success-bg px-[13px] py-[10px] text-admin-success-text">
             <p className="font-switzer text-[13px] font-semibold leading-[18px]">
               Testimonial {testimonialNotice === 'hidden' ? 'hidden' : 'approved'}
             </p>
@@ -107,8 +112,8 @@ export default function TeamInbox({
           params={params}
         />
 
-        <SectionCard>
-          <div className="overflow-hidden rounded-[9px] border border-admin-border bg-white">
+        <SectionCard className="overflow-hidden py-0">
+          <div className="overflow-x-auto">
             {entries.length === 0 ? (
               <EmptyState
                 title={
@@ -123,56 +128,56 @@ export default function TeamInbox({
                 }
               />
             ) : isTestimonials ? (
-              <Table>
-                <TableHeader className="bg-[#F5F1ED]">
-                  <TableRow>
-                    <TableHead className="h-auto px-4 py-[11px] font-switzer text-[12px] font-semibold leading-[17px] text-[#4B5563]">
+              <Table className="table-fixed">
+                <TableHeader className="bg-admin-panel">
+                  <TableRow className="hover:bg-admin-panel">
+                    <TableHead className={`${headerClass} w-[26%]`}>
                       Author
                     </TableHead>
-                    <TableHead className="px-4 py-[11px] font-switzer text-[12px] font-semibold leading-[17px] text-[#4B5563]">
+                    <TableHead className={`${headerClass} w-[42%]`}>
                       Quote
                     </TableHead>
-                    <TableHead className="px-4 py-[11px] w-[85px] font-switzer text-[12px] font-semibold leading-[17px] text-[#4B5563]">
+                    <TableHead className={`${headerClass} w-[10%]`}>
                       Order
                     </TableHead>
-                    <TableHead className="px-4 py-[11px] w-[110px] font-switzer text-[12px] font-semibold leading-[17px] text-[#4B5563]">
+                    <TableHead className={`${headerClass} w-[12%]`}>
                       Status
                     </TableHead>
-                    <TableHead className="px-4 py-[11px] w-[60px] font-switzer text-[12px] font-semibold leading-[17px] text-[#4B5563]">
-                      Record actions
+                    <TableHead className={`${headerClass} w-[10%] text-right`}>
+                      Actions
                     </TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {entries.map((entry) => (
-                    <TableRow key={entry.id}>
-                      <TableCell className="px-4 py-[12px]">
+                    <TableRow key={entry.id} className="border-b border-admin-border">
+                      <TableCell className={cellClass}>
                         <div className="flex min-w-0 flex-col gap-2">
-                          <p className="truncate font-switzer text-[13px] font-semibold leading-[18px] text-[#2C2C2C]">
+                          <p className="truncate font-switzer text-[13px] font-semibold leading-[18px] text-admin-ink">
                             {entry.authorName}
                           </p>
-                          <p className="truncate font-switzer text-[11px] leading-[15px] text-[#4B5563]">
+                          <p className="truncate font-switzer text-[11px] leading-[15px] text-admin-muted">
                             {entry.authorRole || 'Testimonial'}
                           </p>
                         </div>
                       </TableCell>
-                      <TableCell className="px-4 py-[12px]">
+                      <TableCell className={cellClass}>
                         <p
-                          className="truncate font-switzer text-[12px] leading-[17px] text-[#2C2C2C]"
+                          className="truncate font-switzer text-[12px] leading-[17px] text-admin-ink"
                           title={entry.quote}
                         >
                           &ldquo;{entry.quote}&rdquo;
                         </p>
                       </TableCell>
-                      <TableCell className="px-4 py-[12px] w-[85px]">
-                        <p className="font-switzer text-[12px] leading-[17px] text-[#2C2C2C]">
+                      <TableCell className={cellClass}>
+                        <p className="font-switzer text-[12px] leading-[17px] text-admin-ink">
                           {padOrder(entry.sortOrder)}
                         </p>
                       </TableCell>
-                      <TableCell className="px-4 py-[12px] w-[110px]">
+                      <TableCell className={cellClass}>
                         <TestimonialStatus status={entry.status} />
                       </TableCell>
-                      <TableCell className="px-4 py-[12px] w-[60px]">
+                      <TableCell className={`${cellClass} text-right`}>
                         <TestimonialActions
                           id={entry.id}
                           status={entry.status}
@@ -183,30 +188,30 @@ export default function TeamInbox({
                 </TableBody>
               </Table>
             ) : (
-              <Table>
-                <TableHeader className="bg-[#F5F1ED]">
-                  <TableRow>
-                    <TableHead className="h-auto px-4 py-[11px] font-switzer text-[12px] font-semibold leading-[17px] text-[#4B5563]">
+              <Table className="table-fixed">
+                <TableHeader className="bg-admin-panel">
+                  <TableRow className="hover:bg-admin-panel">
+                    <TableHead className={`${headerClass} w-[43%]`}>
                       Profile
                     </TableHead>
-                    <TableHead className="px-4 py-[11px] w-[201px] font-switzer text-[12px] font-semibold leading-[17px] text-[#4B5563]">
+                    <TableHead className={`${headerClass} w-[25%]`}>
                       Role
                     </TableHead>
-                    <TableHead className="px-4 py-[11px] w-[85px] font-switzer text-[12px] font-semibold leading-[17px] text-[#4B5563]">
+                    <TableHead className={`${headerClass} w-[10%]`}>
                       Order
                     </TableHead>
-                    <TableHead className="px-4 py-[11px] w-[110px] font-switzer text-[12px] font-semibold leading-[17px] text-[#4B5563]">
+                    <TableHead className={`${headerClass} w-[14%]`}>
                       Visibility
                     </TableHead>
-                    <TableHead className="px-4 py-[11px] w-[60px] font-switzer text-[12px] font-semibold leading-[17px] text-[#4B5563]">
-                      Record actions
+                    <TableHead className={`${headerClass} w-[8%] text-right`}>
+                      Actions
                     </TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {entries.map((entry) => (
-                    <TableRow key={entry.id}>
-                      <TableCell className="px-4 py-[12px]">
+                    <TableRow key={entry.id} className="border-b border-admin-border">
+                      <TableCell className={cellClass}>
                         <div className="flex items-center gap-[8px]">
                           {entry.photoUrl ? (
                             <Image
@@ -214,48 +219,50 @@ export default function TeamInbox({
                               alt=""
                               width={30}
                               height={30}
+                              unoptimized
                               className="size-[30px] shrink-0 rounded-[15px] object-cover"
                             />
                           ) : (
-                            <div className="flex size-[30px] shrink-0 items-center justify-center rounded-[15px] bg-[#F5F1ED] font-switzer text-[12px] font-semibold text-[#4B5563]">
+                            <div className="flex size-[30px] shrink-0 items-center justify-center rounded-[15px] bg-admin-panel font-switzer text-[12px] font-semibold text-admin-muted">
                               {entry.name.charAt(0).toUpperCase()}
                             </div>
                           )}
                           <div className="flex min-w-0 flex-col gap-2">
-                            <p className="truncate font-switzer text-[13px] font-semibold leading-[18px] text-[#2C2C2C]">
+                            <p className="truncate font-switzer text-[13px] font-semibold leading-[18px] text-admin-ink">
                               {entry.name}
                             </p>
-                            <p className="truncate font-switzer text-[11px] leading-[15px] text-[#4B5563]">
+                            <p className="truncate font-switzer text-[11px] leading-[15px] text-admin-muted">
                               {entry.bio || 'About Us page'}
                             </p>
                           </div>
                         </div>
                       </TableCell>
-                      <TableCell className="px-4 py-[12px] w-[201px]">
-                        <p className="truncate font-switzer text-[12px] leading-[17px] text-[#4B5563]">
+                      <TableCell className={cellClass}>
+                        <p className="truncate font-switzer text-[12px] leading-[17px] text-admin-muted">
                           {entry.title}
                         </p>
                       </TableCell>
-                      <TableCell className="px-4 py-[12px] w-[85px]">
-                        <p className="font-switzer text-[12px] leading-[17px] text-[#2C2C2C]">
+                      <TableCell className={cellClass}>
+                        <p className="font-switzer text-[12px] leading-[17px] text-admin-ink">
                           {padOrder(entry.sortOrder)}
                         </p>
                       </TableCell>
-                      <TableCell className="px-4 py-[12px] w-[110px]">
-                        <span
-                          className={`inline-flex items-center rounded-full px-3 py-[3px] font-switzer text-[11px] font-semibold leading-[15px] ${
+                      <TableCell className={cellClass}>
+                        <Badge
+                          variant="outline"
+                          className={`rounded-full border-transparent px-2.5 py-0.5 font-switzer text-[11px] font-semibold ${
                             entry.isVisible
-                              ? 'bg-[#E5F1E9] text-[#225943]'
-                              : 'bg-[#F5F1ED] text-[#4B5563]'
+                              ? 'bg-admin-success-bg text-admin-success-text'
+                              : 'bg-admin-draft-bg text-admin-draft-text'
                           }`}
                         >
                           {entry.isVisible ? 'Visible' : 'Hidden'}
-                        </span>
+                        </Badge>
                       </TableCell>
-                      <TableCell className="px-4 py-[12px] w-[60px]">
+                      <TableCell className={`${cellClass} text-right`}>
                         <Link
                           href={routes.adminEditTeam(entry.id)}
-                          className="font-switzer text-[13px] font-semibold leading-[18px] text-[#8B3A3A] hover:underline"
+                          className="font-switzer text-[13px] font-semibold leading-[18px] text-admin-red hover:underline"
                         >
                           Edit
                         </Link>
@@ -277,16 +284,16 @@ export default function TeamInbox({
         </SectionCard>
 
         {!isTestimonials && pendingCount > 0 && (
-          <div className="flex items-center gap-[10px] rounded-[8px] bg-[#F5F1ED] px-[13px] py-[11px]">
+          <div className="flex items-center gap-[10px] rounded-[8px] bg-admin-panel px-[13px] py-[11px]">
             <ExternalLink
               aria-hidden="true"
-              className="size-4 shrink-0 text-[#722F2F]"
+              className="size-4 shrink-0 text-admin-red-dark"
             />
             <div className="flex flex-col gap-2">
-              <p className="font-switzer text-[12px] font-semibold leading-[17px] text-[#722F2F]">
+              <p className="font-switzer text-[12px] font-semibold leading-[17px] text-admin-red-dark">
                 Testimonials awaiting review
               </p>
-              <p className="font-switzer text-[12px] leading-[17px] text-[#4B5563]">
+              <p className="font-switzer text-[12px] leading-[17px] text-admin-muted">
                 {pendingCount} pending testimonials. Open the Testimonials tab to
                 approve or hide them.
               </p>

@@ -4,9 +4,10 @@ import { notFound } from 'next/navigation';
 
 import AdminShell from '@/components/admin/adminShell';
 import EventActionConfirmation from '@/components/admin/eventActionConfirmation';
+import AdminAccessDenied from '@/components/admin/AdminAccessDenied';
 import { getAdminDashboardData } from '@/lib/adminDashboard';
 import { getAdminEvent } from '@/lib/adminEvents';
-import { requireUser } from '@/lib/auth';
+import { requireRole } from '@/lib/auth';
 
 export const dynamic = 'force-dynamic';
 
@@ -22,14 +23,15 @@ export async function generateMetadata({ params }) {
 }
 
 export default async function DeleteEventPage({ params }) {
-  const user = await requireUser();
+  const user = await requireRole('ADMIN')();
+  if (user?.denied) return <AdminAccessDenied />;
   const { id } = await params;
   const [event, dashboard] = await Promise.all([
     getAdminEvent(id),
     getAdminDashboardData(),
   ]);
 
-  if (!event) notFound();
+  if (!event || event.deletedAt) notFound();
 
   return (
     <AdminShell submissionCount={dashboard.metrics.newSubmissions} user={user}>

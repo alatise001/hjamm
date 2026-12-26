@@ -16,6 +16,7 @@ export default async function LiturgicalSchedulePage({ searchParams }) {
   const params = await searchParams;
   const tab = TABS.includes(params.tab) ? params.tab : 'all';
   const status = STATUSES.includes(params.status) ? params.status : 'all';
+  const timezone = params.timezone ?? 'all';
   const search = params.search ?? '';
   const page = Math.max(1, Number(params.page) || 1);
 
@@ -32,6 +33,7 @@ export default async function LiturgicalSchedulePage({ searchParams }) {
     search,
     tab,
     status,
+    timezone,
     page,
   });
 
@@ -39,6 +41,7 @@ export default async function LiturgicalSchedulePage({ searchParams }) {
     search,
     tab,
     status,
+    timezone,
     page: String(currentPage),
   };
 

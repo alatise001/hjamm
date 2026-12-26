@@ -10,8 +10,8 @@ export const metadata = {
 export const dynamic = 'force-dynamic';
 
 const TABS = ['all', 'prayer', 'volunteer', 'registration'];
-const STATUSES = ['all', 'new', 'urgent'];
-const URGENCIES = ['all', 'urgent'];
+const STATUSES = ['all', 'NEW', 'PRAYED_FOR', 'IN_PROGRESS', 'HANDLED'];
+const URGENCIES = ['all', 'urgent', 'regular'];
 
 export default async function SubmissionsPage({ searchParams }) {
   const result = await requireRole('ADMIN')();

@@ -33,6 +33,10 @@
   --color-admin-panel: var(--admin-panel);
   --color-admin-panel-active: var(--admin-panel-active);
   --color-admin-urgent-bg: var(--admin-urgent-bg);
+  --color-admin-error-bg: var(--admin-error-bg);
+  --color-admin-error-border: var(--admin-error-border);
+  --color-admin-error-text: var(--admin-error-text);
+  --color-admin-error-field: var(--admin-error-field);
   --color-admin-success-bg: var(--admin-success-bg);
   --color-admin-success-text: var(--admin-success-text);
   --color-admin-draft-bg: var(--admin-draft-bg);
@@ -96,6 +100,10 @@
   --admin-panel: #F5F1ED;
   --admin-panel-active: #F6EAE7;
   --admin-urgent-bg: #F9E6E3;
+  --admin-error-bg: #FCF1EE;
+  --admin-error-border: #EAC1BA;
+  --admin-error-text: #8F2825;
+  --admin-error-field: #A73B36;
   --admin-bg: #FAF8F5;
   --admin-new-bg: #EAF0F7;
   --admin-new-text: #31577C;

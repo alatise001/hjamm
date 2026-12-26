@@ -1,1 +1,1 @@
-export { getAdminSettings } from '@/lib/mock/settings';
+export { getAdminSettings } from '@/lib/data/admin/settings';

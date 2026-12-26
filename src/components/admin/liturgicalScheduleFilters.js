@@ -1,6 +1,6 @@
 'use client';
 
-import { Search, ChevronDown } from 'lucide-react';
+import { Search } from 'lucide-react';
 
 import {
   Select,
@@ -16,28 +16,28 @@ import {
 } from '@/components/ui/input-group';
 import { Field } from '@/components/ui/field';
 import { useQueryUpdater } from '@/components/admin/useQueryParams';
+import { SCHEDULE_TIME_ZONES } from '@/lib/date';
 
 const TIMEZONE_OPTIONS = [
-  { value: 'Africa/Lagos', label: 'Africa/Lagos · WAT' },
+  { value: 'all', label: 'All timezones' },
+  ...SCHEDULE_TIME_ZONES,
 ];
 
 export default function LiturgicalScheduleFilters({ search, tab, status, params }) {
   const updateQuery = useQueryUpdater(params);
 
   return (
-    <section className="flex w-full items-center gap-8">
-      <Field>
-        <InputGroup
-          className="flex items-center gap-8 w-50 rounded-[7px] border border-admin-border bg-white px-[12px] py-[9px]"
-        >
+    <section className="flex w-full flex-col gap-3 sm:flex-row sm:items-center">
+      <Field className="w-full sm:max-w-[360px]">
+        <InputGroup className="h-10 w-full rounded-[7px] border border-admin-border bg-white">
           <InputGroupInput
             value={search}
             onChange={(event) => {
-              updateQuery({ search: event.target.value });
+              updateQuery({ search: event.target.value, page: 1 });
             }}
             placeholder="Search by session title…"
             aria-label="Search sessions"
-            className="flex-1 px-0 py-0 placeholder:text-admin-muted"
+            className="font-switzer text-[12px] placeholder:text-admin-muted"
           />
           <InputGroupAddon align="inline-start">
             <Search aria-hidden="true" className="size-4 text-admin-muted" />
@@ -46,13 +46,13 @@ export default function LiturgicalScheduleFilters({ search, tab, status, params 
       </Field>
 
       <Select
-        defaultValue="Africa/Lagos"
-        onValueChange={() => {}}
+        defaultValue={params.timezone || 'all'}
+        onValueChange={(value) => updateQuery({ timezone: value, page: 1 })}
       >
         <SelectTrigger
-          className="flex items-center gap-9 rounded-[7px] border border-admin-border bg-white px-[11px] py-[9px] font-switzer text-[13px] font-semibold leading-[18px] text-admin-ink"
+          className="h-10 w-full rounded-[7px] border border-admin-border bg-white px-[11px] font-switzer text-[12px] text-admin-ink sm:w-[170px]"
         >
-          <SelectValue placeholder="Africa/Lagos · WAT" />
+          <SelectValue placeholder="All timezones" />
         </SelectTrigger>
         <SelectContent className="bg-white border border-admin-border font-switzer text-[13px]">
           {TIMEZONE_OPTIONS.map((option) => (

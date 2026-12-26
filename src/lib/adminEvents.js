@@ -4,6 +4,7 @@ export {
   getAdminEventBySlug,
   createEventData,
   updateEventData,
+  updateEventBannerData,
   archiveEventData,
   unpublishEventData,
   softDeleteEventData,

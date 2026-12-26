@@ -1,6 +1,7 @@
 import { getDeletedRecords } from '@/lib/adminDeleted';
 import DeletedTable from '@/components/admin/deletedTable';
-import { requireUser } from '@/lib/auth';
+import AdminAccessDenied from '@/components/admin/AdminAccessDenied';
+import { requireRole } from '@/lib/auth';
 
 export const metadata = {
   title: 'Recently deleted | HJAMM Admin',
@@ -19,7 +20,8 @@ const CONTENT_TYPES = [
 ];
 
 export default async function DeletedPage({ searchParams }) {
-  await requireUser();
+  const result = await requireRole('ADMIN')();
+  if (result?.denied) return <AdminAccessDenied />;
   const params = await searchParams;
   const search = params.search ?? '';
   const type = CONTENT_TYPES.includes(params.type) ? params.type : '';
@@ -39,7 +41,7 @@ export default async function DeletedPage({ searchParams }) {
       <div className="mx-auto max-w-[1020px]">
         <section className="flex flex-col gap-[19px]">
           <div className="flex flex-col gap-4">
-            <h1 className="font-lora text-[38px] font-medium leading-[52px] text-admin-ink">
+            <h1 className="font-gambetta text-[38px] font-medium leading-[52px] text-admin-ink">
               Recently deleted
             </h1>
             <p className="font-switzer text-[14px] leading-[19px] text-admin-muted">
