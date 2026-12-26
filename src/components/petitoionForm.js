@@ -7,7 +7,6 @@ import * as z from "zod"
 
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
-import emailjs from "@emailjs/browser";
 
 import {
     Field,
@@ -26,8 +25,8 @@ import {
     InputGroupTextarea,
 } from "@/components/ui/input-group"
 import { Checkbox } from "@/components/ui/checkbox"
-import { sendPrayerRequestEmail } from "@/lib/emailService"
 import { toast } from "sonner"
+import { submitPrayerRequest } from "@/lib/publicSubmissionActions"
 
 const formSchema = z.object({
     name: z
@@ -44,14 +43,11 @@ const formSchema = z.object({
         .nonoptional(),
 
     urgent: z.boolean()
-        .optional()
+    .optional(),
+    website: z.string().optional()
     ,
 
 })
-
-const SERVICE_ID = process.env.NEXT_PUBLIC_SERVICE_ID;
-const TEMPLATE_ID = process.env.NEXT_PUBLIC_TEMPLATE_ID;
-const USER_PUBLIC_KEY = process.env.NEXT_PUBLIC_PUBLIC_KEY;
 
 const REQUEST_STATUS = {
     IDEAL: "ideal",
@@ -73,28 +69,28 @@ export default function PetitionForm() {
             email: "",
             message: "",
             urgent: false,
-            submitted_at: new Date().toLocaleString()
+            website: ""
         },
     })
 
     async function onSubmit(data) {
         setRequestStatus(REQUEST_STATUS.PENDING);
-        emailjs
-            .send(SERVICE_ID, TEMPLATE_ID, data, {
-                publicKey: USER_PUBLIC_KEY,
-            }).then(
-                (result) => {
-                    form.reset();
-                    toast("Prayer request submitted successfully!");
-                    setRequestStatus(REQUEST_STATUS.SUCCESS);
-                    console.log("Email sent successfully:", result.text);
-                },
-                (error) => {
-                    console.error("Error sending email:", error.text);
-                    toast("Prayer request submission failed, try again later.");
-                    setRequestStatus(REQUEST_STATUS.ERROR);
-                }
-            );
+        const formData = new FormData();
+        for (const [key, value] of Object.entries(data)) {
+            formData.set(key, typeof value === "boolean" ? String(value) : value ?? "");
+        }
+        const result = await submitPrayerRequest(null, formData);
+        if (!result.ok) {
+            for (const [field, message] of Object.entries(result.fieldErrors || {})) {
+                form.setError(field, { message });
+            }
+            toast.error(result.message || "Prayer request submission failed, try again later.");
+            setRequestStatus(REQUEST_STATUS.ERROR);
+            return;
+        }
+        form.reset();
+        toast.success(result.message);
+        setRequestStatus(REQUEST_STATUS.SUCCESS);
     }
 
     return (
@@ -102,7 +98,7 @@ export default function PetitionForm() {
 
 
             <form id="prayer-request" onSubmit={form.handleSubmit(onSubmit)}>
-                <FieldGroup>
+                <FieldGroup className="grid gap-8 md:grid-cols-2">
                     <Controller
                         name="name"
                         control={form.control}
@@ -151,7 +147,7 @@ export default function PetitionForm() {
                         name="message"
                         control={form.control}
                         render={({ field, fieldState }) => (
-                            <Field data-invalid={fieldState.invalid}>
+                            <Field data-invalid={fieldState.invalid} className="md:col-span-2">
                                 <FieldLabel htmlFor="prayer-request-message">
                                     Your Message
                                 </FieldLabel>
@@ -176,6 +172,7 @@ export default function PetitionForm() {
                         render={({ field, fieldState }) => (
 
                             <Field
+                                className="md:col-span-2"
                                 orientation="horizontal"
                                 data-invalid={fieldState.invalid}
                             >
@@ -198,12 +195,23 @@ export default function PetitionForm() {
                         )}
                     />
 
+                    <Controller
+                        name="website"
+                        control={form.control}
+                        render={({ field }) => (
+                            <div className="sr-only" aria-hidden="true">
+                                <label htmlFor="prayer-request-website">Website</label>
+                                <Input {...field} id="prayer-request-website" tabIndex={-1} autoComplete="off" />
+                            </div>
+                        )}
+                    />
+
                 </FieldGroup>
             </form>
 
 
 
-            <Button type="submit" form="prayer-request" className="w-full tracking-[2px] ">
+            <Button type="submit" form="prayer-request" className="w-full rounded-[10px] tracking-[2.4px]">
                 {requestStatus === REQUEST_STATUS.PENDING ? "SENDING..." : "SEND TO THE ALTAR"}
             </Button>
 

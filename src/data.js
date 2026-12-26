@@ -87,30 +87,6 @@ export const ministries = [
   },
 ]
 
-export const announcements = [
-  {
-    type: "Upcoming Retreat",
-    name: "2026 National Retreat",
-    description: "A dedicated time for silence, reflection, and deepening your personal prayer life with the…",
-    img: "/announcements/1.jpg",
-    route: routes.eventsDetails("2026-national-retreat")
-  },
-  {
-    type: "workshop news",
-    name: "Out of Bondage: Into Alignment",
-    description: "Out of Bondage: Into Alignment is one of our discipleship series we host every Saturday at...",
-    img: "/announcements/2.jpg",
-    route: routes.eventsDetails("out-of-bondage-into-alignment")
-  },
-  {
-    type: "workshop news",
-    name: "Christian Complacency & Spiritual Growth",
-    description: "A dedicated time for silence, reflection, and deepening your personal prayer life with the…",
-    img: "/announcements/3.jpg",
-    route: routes.eventsDetails("christian-complacency-and-spiritual-growth")
-  },
-]
-
 export const books = [
   {
     title: "The Warrior’s Weapon",

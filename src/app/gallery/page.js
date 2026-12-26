@@ -1,11 +1,11 @@
 import GalleryBlock from '@/components/galleryBlock'
-import { Button } from '@/components/ui/button'
-import { ArrowRight } from 'lucide-react'
-import React from 'react'
+import GallerySubmissionForm from '@/components/gallerySubmissionForm'
+import { getPublicGalleryCollections } from '@/lib/data/public/gallery'
 
-import { gallery } from "../../data"
+export const dynamic = 'force-dynamic';
 
-export default function Gallery() {
+export default async function Gallery() {
+    const gallery = await getPublicGalleryCollections();
     return (
         <div>
             <section className="pt-36 pb-16 px-9.25 md:pt-50 h-[80vh] bg-[url('/galleryBg.jpg')] bg-cover bg-center flex flex-col gap-8 items-center bg-blend-overlay bg-black/80">
@@ -36,9 +36,9 @@ export default function Gallery() {
 
                 <div className="flex flex-col md:grid md:grid-cols-2 lg:grid lg:grid-cols-4 gap-6 md:gap-10">
                     {
-                        gallery.map((item, index) => (
+                        gallery.map((item) => (
 
-                            <GalleryBlock key={index} day={item.day} images={item.images} title={item.title} coverImg={item.coverImg} />
+                            <GalleryBlock key={item.id} year={item.year} images={item.photos} title={item.title} coverImg={item.coverImageUrl} />
                         ))
                     }
                 </div>
@@ -54,11 +54,7 @@ export default function Gallery() {
                     workshop that reflects God&apos;s grace? Share it with our community gallery.
                 </p>
 
-                <div className=" flex flex-col lg:flex-row lg:justify-center gap-6">
-                    <Button className=' text-[#8B3A3A] tracking-[2.8px] bg-white  w-full lg:w-fit'>
-                        SUBMIT YOUR PHOTO
-                    </Button>
-                </div>
+                <GallerySubmissionForm />
 
                 <p className='text-white/40 font-[12px] font-gambetta uppercase tracking-[0.6px]'>
                     ALL SUBMISSIONS ARE REVIEWED BY THE MINISTRY TECHNOLOGY TEAM.

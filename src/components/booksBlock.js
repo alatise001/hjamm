@@ -1,12 +1,10 @@
-import React from 'react'
-import MissionForm from './missionForm'
 import Link from 'next/link'
 
 export default function BooksBlock({ title, author, price, img, link, route }) {
     return (
 
         <div className=" h-fit min-w-[100%] rounded-[10px] border border-[#0000001A] bg-white px-4.5 py-6 shadow">
-            <div className=" flex flex-col items-center gap-8 justify-center bg-[url('/missionBg.png')] px-6.5 rounded-t-[10px] bg-cover bg-center h-[359px] bg-blend-overlay bg-black/50" style={{ backgroundImage: `url(${img})` }} />
+            <div className=" flex flex-col items-center gap-8 justify-center bg-[url('/missionBg.png')] px-6.5 rounded-t-[10px] bg-cover bg-center h-[359px] bg-blend-overlay bg-black/50" style={img ? { backgroundImage: `url(${img})` } : undefined} />
 
             <div className=" pt-4 flex flex-col gap-1 rounded-b-[10px] bg-white">
 

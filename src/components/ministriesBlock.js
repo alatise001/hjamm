@@ -1,27 +1,37 @@
-import Link from 'next/link'
-import React from 'react'
+import Image from 'next/image';
+import Link from 'next/link';
 
-export default function MinistriesBlock({ name, description, img, route }) {
-    return (
+import { routes } from '@/routes';
 
-        <div className="min-w-58.75 max-w-[370px] h-fit rounded-[10px] border border-[#0000001A] shadow">
-            <div className={`w-full outline-1 rounded-t-[10px] bg-cover bg-center h-33.75`} style={{ backgroundImage: `url(${img})` }} />
+export default function MinistriesBlock({ name, description, img, slug, route }) {
+  const href = slug ? routes.ministryDetails(slug) : route;
 
-            <div className="p-3.5 flex flex-col gap-2">
-
-                <h2 className="text-[#2C2C2C] text-base font-bold font-gambetta leading-6 tracking-[-0.24px]">
-                    {name}
-                </h2>
-
-                <p className="text-[8px] text-[#6B7280] font-switzer">
-                    {description}
-                </p>
-                <Link href={{ pathname: route, query: { name: name } }} className="w-full hover:underline md:w-fit">
-                    <p className="text-[10px] font-bold text-[#8B3A3A] uppercase tracking-[1.65px] hover:underline font-switzer">
-                        See more
-                    </p>
-                </Link>
-            </div>
-        </div>
-    )
+  return (
+    <article className="flex h-full flex-col overflow-hidden rounded-[10px] border border-black/10 bg-white shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
+      <div className="relative h-[212px] overflow-hidden rounded-t-[10px] bg-[#F5F1ED]">
+        <Image
+          src={img}
+          alt=""
+          fill
+          unoptimized
+          className="object-cover"
+          sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
+        />
+      </div>
+      <div className="flex flex-1 flex-col gap-3 p-6">
+        <h3 className="font-gambetta text-[24px] font-medium leading-8 text-[#2C2C2C]">
+          {name}
+        </h3>
+        <p className="line-clamp-3 font-switzer text-[14px] leading-6 text-[#6B7280]">
+          {description}
+        </p>
+        <Link
+          href={href}
+          className="mt-auto w-fit border-b border-[#8B3A3A33] pb-1 font-switzer text-[11px] font-bold uppercase tracking-[1.65px] text-[#8B3A3A]"
+        >
+          Learn More
+        </Link>
+      </div>
+    </article>
+  );
 }

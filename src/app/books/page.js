@@ -1,9 +1,10 @@
 import BooksBlock from '@/components/booksBlock'
-import React from 'react'
-import { events, ministries, announcements, books } from "../../data"
+import { getPublicBooks } from '@/lib/data/public/content'
 
+export const dynamic = 'force-dynamic';
 
-export default function Books() {
+export default async function Books() {
+    const books = await getPublicBooks();
     return (
         <div>
             <section className="pt-36 pb-16 px-9.25 md:pt-50 h-[80vh] bg-[url('/booksBg.jpg')] bg-cover bg-center flex flex-col gap-8 items-center bg-blend-overlay bg-black/80">
@@ -19,7 +20,7 @@ export default function Books() {
                     <h1 className="text-[36px] md:text-[72px] text-white font-gambetta font-medium text-center tracking-[-2.4px]">Sacred Readings & Spiritual Growth</h1>
 
                     <p className="text-[#ffffff] italic text-[14px] md:text-[24px] font-light font-switzer text-center">
-                        When we pray we speak to God; but when we read, God speaks to us." — St. Jerome
+                        &quot;When we pray we speak to God; but when we read, God speaks to us.&quot; — St. Jerome
                     </p>
                 </div>
             </section>
@@ -34,8 +35,8 @@ export default function Books() {
                 <div className="flex flex-col md:grid md:grid-cols-2 lg:grid lg:grid-cols-4 gap-6 md:gap-14">
 
                     {
-                        books.map((book, index) => (
-                            <BooksBlock key={index} title={book.title} author={book.author} price={book.price} img={book.img} link={book.link} route={book.route} />
+                        books.map((book) => (
+                            <BooksBlock key={book.id} title={book.title} author={book.author} price={`${book.currency} ${Number(book.price).toFixed(2)}`} img={book.coverImageUrl} link={book.purchaseUrl} route={`/books/${book.slug}`} />
                         ))
                     }
 

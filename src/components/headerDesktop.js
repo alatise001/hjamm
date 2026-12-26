@@ -1,205 +1,136 @@
-"use client"
-import { useState, useEffect } from 'react'
-import { ArrowRight, Astroid, ChevronDown, ChevronUp, Church, Cross, Earth, HandHelping, MicVocal, Monitor, Music, Sparkle, TextAlignJustify, X } from 'lucide-react'
-import Image from 'next/image'
-import React from 'react'
-import { iconLibraries } from 'shadcn/icons'
-import { Button } from './ui/button'
-import Link from 'next/link'
-import { usePathname } from "next/navigation";
-import { routes } from "../routes"
+"use client";
 
+import { useEffect, useState } from 'react';
+import Image from 'next/image';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { ArrowRight, ChevronDown, ChevronUp } from 'lucide-react';
 
-export default function HeaderDesktop() {
+import { Button } from '@/components/ui/button';
+import { routes } from '@/routes';
 
-    const pathname = usePathname();
+const navItems = [
+  { name: 'Events', href: routes.events },
+  { name: 'Gallery', href: routes.gallery },
+  { name: 'Books', href: routes.books },
+  { name: 'Live Prayer', href: routes.livePrayer },
+  { name: 'About Us', href: routes.aboutUs },
+];
 
-    const navList = [
-        {
-            name: "Ministries",
-            hasOptions: true,
-            route: routes.ministries,
-        },
-        {
-            name: "Events",
-            hasOptions: false,
-            route: routes.events,
-        },
-        {
-            name: "Gallery",
-            hasOptions: false,
-            route: routes.gallery,
-        }, {
-            name: "Books",
-            hasOptions: false,
-            route: routes.books
-        }, {
-            name: "Live Prayers",
-            hasOptions: false,
-            route: routes.livePrayer
-        }, {
-            name: "About Us",
-            hasOptions: false,
-            route: routes.aboutUs
-        },
-    ]
+export default function HeaderDesktop({
+  announcementActive = false,
+  donateUrl,
+  ministries = [],
+}) {
+  const pathname = usePathname();
+  const [menuOpen, setMenuOpen] = useState(false);
 
-    const options = [
-        {
-            name: "Singing Ministry",
-            icon: <Music />,
-            desc: 'Sacred harmony & liturgical worship',
-            route: routes.ministryDetails("singing")
-        },
-        {
-            name: "Youth Ministry",
-            icon: <Astroid />,
-            desc: 'Forming young hearts in faith',
-            route: routes.ministryDetails("youth")
-        },
-        {
-            name: "Gesthsemane Hour Ministry",
-            icon: <Church />,
-            desc: 'Vigil of prayer and reparation',
-            route: routes.ministryDetails("gesthsemane")
-        }, {
-            name: "Technology Ministry",
-            icon: <Monitor />,
-            desc: 'Digital stewardship & livestreams',
-            route: routes.ministryDetails("technology")
-        }, {
-            name: "Mission & a Charity Ministry",
-            icon: <Earth />,
-            desc: 'Global apostolic service',
-            route: routes.ministryDetails("mission-charity")
-        }, {
-            name: "Rosary Ministry",
-            icon: <Cross />,
-            desc: 'Sacred Rosary prayer',
-            route: routes.ministryDetails("rosary")
-        }, {
-            name: "Testimony Ministry",
-            icon: <MicVocal />,
-            desc: 'Witnessing Gods grace & mercy',
-            route: routes.ministryDetails("testimony")
-        }, {
-            name: "Intercessory Ministry",
-            icon: <HandHelping />,
-            desc: 'Standing in prayer for all',
-            route: routes.ministryDetails("intercessory")
-        },
-    ]
+  useEffect(() => {
+    document.body.style.overflow = '';
+  }, [pathname]);
 
+  return (
+    <div className="hidden lg:block">
+      <header
+        onMouseLeave={() => setMenuOpen(false)}
+        className={`fixed inset-x-0 z-50 mx-auto w-[calc(100%-48px)] max-w-[1191px] ${
+          announcementActive ? 'top-[74px]' : 'top-[34px]'
+        }`}
+      >
+        <div className="flex h-[100px] items-center justify-between rounded-[60px] border border-[#D4AF3733] bg-[#F5F1EDBF] px-8 py-4 backdrop-blur-[2px]">
+          <Link href={routes.home} className="flex items-center gap-3">
+            <Image
+              src="/logo_HJM.png"
+              alt="HJAMM"
+              width={55}
+              height={55}
+              className="size-[55px] rounded-full object-cover"
+            />
+            <span>
+              <span className="block font-gambetta text-[14px] font-bold text-[#423300]">
+                HJM
+              </span>
+              <span className="block font-switzer text-[10px] font-extrabold uppercase tracking-[2px] text-[#8B3A3A]">
+                Hearts of Jesus &amp; Mary ministries
+              </span>
+            </span>
+          </Link>
 
+          <nav className="flex items-center gap-8">
+            <button
+              type="button"
+              onMouseEnter={() => setMenuOpen(true)}
+              onClick={() => setMenuOpen((open) => !open)}
+              className="flex items-center gap-1.5 font-switzer text-[14px] font-medium text-[#2C2C2C]"
+              aria-expanded={menuOpen}
+            >
+              Ministries
+              {menuOpen ? (
+                <ChevronUp aria-hidden="true" className="size-3" />
+              ) : (
+                <ChevronDown aria-hidden="true" className="size-3" />
+              )}
+            </button>
+            {navItems.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                onMouseEnter={() => setMenuOpen(false)}
+                className={`font-switzer text-[14px] font-medium tracking-[0.35px] ${
+                  pathname === item.href
+                    ? 'text-[#8B3A3A]'
+                    : 'text-[#2C2C2C] hover:text-[#8B3A3A]'
+                }`}
+              >
+                {item.name}
+              </Link>
+            ))}
+          </nav>
 
-    const [isMenuOpen, setIsMenuOpen] = useState(false);
+          {donateUrl ? (
+            <Button asChild className="h-10 rounded-[24px] px-6 normal-case">
+              <a href={donateUrl} target="_blank" rel="noreferrer">
+                Donate today
+              </a>
+            </Button>
+          ) : (
+            <Button disabled className="h-10 rounded-[24px] px-6 normal-case">
+              Donate today
+            </Button>
+          )}
+        </div>
 
-    // Optional but recommended: Prevent scrolling on the main page when the menu is open
-    useEffect(() => {
-        if (isMenuOpen) {
-            document.body.style.overflow = 'hidden';
-        } else {
-            document.body.style.overflow = 'unset';
-        }
-    }, [isMenuOpen]);
-
-
-    return (
-        <div className='hidden lg:block'>
-            <header onMouseLeave={() => isMenuOpen ? setIsMenuOpen(false) : ""} className={`w-full fixed py-6 px-10
-                 inset-0 h-fit z-40 `}>
-                <div className="h-fit bg-[#C9C6C3] rounded-[60px] flex items-center justify-between p-4 px-6">
-                    <Link href="/" className="flex gap-2 items-center">
-                        <div className="flex gap-4 items-center cursor-pointer">
-                            <Image
-                                className=""
-                                src="/logo_HJM.png"
-                                alt="HJM logomark"
-                                width={55}
-                                height={55}
-                            />
-
-                            <div className='' >
-                                <h1 className='text-xl font-bold text-[#423300] font-gambetta' >HJAMM</h1>
-                                <p className='text-[#8B3A3A] text-[10px] font-extrabold uppercase font-switzer tracking-[3px]'>Hearts of Jesus & Mary ministries</p>
-                            </div>
-                        </div>
-                    </Link>
-
-
-                    <nav>
-                        <ul className='text-[#2C2C2C] text-[14px] flex gap-16 font-switzer font-medium trcking-[0.35px] leading-5'>
-
-                            {
-                                navList.map((item, index) => (
-                                    <Link key={index} href={item.route} className={`flex gap-2 items-center hover:text-[#8B3A3A] ${pathname === item.route ? 'text-[#8B3A3A] border-b-2 border-[#8B3A3A] pb-2.5 transition' : ''}`}>
-                                        <li onMouseEnter={() => item.hasOptions ? setIsMenuOpen(true) : setIsMenuOpen(false)} className={'flex items-center gap-0.5 cursor-pointer'}>
-                                            {item.name}
-                                            {item.hasOptions && isMenuOpen ? <ChevronUp className='h-3.5 w-3.5' /> : item.hasOptions && <ChevronDown className='h-3.5 w-3.5' />}
-                                        </li>
-                                    </Link>
-
-                                ))
-                            }
-                            {/* <li className={'flex items-center gap-0.5'}>Minstries
-                                    <ChevronDown className='h-3.5 w-3.5' />
-                                </li> */}
-                        </ul>
-                    </nav>
-
-                    <Button size="lg" className='h-[40px] w-[138px] text-[14px] font-medium tracking-[0.35px] font-switzer ' >
-                        Donate today
-
-                    </Button>
-                </div>
-            </header>
-
-
-            {
-                isMenuOpen && (
-
-                    <div onMouseEnter={() => setIsMenuOpen(true)} onMouseLeave={() => setIsMenuOpen(false)} className='w-full h-fit px-10 fixed top-32'>
-
-                        <div className='bg-[#C9C6C3] rounded-[30px] h-fit w-full pt-12 outline-1 '>
-
-                            <div className='grid grid-cols-3 gap-15 pb-12 px-12 grid-rows-3'>
-                                {
-                                    options.map((item, index) => (
-                                        <Link key={index} href={{ pathname: item.route, query: { name: item.name } }} className='w-fit h-fit'>
-                                            <div className='flex w-fit cursor-pointer h-fit items-center gap-4'>
-                                                <div className='h-12 w-12 rounded-[10px] bg-[#FFFFFF80] text-[#8B3A3A] flex flex-col items-center justify-center'>
-                                                    {item.icon}
-                                                </div>
-
-                                                <div>
-                                                    <p className='font-gambetta tracking-[-1.16px] text-[16px] font-bold text-[#2C2C2C]'>{item.name}</p>
-                                                    <p className='font-switzer text-[12px] text-[#6B7280]'>{item.desc}</p>
-                                                </div>
-                                            </div>
-                                        </Link>
-
-                                    ))
-                                }
-
-
-                            </div>
-
-                            <div className=' bg-[#8B3A3A0D] mt-auto h-[48px] py-4 px-12 border-[#D4AF371A] border-t flex justify-between items-center text-[10px] font-semibold uppercase tracking-[2px] font-switzer'>
-                                <p className='text-[#707070]'>DISCOVER YOUR VOCATION IN OUR MINISTRY FAMILY</p>
-                                <Link href={routes.ministries}>
-                                    <div className='flex items-center gap-4 text-[#8B3A3A]'>
-                                        <p>
-                                            VIEW ALL MINISTRIES
-                                        </p>
-                                        <ArrowRight />
-                                    </div>
-                                </Link>
-                            </div>
-                        </div>
-
-                    </div>
-                )
-            }
-        </div >
-    )
+        {menuOpen && ministries.length > 0 && (
+          <div
+            onMouseEnter={() => setMenuOpen(true)}
+            className="mt-3 overflow-hidden rounded-[30px] bg-[#F5F1EDF2] shadow-xl backdrop-blur-md"
+          >
+            <div className="grid grid-cols-3 gap-8 p-10">
+              {ministries.map((ministry) => (
+                <Link
+                  key={ministry.id}
+                  href={routes.ministryDetails(ministry.slug)}
+                  className="rounded-[10px] p-3 hover:bg-white/60"
+                >
+                  <p className="font-gambetta text-[16px] font-bold text-[#2C2C2C]">
+                    {ministry.name}
+                  </p>
+                  <p className="mt-1 line-clamp-1 font-switzer text-[12px] text-[#6B7280]">
+                    {ministry.meetingSchedule || ministry.description}
+                  </p>
+                </Link>
+              ))}
+            </div>
+            <Link
+              href={routes.ministries}
+              className="flex items-center justify-between border-t border-[#D4AF371A] bg-[#8B3A3A0D] px-12 py-4 font-switzer text-[10px] font-semibold uppercase tracking-[2px] text-[#8B3A3A]"
+            >
+              View all ministries
+              <ArrowRight aria-hidden="true" className="size-4" />
+            </Link>
+          </div>
+        )}
+      </header>
+    </div>
+  );
 }

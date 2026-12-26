@@ -5,6 +5,10 @@ import localFont from "next/font/local";
 import Footer from "@/components/footer";
 import HeaderDesktop from "@/components/headerDesktop";
 import { Toaster } from "@/components/ui/sonner"
+import SiteChrome from "@/components/siteChrome";
+import AnnouncementBanner from "@/components/announcementBanner";
+import { getPublicSiteSettings } from "@/lib/data/public/settings";
+import { getPublicMinistries } from "@/lib/data/public/ministries";
 
 
 const geistSans = Geist({
@@ -51,20 +55,33 @@ export const metadata = {
   description: "A Place of Prayer, Healing, and Encounter with Christ.",
 };
 
-export default function RootLayout({ children }) {
+export const dynamic = 'force-dynamic';
+
+export default async function RootLayout({ children }) {
+  const [settings, ministries] = await Promise.all([
+    getPublicSiteSettings(),
+    getPublicMinistries(),
+  ]);
   return (
     <html
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} ${gambetta.variable} ${switzer.variable} h-full antialiased`}
     >
       <body className="min-h-full">
-        <>
-          <Header />
-          <HeaderDesktop />
-        </>
+        <SiteChrome>
+          <AnnouncementBanner settings={settings} />
+          <Header announcementActive={settings.announcementActive} />
+          <HeaderDesktop
+            announcementActive={settings.announcementActive}
+            donateUrl={settings.donateUrl}
+            ministries={ministries}
+          />
+        </SiteChrome>
         {children}
-        <Toaster position="top-center" />
-        <Footer />
+        <SiteChrome>
+          <Toaster position="top-center" />
+          <Footer settings={settings} />
+        </SiteChrome>
       </body>
     </html>
   );
