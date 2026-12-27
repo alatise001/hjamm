@@ -1,36 +1,45 @@
-import React from 'react'
-import MissionForm from './missionForm'
-import { ShoppingCart } from 'lucide-react'
-import Link from 'next/link'
+import Image from 'next/image';
+import Link from 'next/link';
+import { ShoppingBag } from 'lucide-react';
 
-export default function ReadBlock({ title, author, price, img, link }) {
-    return (
-
-        <div className=" h-fit rounded-[10px] border border-[#0000001A] bg-white px-4.5 py-6 shadow">
-            <div className=" flex flex-col items-center gap-8 justify-center bg-[url('/missionBg.png')] px-6.5 rounded-t-[10px] bg-cover bg-center h-[359px] bg-blend-overlay bg-black/50" style={{ backgroundImage: `url(${img})` }} />
-
-            <div className=" pt-4 flex flex-col gap-1 rounded-b-[10px] bg-white">
-
-                <h2 className="text-[#2C2C2C] text-[18px] font-bold font-gambetta leading-7 tracking-[-0.24px]">
-                    {title}
-                </h2>
-                <h3 className='text-[10px] font-bold font-switzer leading-3.5 tracking-[1px] text-[#D4AF37] uppercase'>{author}</h3>
-            </div>
-
-            <div className=' my-4 border border-[#F3F4F6]' />
-
-            <div className='flex justify-between items-center'>
-                <p className="text-[18px] font-semibold leading-7 text-[#2C2C2C] font-switzer">
-                    {price}
-                </p>
-
-                <div className='bg-[#8B3A3A] h-[40px] w-[40px] hover:scale-105 rounded-[8px] flex items-center justify-center' >
-                    <Link href={link} target="_blank" rel="noopener noreferrer">
-                        <ShoppingCart className='text-white  h-[16px] w-[16px]' />
-                    </Link>
-                </div>
-            </div>
-
+export default function ReadBlock({ title, author, price, img, link, route }) {
+  return (
+    <article className="flex h-full flex-col rounded-[10px] bg-white p-6 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
+      <Link
+        href={route || link}
+        className="relative block h-[294px] overflow-hidden rounded-[7px] bg-[#E8E3DD]"
+      >
+        <Image
+          src={img}
+          alt={`${title} cover`}
+          fill
+          unoptimized
+          className="object-cover"
+          sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
+        />
+        <span className="absolute right-3 top-3 rounded-[10px] bg-[#8B3A3A] p-2.5 text-white">
+          <ShoppingBag aria-hidden="true" className="size-4" />
+        </span>
+      </Link>
+      <div className="flex flex-1 flex-col pt-5">
+        <h3 className="line-clamp-2 font-gambetta text-[18px] font-medium leading-7 tracking-[-0.18px] text-[#2C2C2C]">
+          {title}
+        </h3>
+        <p className="mt-1 font-switzer text-[12px] uppercase tracking-[1.2px] text-[#D4AF37]">
+          {author}
+        </p>
+        <div className="mt-auto flex items-end justify-between gap-4 pt-3">
+          <p className="font-switzer text-[16px] font-semibold text-[#2C2C2C]">
+            {price}
+          </p>
+          <Link
+            href={route || link}
+            className="border-b-2 border-[#8B3A3A33] pb-1 font-switzer text-[10px] font-semibold uppercase tracking-[1.2px] text-[#8B3A3A]"
+          >
+            View details
+          </Link>
         </div>
-    )
+      </div>
+    </article>
+  );
 }

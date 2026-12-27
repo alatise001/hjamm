@@ -1,11 +1,18 @@
 import { Button } from '@/components/ui/button'
 import { ArrowRight, Church, HandHelping, Heart, UsersRound } from 'lucide-react'
-import React from 'react'
-import { ministers } from '../../data'
 import Link from 'next/link'
 import { routes } from '@/routes'
+import TeamProfiles from '@/components/teamProfiles'
+import TestimonialsGrid from '@/components/testimonialsGrid'
+import { getPublicTeam, getPublicTestimonials } from '@/lib/data/public/content'
 
-export default function AboutUs() {
+export const dynamic = 'force-dynamic';
+
+export default async function AboutUs() {
+    const [team, testimonials] = await Promise.all([
+        getPublicTeam(),
+        getPublicTestimonials(),
+    ]);
     return (
         <div>
 
@@ -140,27 +147,7 @@ export default function AboutUs() {
                     <h2 className="text-[#2C2C2C] font-gambetta text-2xl md:text-[32px]">Echoes of Encounter</h2>
                 </div>
 
-                <div className='grid gap-8 md:grid-cols-2 lg:grid-cols-3 md:gap-10 lg:gap-12'>
-
-                    {ministers.map((item, index) => (
-                        <div key={index} className='flex gap-6 flex-col items-center w-fit mx-auto'>
-                            <div className='h-[142px] w-[142px] rounded-full bg-[url("/pastor.jpg")] bg-top bg-contain aspect-square bg-cover bg-center' style={{ backgroundImage: `url(${item.img})` }} />
-
-                            <div className='flex flex-col items-center'>
-                                <h2 className=' text-[18px] lg:text-[24px] text-[#2C2C2C] font-gambetta font-bold tracking-[-0.24px]'>
-                                    {item.name}
-                                </h2>
-
-                                <h3 className='text-[14px] lg:text-[18px] text-[#8B3A3A] uppercase font-bold tracking-[-0.18px]'>
-                                    {item?.role}
-                                </h3>
-
-                            </div>
-
-                        </div>
-                    ))}
-
-                </div>
+                <TeamProfiles profiles={team} />
 
                 {/* <Button className=" self-center md:col-span-2 lg:col-span-3 w-fit text-[14px] tracking-[1.4px] mt-12">
                     View All
@@ -178,67 +165,7 @@ export default function AboutUs() {
 
 
 
-                <div className='grid gap-6 md:grid-cols-2 lg:grid-cols-3 md:gap-12'>
-                    <div className='flex flex-col gap-8 lg:gap-16 bg-[#F5F1EDA1] rounded-[80px_10px_10px_10px] p-5 lg:p-10'>
-                        <p className='text-[#2C2C2C] font-switzer text-[12px] italic lg:text-[18px] not-only:leading-6.5'>
-                            "Being homebound due to illness,
-                            HJAMM became my spiritual
-                            lifeline. The Rosary sessions make
-                            me feel like I am kneeling right in
-                            the chapel with everyone else."
-                        </p>
-
-                        <div className='font-switzer'>
-                            <h3 className='font-bold font-switzer text-[14px] lg:text-[18px] text-[#2C2C2C]'>
-                                Chike S.
-                            </h3>
-                            <p className='text-[10px] lg:text-[12px] text-[#D4AF37] font-bold tracking-[1.2px] uppercase'>
-                                Devoted Member
-                            </p>
-                        </div>
-
-                    </div>
-
-                    <div className='flex flex-col gap-8 lg:gap-16 bg-[#F5F1EDA1] rounded-[10px] p-5 lg:p-10'>
-                        <p className='text-[#2C2C2C] font-switzer text-[12px] italic lg:text-[18px] not-only:leading-6.5'>
-                            "The healing ministry has
-                            transformed my family life. Fr.
-                            Thomas's teachings on the Sacred
-                            Hearts helped me find peace I
-                            never thought possible."
-                        </p>
-
-                        <div className='font-switzer'>
-                            <h3 className='font-bold font-switzer text-[14px] lg:text-[18px] text-[#2C2C2C]'>
-                                Fisayo M.
-                            </h3>
-                            <p className='text-[10px] lg:text-[12px] text-[#D4AF37] font-bold tracking-[1.2px] uppercase'>
-                                Ministry Volunteer
-                            </p>
-                        </div>
-
-                    </div>
-
-                    <div className='flex flex-col gap-8 lg:gap-16 bg-[#F5F1EDA1] rounded-[10px_10px_80px_10px] p-5 lg:p-10'>
-                        <p className='text-[#2C2C2C] font-switzer text-[12px] italic lg:text-[18px] not-only:leading-6.5'>
-                            "In the middle of my busy workday,
-                            the Mid-day Angelus brings me
-                            back to what matters. This
-                            community is a true blessing in the
-                            digital world."
-                        </p>
-
-                        <div className='font-switzer'>
-                            <h3 className='font-bold font-switzer text-[14px] lg:text-[18px] text-[#2C2C2C]'>
-                                David L.
-                            </h3>
-                            <p className='text-[10px] lg:text-[12px] text-[#D4AF37] font-bold tracking-[1.2px] uppercase'>
-                                Global Supporter
-                            </p>
-                        </div>
-
-                    </div>
-                </div>
+                <TestimonialsGrid testimonials={testimonials} />
 
 
             </section>

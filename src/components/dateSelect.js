@@ -1,133 +1,121 @@
-"use client"
+"use client";
 
-import * as React from "react"
-import { zodResolver } from "@hookform/resolvers/zod"
-import { Controller, useForm } from "react-hook-form"
-import * as z from "zod"
-import { Button } from "@/components/ui/button";
-import { ArrowRight, ChevronRight, CirclePlay, Clock, Clock1, Dot, MessageSquare } from "lucide-react";
-import Image from "next/image";
-import {
-    Field,
-    FieldDescription,
-    FieldError,
-    FieldSet,
-    FieldGroup,
-    FieldLabel,
-} from "@/components/ui/field"
+import { useState, useTransition } from 'react';
+import { useRouter } from 'next/navigation';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 
 import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-    SelectGroup
-} from "@/components/ui/select"
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { days, months, years } from '@/lib/date';
 
-import { days, months, years } from "@/lib/date"
-import LiveEvents from "@/components/liveEvents"
-import MinistriesBlock from "@/components/ministriesBlock"
-import NewsBlock from "@/components/newsBlock"
-import PetitionForm from "@/components/petitoionForm"
-import MissionBlock from "@/components/missionBlock"
-import ReadBlock from "@/components/readBlock"
+export default function DateSelect({ selectedDate }) {
+  const router = useRouter();
+  const [pending, startTransition] = useTransition();
+  const [year, monthNumber, day] = /^\d{4}-\d{2}-\d{2}$/.test(
+    selectedDate ?? '',
+  )
+    ? selectedDate.split('-')
+    : ['', '', ''];
+  const month = monthNumber ? months[Number(monthNumber) - 1] : '';
+  const [values, setValues] = useState({ day, month, year });
 
-const formSchema = z.object({
+  function navigate(nextValues = values) {
+    if (!nextValues.day || !nextValues.month || !nextValues.year) return;
+    const nextMonth = months.indexOf(nextValues.month) + 1;
+    const nextDate = `${nextValues.year}-${String(nextMonth).padStart(2, '0')}-${nextValues.day}`;
+    startTransition(() => {
+      router.replace(`/?date=${nextDate}#schedule`, { scroll: false });
+    });
+  }
 
-    day: z
-        .string({
-            required_error: "Please select a day",
-        })
-        .min(1, "Please select a day"),
+  function setValue(key, value) {
+    const nextValues = { ...values, [key]: value };
+    setValues(nextValues);
+    navigate(nextValues);
+  }
 
-    month: z
-        .string({
-            required_error: "Please select a month",
-        })
-        .min(1, "Please select a month"),
-    year: z
-        .string({
-            required_error: "Please select a year",
-        })
-        .min(1, "Please select a year"),
+  function shiftDate(amount) {
+    const date = new Date(`${selectedDate}T12:00:00`);
+    date.setDate(date.getDate() + amount);
+    const nextDate = [
+      date.getFullYear(),
+      String(date.getMonth() + 1).padStart(2, '0'),
+      String(date.getDate()).padStart(2, '0'),
+    ].join('-');
+    startTransition(() => {
+      router.replace(`/?date=${nextDate}#schedule`, { scroll: false });
+    });
+  }
 
-})
-export default function DateSelect() {
+  return (
+    <div
+      className="flex h-[39px] w-fit max-w-full shrink-0 items-center gap-1 rounded-[12px] border border-[#2C2C2C30] bg-white px-1.5 sm:gap-2 sm:px-2"
+      aria-busy={pending}
+    >
+      <button
+        type="button"
+        onClick={() => shiftDate(-1)}
+        className="rounded-md p-1 text-[#2C2C2C] hover:bg-[#F5F1ED]"
+        aria-label="Previous day"
+      >
+        <ChevronLeft aria-hidden="true" className="size-4" />
+      </button>
+      <div className="flex min-w-0 items-center gap-0.5 sm:gap-1">
+        <DateSelectField
+          value={values.day}
+          placeholder="DD"
+          options={days}
+          onChange={(value) => setValue('day', value)}
+          label="Day"
+        />
+        <DateSelectField
+          value={values.month}
+          placeholder="Month"
+          options={months}
+          onChange={(value) => setValue('month', value)}
+          label="Month"
+        />
+        <DateSelectField
+          value={values.year}
+          placeholder="YYYY"
+          options={years}
+          onChange={(value) => setValue('year', value)}
+          label="Year"
+        />
+      </div>
+      <button
+        type="button"
+        onClick={() => shiftDate(1)}
+        className="rounded-md p-1 text-[#2C2C2C] hover:bg-[#F5F1ED]"
+        aria-label="Next day"
+      >
+        <ChevronRight aria-hidden="true" className="size-4" />
+      </button>
+    </div>
+  );
+}
 
-    const form = useForm({
-        resolver: zodResolver(formSchema),
-        defaultValues: {
-            day: "",
-            month: "",
-            year: "",
-        },
-    })
-
-
-    return (
-        <form className="ml-auto lg:ml-0">
-            <div className="flex gap-1">
-                <Field className="w-fit md:w-[88px] h-3.75 md:h-[28px]">
-                    <Select defaultValue=""  >
-                        <SelectTrigger id="checkout-exp-month-ts6" className='border-gray-300 rounded-md pr-0 pl-0 pt-0 pb-0 py-0.5 px-1.5 bg-[#F8F8F8] text-gray-900 text-[10px] font-switzer'>
-                            <SelectValue placeholder="DD" />
-                        </SelectTrigger>
-                        <SelectContent>
-                            <SelectGroup>
-                                {
-                                    days.map((day) => (
-                                        <SelectItem className=" font-switzer text-[10px] text-gray-900" key={day} value={day}>
-                                            {day}
-                                        </SelectItem>
-                                    ))
-                                }
-
-                            </SelectGroup>
-                        </SelectContent>
-                    </Select>
-                </Field>
-
-                <Field className="w-fit md:w-[88px] h-3.75 md:h-[28px]">
-                    <Select defaultValue=""  >
-                        <SelectTrigger id="checkout-exp-month-ts6" className='border-gray-300 rounded-md pr-0 pl-0 pt-0 pb-0 py-0.5 px-1.5 bg-[#F8F8F8] text-gray-900 text-[10px] font-switzer'>
-                            <SelectValue placeholder="MM" />
-                        </SelectTrigger>
-                        <SelectContent>
-                            <SelectGroup>
-                                {
-                                    months.map((month) => (
-                                        <SelectItem className=" font-switzer text-[10px] text-gray-900" key={month} value={month}>
-                                            {month}
-                                        </SelectItem>
-                                    ))
-                                }
-
-                            </SelectGroup>
-                        </SelectContent>
-                    </Select>
-                </Field>
-
-                <Field className="w-fit md:w-[88px] h-3.75 md:h-[28px]">
-                    <Select defaultValue=""  >
-                        <SelectTrigger id="checkout-exp-month-ts6" className='border-gray-300 rounded-md pr-0 pl-0 pt-0 pb-0 py-0.5 px-1.5 bg-[#F8F8F8] text-gray-900 text-[10px] font-switzer'>
-                            <SelectValue placeholder="YYYY" />
-                        </SelectTrigger>
-                        <SelectContent>
-                            <SelectGroup>
-                                {
-                                    years.map((year) => (
-                                        <SelectItem className=" font-switzer text-[10px] text-gray-900" key={year} value={year}>
-                                            {year}
-                                        </SelectItem>
-                                    ))
-                                }
-
-                            </SelectGroup>
-                        </SelectContent>
-                    </Select>
-                </Field>
-            </div>
-        </form>
-    )
+function DateSelectField({ value, placeholder, options, onChange, label }) {
+  return (
+    <Select value={value} onValueChange={onChange}>
+      <SelectTrigger
+        className="h-7 w-fit gap-1 border-0 bg-transparent px-1 font-switzer text-[12px] shadow-none"
+        aria-label={label}
+      >
+        <SelectValue placeholder={placeholder} />
+      </SelectTrigger>
+      <SelectContent>
+        {options.map((option) => (
+          <SelectItem key={option} value={option}>
+            {option}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  );
 }
