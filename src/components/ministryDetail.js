@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowLeft, HandHelping } from 'lucide-react';
 
@@ -23,7 +24,10 @@ export default function MinistryDetail({ ministry }) {
 
       <div className="bg-[#F5F1ED] mb-13 px-6 md:px-9 py-8 md:py-14">
         <nav className="flex gap-4 pb-8 md:pb-14 font-medium text-[10px] lg:text-[14px] uppercase font-switzer">
-          <ArrowLeft aria-hidden="true" className="h-3.5 w-3.5 text-[#ADB5BD]" />
+          <ArrowLeft
+            aria-hidden="true"
+            className="h-3.5 w-3.5 text-[#ADB5BD]"
+          />
           <Link href={routes.ministries} className="text-[#ADB5BD]">
             Ministries
           </Link>
@@ -33,7 +37,17 @@ export default function MinistryDetail({ ministry }) {
 
         <section className="bg-[#8B3A3A] rounded-[10px] text-center py-8 px-6 md:px-[48px] md:py-[60px] flex flex-col gap-8 md:gap-10">
           <div className="flex flex-col items-center gap-6">
-            <div className="h-[142px] w-[142px] rounded-full bg-[#F5F1ED] border-2 border-white" />
+            <div className="relative h-[142px] w-[142px] overflow-hidden rounded-full bg-[#F5F1ED] border-2 border-white">
+              {ministry.coordinatorImageUrl && (
+                <Image
+                  src={ministry.coordinatorImageUrl}
+                  alt={ministry.coordinatorName || `${ministry.name} coordinator`}
+                  fill
+                  className="object-cover"
+                  sizes="142px"
+                />
+              )}
+            </div>
             <div className="flex flex-col gap-2 font-switzer uppercase">
               <p className="text-[16px] text-white font-semibold tracking-[1.4px] md:text-[20px]">
                 {ministry.coordinatorName || 'Ministry coordinator'}
@@ -48,14 +62,17 @@ export default function MinistryDetail({ ministry }) {
             <p>{ministry.description}</p>
             {ministry.meetingSchedule && <p>{ministry.meetingSchedule}</p>}
             {ministry.contactEmail && <p>{ministry.contactEmail}</p>}
-            {ministry.contactPhone && <p>{ministry.contactPhone}</p>}
+            {/* {ministry.contactPhone && <p>{ministry.contactPhone}</p>} */}
           </div>
         </section>
 
         <section className="bg-white py-8 px-6 md:px-46.25 mt-[53px] rounded-[10px] md:py-24 flex flex-col gap-7">
           <div className="text-center flex flex-col gap-4.5 w-[90%] mx-auto">
             <div className="flex items-center justify-center gap-3">
-              <HandHelping aria-hidden="true" className="text-[#8B3A3A] h-6 w-6" />
+              <HandHelping
+                aria-hidden="true"
+                className="text-[#8B3A3A] h-6 w-6"
+              />
               <p className="text-[12px] font-bold text-[#8B3A3A] uppercase tracking-[3.65px] font-switzer">
                 Sacred Petitions
               </p>
