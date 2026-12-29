@@ -1164,6 +1164,20 @@
                   "kind": "scalar"
                 }
               },
+              "coordinatorImagePublicId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "mongo/string@1",
+                  "kind": "scalar"
+                }
+              },
+              "coordinatorImageUrl": {
+                "nullable": true,
+                "type": {
+                  "codecId": "mongo/string@1",
+                  "kind": "scalar"
+                }
+              },
               "coordinatorName": {
                 "nullable": true,
                 "type": {
@@ -1281,6 +1295,12 @@
                 },
                 "contactPhone": {
                   "field": "contactPhone"
+                },
+                "coordinatorImagePublicId": {
+                  "field": "coordinatorImagePublicId"
+                },
+                "coordinatorImageUrl": {
+                  "field": "coordinatorImageUrl"
                 },
                 "coordinatorName": {
                   "field": "coordinatorName"
@@ -3218,6 +3238,18 @@
                         "string"
                       ]
                     },
+                    "coordinatorImagePublicId": {
+                      "bsonType": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "coordinatorImageUrl": {
+                      "bsonType": [
+                        "null",
+                        "string"
+                      ]
+                    },
                     "coordinatorName": {
                       "bsonType": [
                         "null",
@@ -4096,7 +4128,7 @@
         "kind": "mongo-database"
       }
     },
-    "storageHash": "549b26a69d77ae3f5a1b33d71bbb61cb8d864d5b502894b84bcead02740d47bf"
+    "storageHash": "d77ab50c8c4353172cf06657816dd9f05a3dabc0e5c70a6cc4c69996c83e476c"
   },
   "execution": {
     "executionHash": "1816907b140f3ab1c2ce79af76d339a7c7aed932fa1a654cfb23240cd15dbb63",

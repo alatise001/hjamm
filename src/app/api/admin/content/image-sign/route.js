@@ -1,15 +1,10 @@
 import { issueContentImageSignature } from '@/lib/adminContentImageActions';
-import { getCoreEnv } from '@/lib/env';
 import { publicError } from '@/lib/errors';
+import { rejectInvalidOrigin } from '@/lib/requestOrigin';
 
 export async function POST(request) {
-  const origin = request.headers.get('origin');
-  if (!origin || origin !== getCoreEnv().APP_URL.replace(/\/$/, '')) {
-    return Response.json(
-      { ok: false, message: 'Invalid request origin.', code: 'FORBIDDEN' },
-      { status: 403 },
-    );
-  }
+  const invalidOrigin = rejectInvalidOrigin(request);
+  if (invalidOrigin) return invalidOrigin;
   try {
     const body = await request.json();
     return Response.json({

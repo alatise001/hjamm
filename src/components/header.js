@@ -72,7 +72,7 @@ export default function Header({ announcementActive = false }) {
 
               <div className="">
                 <h1 className="text-xl font-bold text-white font-gambetta">
-                  HJAMM
+                  HJM
                 </h1>
                 <p
                   onClick={() => setIsMenuOpen(false)}
