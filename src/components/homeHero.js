@@ -8,9 +8,9 @@ import { routes } from '@/routes';
 
 export default function HomeHero() {
   return (
-    <section className="relative flex min-h-[696px] items-center justify-center overflow-hidden bg-black px-6 pb-16 pt-44">
+    <section className="relative flex min-h-[100vh] items-center justify-center overflow-hidden bg-black px-6 pb-16 pt-44">
       <Image
-        src="/figma-home/hero.png"
+        src="/hjm hero bg.jpeg"
         alt="Congregation gathered in a chapel"
         fill
         priority
@@ -20,7 +20,7 @@ export default function HomeHero() {
       />
       <div className="absolute inset-0 bg-black/45 backdrop-blur-[0.5px]" />
       <Image
-        src="/figma-home/hero-gradient.png"
+        src="/hjm hero bg.jpeg"
         alt=""
         fill
         unoptimized
@@ -36,15 +36,17 @@ export default function HomeHero() {
           height={36}
           priority
         />
-        <h1 className="font-gambetta text-[42px] font-medium leading-[1.05] tracking-[-1.8px] text-white md:text-[64px] lg:text-[80px] lg:leading-[72px]">
+        {/* <h1 className="font-gambetta text-[42px] font-medium leading-[1.05] tracking-[-1.8px] text-white md:text-[64px] lg:text-[80px] lg:leading-[72px]"> */}
+        <h1 className="font-gambetta text-[42px] font-medium leading-[1.05] tracking-[-1.8px] text-[#003b71] md:text-[64px] lg:text-[80px] lg:leading-[72px]">
           A Place of Prayer, Healing,
           <br className="hidden md:block" /> and Encounter with Christ
         </h1>
-        <p className="max-w-[884px] font-switzer text-[16px] font-light leading-7 text-white/90 md:text-[24px]">
+        <div className="py-4"></div>
+        {/* <p className="max-w-[884px] font-switzer text-[16px] font-light leading-7 text-[#003b71] md:text-[24px]">
           Our Message to you is that God Loves you and wants the best for you in
           life. We the members of Hearts of Jesus and Mary Ministries are
           consistently praying for you.
-        </p>
+        </p> */}
         <div className="flex w-full flex-col items-center justify-center gap-5 pt-4 sm:w-auto sm:flex-row">
           <Button asChild size="lg" className="w-full px-10 sm:w-auto">
             <Link href={routes.livePrayer}>
@@ -52,7 +54,12 @@ export default function HomeHero() {
               <ChevronRight aria-hidden="true" />
             </Link>
           </Button>
-          <Button asChild size="lg" variant="outline" className="w-full px-10 sm:w-auto">
+          <Button
+            asChild
+            size="lg"
+            variant="outline"
+            className="w-full px-10 sm:w-auto"
+          >
             <Link href={`${routes.livePrayer}#prayer-request`}>
               Submit a Prayer Request
               <ChevronRight aria-hidden="true" />

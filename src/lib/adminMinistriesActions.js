@@ -7,9 +7,14 @@ import { isObjectIdString } from '@/lib/defaults';
 import { requireUser } from '@/lib/auth';
 import {
   createMinistryData,
+  getAdminMinistry,
   softDeleteMinistryData,
   updateMinistryData,
 } from '@/lib/data/admin/ministries';
+import {
+  destroyContentImage,
+  resolveContentImage,
+} from '@/lib/adminContentImageActions';
 import { publicError } from '@/lib/errors';
 
 const OPTIONAL_TEXT = z.string().trim().max(500).optional().nullable();
@@ -71,6 +76,29 @@ async function saveMinistry(formData, id) {
     };
   }
 
+  const coordinatorImagePublicId = String(
+    formData.get('coordinatorImagePublicId') || '',
+  ).trim();
+  const removeCoordinatorImage =
+    formData.get('removeCoordinatorImage') === '1';
+  const existing = id ? await getAdminMinistry(id) : null;
+
+  let coordinatorImageUpdate = {};
+  if (coordinatorImagePublicId) {
+    coordinatorImageUpdate = {
+      coordinatorImageUrl: await resolveContentImage({
+        kind: 'ministry-leaders',
+        publicId: coordinatorImagePublicId,
+      }),
+      coordinatorImagePublicId,
+    };
+  } else if (removeCoordinatorImage) {
+    coordinatorImageUpdate = {
+      coordinatorImageUrl: null,
+      coordinatorImagePublicId: null,
+    };
+  }
+
   const data = {
     name: parsed.data.name,
     description: parsed.data.description,
@@ -80,11 +108,24 @@ async function saveMinistry(formData, id) {
     contactEmail: parsed.data.contactEmail,
     sortOrder: parsed.data.sortOrder,
     isVisible: parsed.data.status === 'PUBLISHED',
+    ...coordinatorImageUpdate,
   };
 
   const ministry = id
     ? await updateMinistryData({ id, ...data })
     : await createMinistryData(data);
+
+  if (
+    existing?.coordinatorImagePublicId &&
+    (removeCoordinatorImage ||
+      (coordinatorImagePublicId &&
+        existing.coordinatorImagePublicId !== coordinatorImagePublicId))
+  ) {
+    await destroyContentImage({
+      kind: 'ministry-leaders',
+      publicId: existing.coordinatorImagePublicId,
+    });
+  }
 
   revalidateMinistries(ministry);
   return {

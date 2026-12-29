@@ -140,6 +140,8 @@ export async function createMinistryData(input) {
       name: input.name,
       slug: await resolveSlug(input.name),
       coordinatorName: input.coordinatorName ?? null,
+      coordinatorImageUrl: input.coordinatorImageUrl ?? null,
+      coordinatorImagePublicId: input.coordinatorImagePublicId ?? null,
       description: input.description,
       meetingSchedule: input.meetingSchedule ?? null,
       contactPhone: input.contactPhone ?? null,
@@ -180,12 +182,20 @@ export async function updateMinistryData({ id, ...input }) {
       name: input.name,
       slug,
       coordinatorName: input.coordinatorName ?? null,
+      coordinatorImageUrl:
+        input.coordinatorImageUrl !== undefined
+          ? input.coordinatorImageUrl
+          : (ministry.coordinatorImageUrl ?? null),
+      coordinatorImagePublicId:
+        input.coordinatorImagePublicId !== undefined
+          ? input.coordinatorImagePublicId
+          : (ministry.coordinatorImagePublicId ?? null),
       description: input.description,
       meetingSchedule: input.meetingSchedule ?? null,
       contactPhone: input.contactPhone ?? null,
       contactEmail: input.contactEmail ?? null,
-      imageUrl: input.imageUrl ?? ministry.imageUrl,
-      imagePublicId: input.imagePublicId ?? ministry.imagePublicId,
+      imageUrl: input.imageUrl ?? ministry.imageUrl ?? null,
+      imagePublicId: input.imagePublicId ?? ministry.imagePublicId ?? null,
       sortOrder: input.sortOrder,
       isVisible: input.isVisible,
     });

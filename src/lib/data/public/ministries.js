@@ -20,6 +20,7 @@ function toPublicMinistry(ministry) {
     name: ministry.name,
     slug: ministry.slug,
     coordinatorName: ministry.coordinatorName,
+    coordinatorImageUrl: ministry.coordinatorImageUrl ?? null,
     description: ministry.description,
     meetingSchedule: ministry.meetingSchedule,
     contactPhone: ministry.contactPhone,

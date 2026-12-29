@@ -16,6 +16,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import SectionCard from '@/components/admin/sectionCard';
+import ContentImageUpload from '@/components/admin/contentImageUpload';
 import MinistryImageField from '@/components/admin/ministryImageField';
 
 const fieldClass =
@@ -354,6 +355,28 @@ export default function MinistryForm({ ministry }) {
                     </button>
                   </div>
                 )}
+              </SectionCard>
+
+              <SectionCard className="p-[15px_17px]">
+                <h2 className="font-gambetta text-[20px] font-medium leading-[27px] text-admin-ink">
+                  Ministry leader photo
+                </h2>
+                <p className="mt-1 mb-3 font-switzer text-[12px] leading-[17px] text-admin-muted">
+                  Shown in the coordinator section on the ministry detail page.
+                </p>
+                <ContentImageUpload
+                  kind="ministry-leaders"
+                  initialUrl={ministry?.coordinatorImageUrl || ''}
+                  name="coordinatorImagePublicId"
+                  removeName="removeCoordinatorImage"
+                  label={
+                    ministry?.coordinatorImageUrl
+                      ? 'Replace leader photo'
+                      : 'Upload leader photo'
+                  }
+                  previewClassName="size-[112px] rounded-full"
+                  allowRemove
+                />
               </SectionCard>
 
               {isEdit && (

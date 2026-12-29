@@ -17,7 +17,7 @@ import type {
 } from '@prisma/orm-mongo/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'549b26a69d77ae3f5a1b33d71bbb61cb8d864d5b502894b84bcead02740d47bf'>;
+  StorageHashBase<'d77ab50c8c4353172cf06657816dd9f05a3dabc0e5c70a6cc4c69996c83e476c'>;
 export type ExecutionHash =
   ExecutionHashBase<'1816907b140f3ab1c2ce79af76d339a7c7aed932fa1a654cfb23240cd15dbb63'>;
 export type ProfileHash =
@@ -206,6 +206,8 @@ export namespace Models {
   export type unbound_Ministry = {
     contactEmail: FieldOutputTypes['__unbound__']['Ministry']['contactEmail'];
     contactPhone: FieldOutputTypes['__unbound__']['Ministry']['contactPhone'];
+    coordinatorImagePublicId: FieldOutputTypes['__unbound__']['Ministry']['coordinatorImagePublicId'];
+    coordinatorImageUrl: FieldOutputTypes['__unbound__']['Ministry']['coordinatorImageUrl'];
     coordinatorName: FieldOutputTypes['__unbound__']['Ministry']['coordinatorName'];
     createdAt: FieldOutputTypes['__unbound__']['Ministry']['createdAt'];
     deletedAt: FieldOutputTypes['__unbound__']['Ministry']['deletedAt'];
@@ -725,6 +727,12 @@ type ContractBase = Omit<
                     readonly _id: { readonly bsonType: 'objectId' };
                     readonly contactEmail: { readonly bsonType: readonly ['null', 'string'] };
                     readonly contactPhone: { readonly bsonType: readonly ['null', 'string'] };
+                    readonly coordinatorImagePublicId: {
+                      readonly bsonType: readonly ['null', 'string'];
+                    };
+                    readonly coordinatorImageUrl: {
+                      readonly bsonType: readonly ['null', 'string'];
+                    };
                     readonly coordinatorName: { readonly bsonType: readonly ['null', 'string'] };
                     readonly createdAt: { readonly bsonType: 'date' };
                     readonly deletedAt: { readonly bsonType: readonly ['null', 'date'] };
@@ -1731,6 +1739,14 @@ type ContractBase = Omit<
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/string@1' };
               };
+              readonly coordinatorImagePublicId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/string@1' };
+              };
+              readonly coordinatorImageUrl: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/string@1' };
+              };
               readonly coordinatorName: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/string@1' };
@@ -1802,6 +1818,8 @@ type ContractBase = Omit<
               readonly fields: {
                 readonly contactEmail: { readonly field: 'contactEmail' };
                 readonly contactPhone: { readonly field: 'contactPhone' };
+                readonly coordinatorImagePublicId: { readonly field: 'coordinatorImagePublicId' };
+                readonly coordinatorImageUrl: { readonly field: 'coordinatorImageUrl' };
                 readonly coordinatorName: { readonly field: 'coordinatorName' };
                 readonly createdAt: { readonly field: 'createdAt' };
                 readonly deletedAt: { readonly field: 'deletedAt' };

@@ -11,22 +11,35 @@ export default function ContentImageUpload({
   kind,
   initialUrl,
   name = 'imagePublicId',
+  removeName = '',
   label = 'Choose image',
   previewClassName = 'size-[112px]',
   buttonVariant = 'outline',
   showHint = true,
+  allowRemove = false,
 }) {
   const inputRef = useRef(null);
   const [preview, setPreview] = useState(initialUrl || '');
   const [publicId, setPublicId] = useState('');
+  const [removed, setRemoved] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [message, setMessage] = useState('');
+
+  function handleRemove() {
+    if (preview?.startsWith('blob:')) URL.revokeObjectURL(preview);
+    setPreview('');
+    setPublicId('');
+    setRemoved(true);
+    setMessage('');
+    if (inputRef.current) inputRef.current.value = '';
+  }
 
   async function handleChange(event) {
     const file = event.target.files?.[0];
     if (!file) return;
     setMessage('');
     setPublicId('');
+    setRemoved(false);
     if (!ALLOWED_TYPES.includes(file.type) || file.size > MAX_BYTES) {
       setMessage('Choose a JPG, PNG, or WebP image no larger than 5 MB.');
       return;
@@ -84,6 +97,9 @@ export default function ContentImageUpload({
         </div>
       )}
       <input type="hidden" name={name} value={publicId} />
+      {removeName && (
+        <input type="hidden" name={removeName} value={removed ? '1' : ''} />
+      )}
       <input
         ref={inputRef}
         type="file"
@@ -108,6 +124,16 @@ export default function ContentImageUpload({
       >
         {uploading ? 'Uploading…' : label}
       </button>
+      {allowRemove && preview && (
+        <button
+          type="button"
+          onClick={handleRemove}
+          disabled={uploading}
+          className="mt-2 w-full font-switzer text-[12px] font-semibold text-admin-muted hover:text-admin-red"
+        >
+          Remove photo
+        </button>
+      )}
       {message && (
         <p className="mt-2 font-switzer text-[11px] text-admin-error-text">
           {message}

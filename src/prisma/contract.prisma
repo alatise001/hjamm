@@ -254,8 +254,10 @@ model Ministry {
   id              ObjectId  @id @map("_id")
   name            String
   slug            String    @unique
-  coordinatorName String?
-  description     String
+  coordinatorName          String?
+  coordinatorImageUrl      String?
+  coordinatorImagePublicId String? // Cloudinary public_id for replacement and purge
+  description              String
   meetingSchedule String? // e.g. "Every Tuesday, 7:00 PM ET"
   contactPhone    String?
   contactEmail    String?
