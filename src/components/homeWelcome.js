@@ -61,6 +61,7 @@ export default function HomeWelcome({ event }) {
             remains faithful to the Magisterium and the Sacred Tradition of the
             Catholic Church.
             <br />
+            <br />
             Our Message to you is that God Loves you and wants the best for you
             in life. We the members of Hearts of Jesus and Mary Ministries are
             consistently praying for you.

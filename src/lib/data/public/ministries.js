@@ -23,6 +23,9 @@ function toPublicMinistry(ministry) {
     coordinatorImageUrl: ministry.coordinatorImageUrl ?? null,
     description: ministry.description,
     meetingSchedule: ministry.meetingSchedule,
+    meetingLinks: Array.isArray(ministry.meetingLinks)
+      ? ministry.meetingLinks
+      : [],
     contactPhone: ministry.contactPhone,
     contactEmail: ministry.contactEmail,
     imageUrl: ministry.imageUrl,

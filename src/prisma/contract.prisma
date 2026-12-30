@@ -259,6 +259,7 @@ model Ministry {
   coordinatorImagePublicId String? // Cloudinary public_id for replacement and purge
   description              String
   meetingSchedule String? // e.g. "Every Tuesday, 7:00 PM ET"
+  meetingLinks    String[]
   contactPhone    String?
   contactEmail    String?
   imageUrl        String?

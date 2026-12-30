@@ -73,9 +73,10 @@ export default function GallerySubmissionForm() {
 
   async function handleSubmit(event) {
     event.preventDefault();
+    const form = event.currentTarget;
     setPending(true);
     setMessage('');
-    const formData = new FormData(event.currentTarget);
+    const formData = new FormData(form);
     formData.set('publicId', publicId);
     const result = await submitGalleryPhoto(null, formData);
     setPending(false);
@@ -85,7 +86,7 @@ export default function GallerySubmissionForm() {
     }
     setOk(true);
     setMessage(result.message);
-    event.currentTarget.reset();
+    form.reset();
     setPublicId('');
     setFileName('');
     if (preview) URL.revokeObjectURL(preview);

@@ -38,7 +38,7 @@ export default async function Gallery() {
                     {
                         gallery.map((item) => (
 
-                            <GalleryBlock key={item.id} year={item.year} images={item.photos} title={item.title} coverImg={item.coverImageUrl} />
+                            <GalleryBlock key={item.id} year={item.year} images={item.photos} title={item.title} description={item.description} coverImg={item.coverImageUrl} />
                         ))
                     }
                 </div>
