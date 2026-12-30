@@ -1,6 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowLeft, HandHelping } from 'lucide-react';
+import { ArrowLeft, ExternalLink, HandHelping } from 'lucide-react';
 
 import PetitionForm from '@/components/petitoionForm';
 import { routes } from '@/routes';
@@ -41,7 +41,9 @@ export default function MinistryDetail({ ministry }) {
               {ministry.coordinatorImageUrl && (
                 <Image
                   src={ministry.coordinatorImageUrl}
-                  alt={ministry.coordinatorName || `${ministry.name} coordinator`}
+                  alt={
+                    ministry.coordinatorName || `${ministry.name} coordinator`
+                  }
                   fill
                   className="object-cover"
                   sizes="142px"
@@ -53,7 +55,7 @@ export default function MinistryDetail({ ministry }) {
                 {ministry.coordinatorName || 'Ministry coordinator'}
               </p>
               <p className="text-[11px] md:text-[14px] tracking-[1.4px] text-[#D9D9D9]">
-                {ministry.name} coordinator
+                {ministry.name} Leader
               </p>
             </div>
           </div>
@@ -61,6 +63,24 @@ export default function MinistryDetail({ ministry }) {
           <div className="flex flex-col gap-3 font-gambetta text-[16px] md:text-[24px] tracking-[-0.48px] text-white">
             <p>{ministry.description}</p>
             {ministry.meetingSchedule && <p>{ministry.meetingSchedule}</p>}
+            {ministry.meetingLinks?.length > 0 && (
+              <div className="mt-2 flex flex-wrap items-center justify-center gap-3">
+                {ministry.meetingLinks.map((link, index) => (
+                  <a
+                    key={`${link}-${index}`}
+                    href={link}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 rounded-full border border-white/40 bg-white/10 px-5 py-2 font-switzer text-xs font-semibold uppercase tracking-[1.2px] text-white transition-colors hover:bg-white hover:text-[#8B3A3A] sm:text-sm"
+                  >
+                    {ministry.meetingLinks.length === 1
+                      ? 'Join Meeting'
+                      : `Join Meeting ${index + 1}`}
+                    <ExternalLink aria-hidden="true" className="size-4" />
+                  </a>
+                ))}
+              </div>
+            )}
             {ministry.contactEmail && <p>{ministry.contactEmail}</p>}
             {/* {ministry.contactPhone && <p>{ministry.contactPhone}</p>} */}
           </div>

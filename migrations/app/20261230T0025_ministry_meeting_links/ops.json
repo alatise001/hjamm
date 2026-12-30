@@ -1,0 +1,502 @@
+[
+  {
+    "id": "field.ministries.meetingLinks.fill",
+    "meta": {
+      "rewrite": {
+        "kind": "fill",
+        "collection": "ministries",
+        "field": "meetingLinks"
+      }
+    },
+    "label": "Fill field meetingLinks in collection ministries where it is missing or null",
+    "operationClass": "widening",
+    "name": "field.ministries.meetingLinks.fill",
+    "precheck": [],
+    "run": [
+      {
+        "collection": "ministries",
+        "command": {
+          "kind": "rawUpdateMany",
+          "collection": "ministries",
+          "filter": {
+            "$expr": {
+              "$in": [
+                {
+                  "$type": "$meetingLinks"
+                },
+                [
+                  "missing",
+                  "null"
+                ]
+              ]
+            }
+          },
+          "update": [
+            {
+              "$set": {
+                "meetingLinks": []
+              }
+            }
+          ],
+          "bypassDocumentValidation": true
+        },
+        "meta": {
+          "target": "mongo",
+          "storageHash": "",
+          "lane": "mongo-raw"
+        }
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "no document in ministries has meetingLinks missing or null",
+        "source": {
+          "collection": "ministries",
+          "command": {
+            "kind": "rawAggregate",
+            "collection": "ministries",
+            "pipeline": [
+              {
+                "$match": {
+                  "$expr": {
+                    "$in": [
+                      {
+                        "$type": "$meetingLinks"
+                      },
+                      [
+                        "missing",
+                        "null"
+                      ]
+                    ]
+                  }
+                }
+              },
+              {
+                "$limit": 1
+              }
+            ]
+          },
+          "meta": {
+            "target": "mongo",
+            "storageHash": "",
+            "lane": "mongo-raw"
+          }
+        },
+        "filter": {
+          "kind": "exists",
+          "field": "_id",
+          "exists": true
+        },
+        "expect": "notExists"
+      }
+    ]
+  },
+  {
+    "id": "validator.ministries.update",
+    "label": "Update validator on ministries (added: meetingLinks)",
+    "operationClass": "widening",
+    "precheck": [
+      {
+        "description": "collection ministries exists",
+        "source": {
+          "kind": "listCollections"
+        },
+        "filter": {
+          "kind": "field",
+          "field": "name",
+          "op": "$eq",
+          "value": "ministries"
+        },
+        "expect": "exists",
+        "object": "collection \"ministries\""
+      },
+      {
+        "description": "every document in ministries fits the new validator",
+        "source": {
+          "collection": "ministries",
+          "command": {
+            "kind": "rawAggregate",
+            "collection": "ministries",
+            "pipeline": [
+              {
+                "$match": {
+                  "$nor": [
+                    {
+                      "$jsonSchema": {
+                        "additionalProperties": false,
+                        "bsonType": "object",
+                        "properties": {
+                          "_id": {
+                            "bsonType": "objectId"
+                          },
+                          "contactEmail": {
+                            "bsonType": [
+                              "null",
+                              "string"
+                            ]
+                          },
+                          "contactPhone": {
+                            "bsonType": [
+                              "null",
+                              "string"
+                            ]
+                          },
+                          "coordinatorImagePublicId": {
+                            "bsonType": [
+                              "null",
+                              "string"
+                            ]
+                          },
+                          "coordinatorImageUrl": {
+                            "bsonType": [
+                              "null",
+                              "string"
+                            ]
+                          },
+                          "coordinatorName": {
+                            "bsonType": [
+                              "null",
+                              "string"
+                            ]
+                          },
+                          "createdAt": {
+                            "bsonType": "date"
+                          },
+                          "deletedAt": {
+                            "bsonType": [
+                              "null",
+                              "date"
+                            ]
+                          },
+                          "description": {
+                            "bsonType": "string"
+                          },
+                          "imagePublicId": {
+                            "bsonType": [
+                              "null",
+                              "string"
+                            ]
+                          },
+                          "imageUrl": {
+                            "bsonType": [
+                              "null",
+                              "string"
+                            ]
+                          },
+                          "isVisible": {
+                            "bsonType": "bool"
+                          },
+                          "meetingLinks": {
+                            "bsonType": "array",
+                            "items": {
+                              "bsonType": "string"
+                            }
+                          },
+                          "meetingSchedule": {
+                            "bsonType": [
+                              "null",
+                              "string"
+                            ]
+                          },
+                          "name": {
+                            "bsonType": "string"
+                          },
+                          "slug": {
+                            "bsonType": "string"
+                          },
+                          "sortOrder": {
+                            "bsonType": "int"
+                          },
+                          "updatedAt": {
+                            "bsonType": "date"
+                          }
+                        },
+                        "required": [
+                          "_id",
+                          "createdAt",
+                          "description",
+                          "isVisible",
+                          "meetingLinks",
+                          "name",
+                          "slug",
+                          "sortOrder",
+                          "updatedAt"
+                        ]
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "$limit": 1
+              }
+            ]
+          },
+          "meta": {
+            "target": "mongo",
+            "storageHash": "",
+            "lane": "mongo-raw"
+          }
+        },
+        "filter": {
+          "kind": "exists",
+          "field": "_id",
+          "exists": true
+        },
+        "expect": "notExists"
+      }
+    ],
+    "execute": [
+      {
+        "description": "modify ministries",
+        "command": {
+          "kind": "collMod",
+          "collection": "ministries",
+          "validator": {
+            "$jsonSchema": {
+              "additionalProperties": false,
+              "bsonType": "object",
+              "properties": {
+                "_id": {
+                  "bsonType": "objectId"
+                },
+                "contactEmail": {
+                  "bsonType": [
+                    "null",
+                    "string"
+                  ]
+                },
+                "contactPhone": {
+                  "bsonType": [
+                    "null",
+                    "string"
+                  ]
+                },
+                "coordinatorImagePublicId": {
+                  "bsonType": [
+                    "null",
+                    "string"
+                  ]
+                },
+                "coordinatorImageUrl": {
+                  "bsonType": [
+                    "null",
+                    "string"
+                  ]
+                },
+                "coordinatorName": {
+                  "bsonType": [
+                    "null",
+                    "string"
+                  ]
+                },
+                "createdAt": {
+                  "bsonType": "date"
+                },
+                "deletedAt": {
+                  "bsonType": [
+                    "null",
+                    "date"
+                  ]
+                },
+                "description": {
+                  "bsonType": "string"
+                },
+                "imagePublicId": {
+                  "bsonType": [
+                    "null",
+                    "string"
+                  ]
+                },
+                "imageUrl": {
+                  "bsonType": [
+                    "null",
+                    "string"
+                  ]
+                },
+                "isVisible": {
+                  "bsonType": "bool"
+                },
+                "meetingLinks": {
+                  "bsonType": "array",
+                  "items": {
+                    "bsonType": "string"
+                  }
+                },
+                "meetingSchedule": {
+                  "bsonType": [
+                    "null",
+                    "string"
+                  ]
+                },
+                "name": {
+                  "bsonType": "string"
+                },
+                "slug": {
+                  "bsonType": "string"
+                },
+                "sortOrder": {
+                  "bsonType": "int"
+                },
+                "updatedAt": {
+                  "bsonType": "date"
+                }
+              },
+              "required": [
+                "_id",
+                "createdAt",
+                "description",
+                "isVisible",
+                "meetingLinks",
+                "name",
+                "slug",
+                "sortOrder",
+                "updatedAt"
+              ]
+            }
+          },
+          "validationLevel": "strict",
+          "validationAction": "error"
+        }
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "validator applied on ministries",
+        "source": {
+          "kind": "listCollections"
+        },
+        "filter": {
+          "kind": "and",
+          "exprs": [
+            {
+              "kind": "field",
+              "field": "name",
+              "op": "$eq",
+              "value": "ministries"
+            },
+            {
+              "kind": "field",
+              "field": "options.validationLevel",
+              "op": "$eq",
+              "value": "strict"
+            },
+            {
+              "kind": "field",
+              "field": "options.validationAction",
+              "op": "$eq",
+              "value": "error"
+            },
+            {
+              "kind": "field",
+              "field": "options.validator.$jsonSchema",
+              "op": "$eq",
+              "value": {
+                "additionalProperties": false,
+                "bsonType": "object",
+                "properties": {
+                  "_id": {
+                    "bsonType": "objectId"
+                  },
+                  "contactEmail": {
+                    "bsonType": [
+                      "null",
+                      "string"
+                    ]
+                  },
+                  "contactPhone": {
+                    "bsonType": [
+                      "null",
+                      "string"
+                    ]
+                  },
+                  "coordinatorImagePublicId": {
+                    "bsonType": [
+                      "null",
+                      "string"
+                    ]
+                  },
+                  "coordinatorImageUrl": {
+                    "bsonType": [
+                      "null",
+                      "string"
+                    ]
+                  },
+                  "coordinatorName": {
+                    "bsonType": [
+                      "null",
+                      "string"
+                    ]
+                  },
+                  "createdAt": {
+                    "bsonType": "date"
+                  },
+                  "deletedAt": {
+                    "bsonType": [
+                      "null",
+                      "date"
+                    ]
+                  },
+                  "description": {
+                    "bsonType": "string"
+                  },
+                  "imagePublicId": {
+                    "bsonType": [
+                      "null",
+                      "string"
+                    ]
+                  },
+                  "imageUrl": {
+                    "bsonType": [
+                      "null",
+                      "string"
+                    ]
+                  },
+                  "isVisible": {
+                    "bsonType": "bool"
+                  },
+                  "meetingLinks": {
+                    "bsonType": "array",
+                    "items": {
+                      "bsonType": "string"
+                    }
+                  },
+                  "meetingSchedule": {
+                    "bsonType": [
+                      "null",
+                      "string"
+                    ]
+                  },
+                  "name": {
+                    "bsonType": "string"
+                  },
+                  "slug": {
+                    "bsonType": "string"
+                  },
+                  "sortOrder": {
+                    "bsonType": "int"
+                  },
+                  "updatedAt": {
+                    "bsonType": "date"
+                  }
+                },
+                "required": [
+                  "_id",
+                  "createdAt",
+                  "description",
+                  "isVisible",
+                  "meetingLinks",
+                  "name",
+                  "slug",
+                  "sortOrder",
+                  "updatedAt"
+                ]
+              }
+            }
+          ]
+        },
+        "expect": "exists"
+      }
+    ]
+  }
+]

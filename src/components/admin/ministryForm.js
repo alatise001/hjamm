@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useRef, useState } from 'react';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, Plus, Trash2 } from 'lucide-react';
 
 import { routes } from '@/routes';
 import {
@@ -33,7 +33,26 @@ export default function MinistryForm({ ministry }) {
   const [errors, setErrors] = useState({});
   const [message, setMessage] = useState('');
   const [pending, setPending] = useState(false);
+  const [meetingLinks, setMeetingLinks] = useState(() =>
+    ministry?.meetingLinks?.length ? ministry.meetingLinks : [''],
+  );
   const isEdit = Boolean(ministry);
+
+  function updateMeetingLink(index, value) {
+    setMeetingLinks((prev) =>
+      prev.map((item, i) => (i === index ? value : item)),
+    );
+  }
+
+  function addMeetingLink() {
+    setMeetingLinks((prev) => [...prev, '']);
+  }
+
+  function removeMeetingLink(index) {
+    setMeetingLinks((prev) =>
+      prev.length === 1 ? [''] : prev.filter((_, i) => i !== index),
+    );
+  }
 
   function useSampleValues() {
     const form = formRef.current;
@@ -44,6 +63,7 @@ export default function MinistryForm({ ministry }) {
     form.elements.description.value =
       'We gather youth for spiritual growth and community service.';
     form.elements.meetingSchedule.value = 'Saturdays at 4:00 PM';
+    setMeetingLinks(['https://us06web.zoom.us/j/123456789']);
     form.elements.contactPhone.value = '+234 800 000 0000';
     form.elements.contactEmail.value = 'youth@hjamm.org';
     setErrors({});
@@ -272,6 +292,57 @@ export default function MinistryForm({ ministry }) {
                       placeholder="e.g. Saturdays at 4:00 PM"
                       className={fieldClass}
                     />
+                  </div>
+
+                  <div className="flex flex-col gap-1.5">
+                    <span className={labelClass}>Meeting links</span>
+                    <div className="flex flex-col gap-2">
+                      {meetingLinks.map((link, index) => (
+                        <div key={index} className="flex items-center gap-2">
+                          <Input
+                            name="meetingLinks"
+                            type="url"
+                            value={link}
+                            onChange={(event) =>
+                              updateMeetingLink(index, event.target.value)
+                            }
+                            placeholder="https://us06web.zoom.us/j/..."
+                            aria-label={`Meeting link ${index + 1}`}
+                            aria-invalid={Boolean(errors.meetingLinks)}
+                            className={`${fieldClass} ${
+                              errors.meetingLinks
+                                ? 'border-admin-error-field bg-admin-error-bg'
+                                : ''
+                            }`}
+                          />
+                          {(meetingLinks.length > 1 || link !== '') && (
+                            <Button
+                              type="button"
+                              variant="admin-outline"
+                              size="sm"
+                              aria-label={`Remove meeting link ${index + 1}`}
+                              onClick={() => removeMeetingLink(index)}
+                              className="h-[39px] shrink-0 px-2.5 text-admin-muted hover:text-admin-red"
+                            >
+                              <Trash2 aria-hidden="true" className="size-4" />
+                            </Button>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                    <Button
+                      type="button"
+                      variant="admin-outline"
+                      size="sm"
+                      onClick={addMeetingLink}
+                      className="mt-1 w-fit gap-1.5"
+                    >
+                      <Plus aria-hidden="true" className="size-3.5" />
+                      Add meeting link
+                    </Button>
+                    {errors.meetingLinks && (
+                      <p className={errorClass}>{errors.meetingLinks}</p>
+                    )}
                   </div>
                 </div>
               </SectionCard>

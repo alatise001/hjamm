@@ -18,6 +18,19 @@ import {
 import { publicError } from '@/lib/errors';
 
 const OPTIONAL_TEXT = z.string().trim().max(500).optional().nullable();
+const httpUrl = z
+  .string()
+  .trim()
+  .max(500, 'Meeting link is too long.')
+  .refine((value) => {
+    try {
+      const parsed = new URL(value);
+      return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+    } catch {
+      return false;
+    }
+  }, 'Enter valid http(s) meeting links.');
+
 const ministrySchema = z.object({
   name: z.string().trim().min(1, 'Ministry name is required.').max(160),
   description: z
@@ -27,6 +40,10 @@ const ministrySchema = z.object({
     .max(4000),
   coordinatorName: OPTIONAL_TEXT,
   meetingSchedule: OPTIONAL_TEXT,
+  meetingLinks: z
+    .array(httpUrl)
+    .max(20, 'Add at most 20 meeting links.')
+    .default([]),
   contactPhone: z.string().trim().max(80).optional().nullable(),
   contactEmail: z
     .string()
@@ -40,11 +57,16 @@ const ministrySchema = z.object({
 
 function readMinistryForm(formData) {
   const optional = (name) => formData.get(name) || undefined;
+  const meetingLinks = formData
+    .getAll('meetingLinks')
+    .map((value) => (typeof value === 'string' ? value.trim() : ''))
+    .filter(Boolean);
   return {
     name: formData.get('name'),
     description: formData.get('description'),
     coordinatorName: optional('coordinatorName'),
     meetingSchedule: optional('meetingSchedule'),
+    meetingLinks,
     contactPhone: optional('contactPhone'),
     contactEmail: optional('contactEmail'),
     sortOrder: optional('displayOrder') ?? 0,
@@ -54,7 +76,7 @@ function readMinistryForm(formData) {
 
 function fieldErrors(error) {
   return Object.fromEntries(
-    error.issues.map((issue) => [issue.path.join('.'), issue.message]),
+    error.issues.map((issue) => [issue.path[0] || issue.path.join('.'), issue.message]),
   );
 }
 
@@ -104,6 +126,7 @@ async function saveMinistry(formData, id) {
     description: parsed.data.description,
     coordinatorName: parsed.data.coordinatorName,
     meetingSchedule: parsed.data.meetingSchedule,
+    meetingLinks: parsed.data.meetingLinks,
     contactPhone: parsed.data.contactPhone,
     contactEmail: parsed.data.contactEmail,
     sortOrder: parsed.data.sortOrder,

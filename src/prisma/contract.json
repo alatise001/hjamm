@@ -1234,6 +1234,16 @@
                   "kind": "scalar"
                 }
               },
+              "meetingLinks": {
+                "many": {
+                  "elementNullable": false
+                },
+                "nullable": false,
+                "type": {
+                  "codecId": "mongo/string@1",
+                  "kind": "scalar"
+                }
+              },
               "meetingSchedule": {
                 "nullable": true,
                 "type": {
@@ -1325,6 +1335,9 @@
                 },
                 "isVisible": {
                   "field": "isVisible"
+                },
+                "meetingLinks": {
+                  "field": "meetingLinks"
                 },
                 "meetingSchedule": {
                   "field": "meetingSchedule"
@@ -3283,6 +3296,12 @@
                     "isVisible": {
                       "bsonType": "bool"
                     },
+                    "meetingLinks": {
+                      "bsonType": "array",
+                      "items": {
+                        "bsonType": "string"
+                      }
+                    },
                     "meetingSchedule": {
                       "bsonType": [
                         "null",
@@ -3307,6 +3326,7 @@
                     "createdAt",
                     "description",
                     "isVisible",
+                    "meetingLinks",
                     "name",
                     "slug",
                     "sortOrder",
@@ -4128,7 +4148,7 @@
         "kind": "mongo-database"
       }
     },
-    "storageHash": "d77ab50c8c4353172cf06657816dd9f05a3dabc0e5c70a6cc4c69996c83e476c"
+    "storageHash": "826bb4b0ef42d31ae75305bcb6744da67179dcdc095bc99ef9be6561e425d71b"
   },
   "execution": {
     "executionHash": "1816907b140f3ab1c2ce79af76d339a7c7aed932fa1a654cfb23240cd15dbb63",
