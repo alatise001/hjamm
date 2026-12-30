@@ -23,7 +23,13 @@ import {
 } from "@/lib/errors";
 
 function ministryToEntry(ministry) {
-  return { ...ministry, id: String(ministry.id) };
+  return {
+    ...ministry,
+    id: String(ministry.id),
+    meetingLinks: Array.isArray(ministry.meetingLinks)
+      ? ministry.meetingLinks
+      : [],
+  };
 }
 
 async function requireEditor() {
@@ -144,6 +150,7 @@ export async function createMinistryData(input) {
       coordinatorImagePublicId: input.coordinatorImagePublicId ?? null,
       description: input.description,
       meetingSchedule: input.meetingSchedule ?? null,
+      meetingLinks: input.meetingLinks ?? [],
       contactPhone: input.contactPhone ?? null,
       contactEmail: input.contactEmail ?? null,
       imageUrl: input.imageUrl ?? null,
@@ -192,6 +199,7 @@ export async function updateMinistryData({ id, ...input }) {
           : (ministry.coordinatorImagePublicId ?? null),
       description: input.description,
       meetingSchedule: input.meetingSchedule ?? null,
+      meetingLinks: input.meetingLinks ?? ministry.meetingLinks ?? [],
       contactPhone: input.contactPhone ?? null,
       contactEmail: input.contactEmail ?? null,
       imageUrl: input.imageUrl ?? ministry.imageUrl ?? null,
