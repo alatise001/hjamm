@@ -7,6 +7,7 @@ import HeaderDesktop from '@/components/headerDesktop';
 import { Toaster } from '@/components/ui/sonner';
 import SiteChrome from '@/components/siteChrome';
 import AnnouncementBanner from '@/components/announcementBanner';
+import { MotionProvider } from '@/components/motionPrimitives';
 import { getPublicSiteSettings } from '@/lib/data/public/settings';
 import { getPublicMinistries } from '@/lib/data/public/ministries';
 import { Analytics } from '@vercel/analytics/next';
@@ -68,21 +69,23 @@ export default async function RootLayout({ children }) {
       className={`${geistSans.variable} ${geistMono.variable} ${gambetta.variable} ${switzer.variable} h-full antialiased`}
     >
       <body className="min-h-full">
-        <SiteChrome>
-          <AnnouncementBanner settings={settings} />
-          <Header announcementActive={settings.announcementActive} />
-          <HeaderDesktop
-            announcementActive={settings.announcementActive}
-            donateUrl={settings.donateUrl}
-            ministries={ministries}
-          />
-        </SiteChrome>
-        {children}
-        <Analytics />
-        <SiteChrome>
-          <Toaster position="top-center" />
-          <Footer settings={settings} />
-        </SiteChrome>
+        <MotionProvider>
+          <SiteChrome>
+            <AnnouncementBanner settings={settings} />
+            <Header announcementActive={settings.announcementActive} />
+            <HeaderDesktop
+              announcementActive={settings.announcementActive}
+              donateUrl={settings.donateUrl}
+              ministries={ministries}
+            />
+          </SiteChrome>
+          {children}
+          <Analytics />
+          <SiteChrome>
+            <Toaster position="top-center" />
+            <Footer settings={settings} />
+          </SiteChrome>
+        </MotionProvider>
       </body>
     </html>
   );

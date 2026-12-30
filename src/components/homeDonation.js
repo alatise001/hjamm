@@ -3,26 +3,29 @@ import Image from 'next/image';
 import { ArrowRight } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
+import { EditorialReveal, ParallaxLayer } from '@/components/motionPrimitives';
 
 export default function HomeDonation({ donateUrl }) {
   return (
     <section className="relative overflow-hidden bg-[#8B3A3A] px-6 py-16 text-center md:px-12 md:py-24">
-      <Image
-        src="/figma-home/donation-pattern.png"
-        alt=""
-        fill
-        unoptimized
-        className="object-cover opacity-10"
-        sizes="100vw"
-      />
-      <Image
-        src="/figma-home/donation-ornament.svg"
-        alt=""
-        fill
-        className="object-cover opacity-10"
-        sizes="100vw"
-      />
-      <div className="relative mx-auto flex max-w-[896px] flex-col items-center gap-8">
+      <ParallaxLayer speed={18} className="pointer-events-none absolute -inset-y-6 inset-x-0">
+        <Image
+          src="/figma-home/donation-pattern.png"
+          alt=""
+          fill
+          unoptimized
+          className="object-cover opacity-10"
+          sizes="100vw"
+        />
+        <Image
+          src="/figma-home/donation-ornament.svg"
+          alt=""
+          fill
+          className="object-cover opacity-10"
+          sizes="100vw"
+        />
+      </ParallaxLayer>
+      <EditorialReveal className="relative mx-auto flex max-w-[896px] flex-col items-center gap-8">
         <h2 className="font-gambetta text-[36px] font-medium leading-[1.1] tracking-[-0.48px] text-white md:text-[48px]">
           Help Us Keep the Sanctuary Light
           <br className="hidden md:block" /> Burning
@@ -65,7 +68,7 @@ export default function HomeDonation({ donateUrl }) {
         <p className="pt-2 font-switzer text-[14px] italic text-white/70">
           All gifts are tax-deductible. Thank you for your faithful support.
         </p>
-      </div>
+      </EditorialReveal>
     </section>
   );
 }

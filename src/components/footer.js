@@ -1,6 +1,10 @@
 import Image from 'next/image';
 import Link from 'next/link';
 
+import {
+  EditorialDivider,
+  EditorialReveal,
+} from '@/components/motionPrimitives';
 import { routes } from '@/routes';
 
 export default function Footer({ settings }) {
@@ -14,7 +18,7 @@ export default function Footer({ settings }) {
 
   return (
     <footer className="border-t border-[#D4AF371A] bg-[#F5F1ED] px-6 pb-8 pt-16 md:px-12 md:pt-20">
-      <div className="mx-auto grid max-w-[1280px] gap-12 md:grid-cols-4 md:gap-10">
+      <EditorialReveal className="mx-auto grid max-w-[1280px] gap-12 md:grid-cols-4 md:gap-10">
         <div className="flex flex-col gap-6 md:col-span-2">
           <Link href={routes.home} className="flex items-center gap-3">
             <Image
@@ -73,9 +77,14 @@ export default function Footer({ settings }) {
             ['Live Prayer', routes.livePrayer],
           ]}
         />
-      </div>
+      </EditorialReveal>
 
-      <div className="mx-auto mt-14 flex max-w-[1280px] flex-col gap-5 border-t border-[#D4AF371A] pt-10 text-center md:flex-row md:items-center md:justify-between md:text-left">
+      <EditorialDivider origin="left" className="mx-auto mt-14 h-px max-w-[1280px] bg-[#D4AF371A]" />
+      <EditorialReveal
+        delay={0.08}
+        y={10}
+        className="mx-auto flex max-w-[1280px] flex-col gap-5 pt-10 text-center md:flex-row md:items-center md:justify-between md:text-left"
+      >
         <p className="font-switzer text-[14px] italic text-[#9CA3AF]">
           May the Sacred Heart of Jesus and the Immaculate Heart of Mary be
           praised forever.
@@ -84,7 +93,7 @@ export default function Footer({ settings }) {
           © {currentYear} {' '}Hearts of Jesus &amp; Mary Ministries. All Rights
           Reserved.
         </p>
-      </div>
+      </EditorialReveal>
     </footer>
   );
 }

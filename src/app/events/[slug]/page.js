@@ -3,6 +3,15 @@ import Image from 'next/image';
 import { notFound } from 'next/navigation';
 
 import { Button } from '@/components/ui/button';
+import {
+  EditorialDivider,
+  EditorialMaskReveal,
+  EditorialReveal,
+  HoverLift,
+  QuoteReveal,
+  StaggerGrid,
+  StaggerItem,
+} from '@/components/motionPrimitives';
 import { ArrowLeft, ArrowRight, Calendar, Clock, DollarSign, ImageIcon, MapPin, UsersRound } from 'lucide-react';
 import { getPublicEvent, getPublicEvents } from '@/lib/data/public/events';
 import { routes } from '@/routes';
@@ -46,29 +55,33 @@ export default async function EventDetailsPage({ params }) {
       </section>
 
       <section className="flex flex-col gap-8 lg:gap-16 px-6 md:px-12">
-        <h1 className="font-gambetta text-[#2C2C2C] text-[24px] lg:text-[48px] font-medium tracking-[-0.48px]">
-          {event.title}
-        </h1>
+        <EditorialReveal>
+          <h1 className="font-gambetta text-[#2C2C2C] text-[24px] lg:text-[48px] font-medium tracking-[-0.48px]">
+            {event.title}
+          </h1>
+        </EditorialReveal>
 
         <div>
-          {event.bannerImageUrl ? (
-            <div className="relative h-[60vh] w-full lg:h-[773px]">
-              <Image
-                src={event.bannerImageUrl}
-                alt={event.title}
-                fill
-                unoptimized
-                className="object-cover"
-                sizes="100vw"
-              />
-            </div>
-          ) : (
-            <div className="h-[60vh] lg:h-[773px] w-full bg-[#F5F1ED] flex items-center justify-center">
-              <ImageIcon aria-hidden="true" className="size-12 text-[#8B3A3A]" />
-            </div>
-          )}
+          <EditorialMaskReveal>
+            {event.bannerImageUrl ? (
+              <div className="relative h-[60vh] w-full lg:h-[773px]">
+                <Image
+                  src={event.bannerImageUrl}
+                  alt={event.title}
+                  fill
+                  unoptimized
+                  className="object-cover"
+                  sizes="100vw"
+                />
+              </div>
+            ) : (
+              <div className="h-[60vh] lg:h-[773px] w-full bg-[#F5F1ED] flex items-center justify-center">
+                <ImageIcon aria-hidden="true" className="size-12 text-[#8B3A3A]" />
+              </div>
+            )}
+          </EditorialMaskReveal>
 
-          <div className="flex flex-col gap-4 bg-[#F5F1ED] lg:gap-8 px-8 lg:px-16 lg:py-8.5 py-4">
+          <EditorialReveal delay={0.08} className="flex flex-col gap-4 bg-[#F5F1ED] lg:gap-8 px-8 lg:px-16 lg:py-8.5 py-4">
             <div className="flex items-center gap-2 text-[#8B3A3A] text-[10px] lg:text-[18px] font-bold font-switzer">
               <Calendar className="h-3.5 w-3.5" />
               <p>{formatEventDate(event.startDate)}</p>
@@ -111,7 +124,7 @@ export default async function EventDetailsPage({ params }) {
               {event.description}
             </p>
 
-            <div className="h-[1.3px] w-full self-center bg-[#8B3A3A1A] my-4" />
+            <EditorialDivider origin="left" className="h-[1.3px] w-full self-center bg-[#8B3A3A1A] my-4" />
 
             <div className="flex flex-col lg:flex-row lg:justify-between lg:items-center gap-1.5">
               <div className="flex flex-col gap-1.5">
@@ -138,15 +151,17 @@ export default async function EventDetailsPage({ params }) {
                 </Button>
               )}
             </div>
-          </div>
+          </EditorialReveal>
         </div>
       </section>
 
       <section className="bg-[#8B3A3A] w-full py-8 lg:py-24 lg:px-46.25 px-6 flex flex-col gap-5 md:gap-10">
-        <h2 className="text-white text-[24px] lg:text-[48px] italic font-gambetta leading-10 text-center">
-          Commit to the Encounter
-        </h2>
-        <div className="flex flex-col md:flex-row md:justify-center gap-6 lg:gap-8">
+        <QuoteReveal>
+          <h2 className="text-white text-[24px] lg:text-[48px] italic font-gambetta leading-10 text-center">
+            Commit to the Encounter
+          </h2>
+        </QuoteReveal>
+        <EditorialReveal delay={0.08} className="flex flex-col md:flex-row md:justify-center gap-6 lg:gap-8">
           {event.registrationUrl ? (
             <Button asChild className="h-[52px] w-full bg-white text-[#8B3A3A] md:w-fit">
               <a
@@ -175,11 +190,11 @@ export default async function EventDetailsPage({ params }) {
               View all events
             </Link>
           </Button>
-        </div>
+        </EditorialReveal>
       </section>
 
       <section className="bg-white w-full py-8 px-6 md:px-11.5 flex flex-col gap-6 md:gap-12.5">
-        <div className="text-center flex flex-col gap-3">
+        <EditorialReveal className="text-center flex flex-col gap-3">
           <p className="text-[#D4AF37] text-left font-gambetta text-[12px] font-bold uppercase tracking-[3.5px] leading-20px">
             FURTHER EXPLORATION
           </p>
@@ -192,45 +207,48 @@ export default async function EventDetailsPage({ params }) {
               </Link>
             </div>
           </div>
-        </div>
+        </EditorialReveal>
         {relatedEvents.length > 0 && (
-          <div className="grid gap-4 md:grid-cols-3">
+          <StaggerGrid className="grid gap-4 md:grid-cols-3">
             {relatedEvents.map((related) => (
-              <Link
-                key={related.id}
-                href={routes.eventsDetails(related.slug)}
-                className="overflow-hidden rounded-[9px] border border-[#E8E3DD] bg-white"
-              >
-                {related.bannerImageUrl ? (
-                  <div className="relative h-40">
-                    <Image
-                      src={related.bannerImageUrl}
-                      alt={related.title}
-                      fill
-                      unoptimized
-                      className="object-cover"
-                      sizes="(min-width: 768px) 33vw, 100vw"
-                    />
-                  </div>
-                ) : (
-                  <div className="flex h-40 items-center justify-center bg-[#F5F1ED]">
-                    <ImageIcon
-                      aria-hidden="true"
-                      className="size-8 text-[#8B3A3A]"
-                    />
-                  </div>
-                )}
-                <div className="p-4">
-                  <h3 className="font-gambetta text-[18px] text-[#2C2C2C]">
-                    {related.title}
-                  </h3>
-                  <p className="mt-1 font-switzer text-[12px] text-[#4B5563]">
-                    {formatEventDate(related.startDate)}
-                  </p>
-                </div>
-              </Link>
+              <StaggerItem key={related.id}>
+                <HoverLift>
+                  <Link
+                    href={routes.eventsDetails(related.slug)}
+                    className="block overflow-hidden rounded-[9px] border border-[#E8E3DD] bg-white"
+                  >
+                    {related.bannerImageUrl ? (
+                      <div className="relative h-40">
+                        <Image
+                          src={related.bannerImageUrl}
+                          alt={related.title}
+                          fill
+                          unoptimized
+                          className="object-cover"
+                          sizes="(min-width: 768px) 33vw, 100vw"
+                        />
+                      </div>
+                    ) : (
+                      <div className="flex h-40 items-center justify-center bg-[#F5F1ED]">
+                        <ImageIcon
+                          aria-hidden="true"
+                          className="size-8 text-[#8B3A3A]"
+                        />
+                      </div>
+                    )}
+                    <div className="p-4">
+                      <h3 className="font-gambetta text-[18px] text-[#2C2C2C]">
+                        {related.title}
+                      </h3>
+                      <p className="mt-1 font-switzer text-[12px] text-[#4B5563]">
+                        {formatEventDate(related.startDate)}
+                      </p>
+                    </div>
+                  </Link>
+                </HoverLift>
+              </StaggerItem>
             ))}
-          </div>
+          </StaggerGrid>
         )}
       </section>
     </div>
