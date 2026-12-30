@@ -2,13 +2,17 @@
 import Image from 'next/image';
 import Link from 'next/link';
 
+import {
+  EditorialMaskReveal,
+  EditorialReveal,
+} from '@/components/motionPrimitives';
 import { routes } from '@/routes';
 
 export default function HomeWelcome({ event }) {
   return (
     <section className="bg-white px-6 py-12 md:px-10 md:py-[49px]">
       <div className="mx-auto grid max-w-[1280px] items-center gap-12 lg:grid-cols-2 lg:gap-16">
-        <div className="relative mx-auto aspect-[1.03] max-h-[651px] w-full max-w-[535px] overflow-hidden rounded-[13px] bg-[#8B3A3A] lg:max-w-none">
+        <EditorialMaskReveal className="relative mx-auto aspect-[1.03] max-h-[651px] w-full max-w-[535px] overflow-hidden rounded-[13px] bg-[#8B3A3A] lg:max-w-none">
           <Image
             src="/figma-home/welcome-overlay.png"
             alt=""
@@ -25,9 +29,12 @@ export default function HomeWelcome({ event }) {
             className="object-contain p-8"
             sizes="(min-width: 1024px) 50vw, 100vw"
           />
-        </div>
+        </EditorialMaskReveal>
 
-        <div className="mx-auto flex w-full max-w-[535px] flex-col gap-4 md:text-center lg:mx-0 lg:text-left">
+        <EditorialReveal
+          delay={0.08}
+          className="mx-auto flex w-full max-w-[535px] flex-col gap-4 md:text-center lg:mx-0 lg:text-left"
+        >
           {event && (
             <Link
               href={routes.eventsDetails(event.slug)}
@@ -63,7 +70,7 @@ export default function HomeWelcome({ event }) {
             the best for you in life. We the members of Hearts of Jesus and Mary
             Ministries are consistently praying for you.
           </p>
-        </div>
+        </EditorialReveal>
       </div>
     </section>
   );
