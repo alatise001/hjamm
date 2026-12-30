@@ -76,7 +76,7 @@ export default function Header({ announcementActive = false }) {
                 </h1>
                 <p
                   onClick={() => setIsMenuOpen(false)}
-                  className="text-[#D4AF37] text-[10px] font-medium uppercase font-switzer tracking-[1px]"
+                  className="text-[#8B3A3A] text-[10px] font-medium uppercase font-switzer tracking-[1px]"
                 >
                   Hearts of Jesus & Mary ministries
                 </p>
