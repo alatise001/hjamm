@@ -4,6 +4,14 @@ import { notFound } from 'next/navigation';
 import { ArrowLeft, HandCoins } from 'lucide-react';
 
 import BooksBlock from '@/components/booksBlock';
+import {
+  EditorialDivider,
+  EditorialMaskReveal,
+  EditorialReveal,
+  HoverLift,
+  StaggerGrid,
+  StaggerItem,
+} from '@/components/motionPrimitives';
 import { Button } from '@/components/ui/button';
 import { getPublicBook, getPublicBooks } from '@/lib/data/public/content';
 import { routes } from '@/routes';
@@ -38,7 +46,7 @@ export default async function BookDetails({ params }) {
       </section>
 
       <section className="flex flex-col gap-7 bg-white px-6 py-8 md:px-[36px] md:py-[70px] lg:flex-row lg:justify-between lg:gap-16">
-        <div className="relative h-[441px] w-full max-w-[329px] self-center bg-[#F5F1ED]">
+        <EditorialMaskReveal className="relative h-[441px] w-full max-w-[329px] self-center bg-[#F5F1ED]">
           {book.coverImageUrl && (
             <Image
               src={book.coverImageUrl}
@@ -48,8 +56,8 @@ export default async function BookDetails({ params }) {
               className="object-contain"
             />
           )}
-        </div>
-        <div className="flex w-full flex-col gap-6 md:justify-between">
+        </EditorialMaskReveal>
+        <EditorialReveal delay={0.08} className="flex w-full flex-col gap-6 md:justify-between">
           <div className="flex flex-col items-center gap-3 text-center lg:w-[60%] lg:items-start lg:text-left">
             <p className="font-gambetta text-[32px] font-medium tracking-[-0.6px] text-[#2C2C2C] md:text-[60px]">
               {book.title}
@@ -77,39 +85,44 @@ export default async function BookDetails({ params }) {
               </a>
             </Button>
           </div>
-        </div>
+        </EditorialReveal>
       </section>
 
-      <section className="flex flex-col gap-7 bg-white px-6 py-8 md:items-start md:px-8 md:py-16">
+      <EditorialReveal className="flex flex-col gap-7 bg-white px-6 py-8 md:items-start md:px-8 md:py-16">
         <div>
           <h2 className="font-gambetta text-2xl text-[#2C2C2C] md:text-[32px]">
             About this Book
           </h2>
-          <div className="my-3 h-px w-24 bg-[#D4AF37]" />
+          <EditorialDivider origin="left" className="my-3 h-px w-24 bg-[#D4AF37]" />
         </div>
         <p className="max-w-[1100px] whitespace-pre-line font-gambetta text-[12px] text-[#4B5563] md:text-[18px]">
           {book.description || 'More information about this book will be available soon.'}
         </p>
-      </section>
+      </EditorialReveal>
 
       {related.length > 0 && (
         <section className="bg-white px-6 py-8 md:px-11.5">
-          <h2 className="mb-8 font-gambetta text-2xl text-[#2C2C2C] md:text-[32px]">
-            Explore Similar Spiritual Works
-          </h2>
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+          <EditorialReveal>
+            <h2 className="mb-8 font-gambetta text-2xl text-[#2C2C2C] md:text-[32px]">
+              Explore Similar Spiritual Works
+            </h2>
+          </EditorialReveal>
+          <StaggerGrid className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
             {related.map((entry) => (
-              <BooksBlock
-                key={entry.id}
-                title={entry.title}
-                author={entry.author}
-                price={`${entry.currency} ${Number(entry.price).toFixed(2)}`}
-                img={entry.coverImageUrl}
-                link={entry.purchaseUrl}
-                route={`/books/${entry.slug}`}
-              />
+              <StaggerItem key={entry.id}>
+                <HoverLift>
+                  <BooksBlock
+                    title={entry.title}
+                    author={entry.author}
+                    price={`${entry.currency} ${Number(entry.price).toFixed(2)}`}
+                    img={entry.coverImageUrl}
+                    link={entry.purchaseUrl}
+                    route={`/books/${entry.slug}`}
+                  />
+                </HoverLift>
+              </StaggerItem>
             ))}
-          </div>
+          </StaggerGrid>
         </section>
       )}
     </div>
