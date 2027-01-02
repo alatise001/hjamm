@@ -123,6 +123,27 @@
               }
             ]
           },
+          "MeetingPlatform": {
+            "codecId": "mongo/string@1",
+            "members": [
+              {
+                "name": "ZOOM",
+                "value": "ZOOM"
+              },
+              {
+                "name": "GOOGLE_MEET",
+                "value": "GOOGLE_MEET"
+              },
+              {
+                "name": "MICROSOFT_TEAMS",
+                "value": "MICROSOFT_TEAMS"
+              },
+              {
+                "name": "OTHER",
+                "value": "OTHER"
+              }
+            ]
+          },
           "ModerationStatus": {
             "codecId": "mongo/string@1",
             "members": [
@@ -1447,7 +1468,7 @@
           "PrayerLine": {
             "fields": {
               "accessCode": {
-                "nullable": false,
+                "nullable": true,
                 "type": {
                   "codecId": "mongo/string@1",
                   "kind": "scalar"
@@ -1461,7 +1482,7 @@
                 }
               },
               "dialNumber": {
-                "nullable": false,
+                "nullable": true,
                 "type": {
                   "codecId": "mongo/string@1",
                   "kind": "scalar"
@@ -1491,6 +1512,26 @@
                 "nullable": false,
                 "type": {
                   "codecId": "mongo/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "meetingPlatform": {
+                "nullable": true,
+                "type": {
+                  "codecId": "mongo/string@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "MeetingPlatform",
+                  "namespaceId": "__unbound__",
+                  "plane": "domain"
+                }
+              },
+              "meetingUrl": {
+                "nullable": true,
+                "type": {
+                  "codecId": "mongo/string@1",
                   "kind": "scalar"
                 }
               },
@@ -1544,6 +1585,12 @@
                 },
                 "isActive": {
                   "field": "isActive"
+                },
+                "meetingPlatform": {
+                  "field": "meetingPlatform"
+                },
+                "meetingUrl": {
+                  "field": "meetingUrl"
                 },
                 "name": {
                   "field": "name"
@@ -3414,13 +3461,19 @@
                       "bsonType": "objectId"
                     },
                     "accessCode": {
-                      "bsonType": "string"
+                      "bsonType": [
+                        "null",
+                        "string"
+                      ]
                     },
                     "createdAt": {
                       "bsonType": "date"
                     },
                     "dialNumber": {
-                      "bsonType": "string"
+                      "bsonType": [
+                        "null",
+                        "string"
+                      ]
                     },
                     "frequency": {
                       "bsonType": "string",
@@ -3432,6 +3485,25 @@
                     },
                     "isActive": {
                       "bsonType": "bool"
+                    },
+                    "meetingPlatform": {
+                      "bsonType": [
+                        "null",
+                        "string"
+                      ],
+                      "enum": [
+                        "ZOOM",
+                        "GOOGLE_MEET",
+                        "MICROSOFT_TEAMS",
+                        "OTHER",
+                        null
+                      ]
+                    },
+                    "meetingUrl": {
+                      "bsonType": [
+                        "null",
+                        "string"
+                      ]
                     },
                     "name": {
                       "bsonType": "string"
@@ -3451,9 +3523,7 @@
                   },
                   "required": [
                     "_id",
-                    "accessCode",
                     "createdAt",
-                    "dialNumber",
                     "frequency",
                     "isActive",
                     "name",
@@ -4096,6 +4166,15 @@
                 "PRAYER"
               ]
             },
+            "MeetingPlatform": {
+              "kind": "valueSet",
+              "values": [
+                "ZOOM",
+                "GOOGLE_MEET",
+                "MICROSOFT_TEAMS",
+                "OTHER"
+              ]
+            },
             "ModerationStatus": {
               "kind": "valueSet",
               "values": [
@@ -4148,7 +4227,7 @@
         "kind": "mongo-database"
       }
     },
-    "storageHash": "826bb4b0ef42d31ae75305bcb6744da67179dcdc095bc99ef9be6561e425d71b"
+    "storageHash": "a4af0f8abbaa87eddf98ff71d875b9551306f4875e826dfcaf3d0597add62c14"
   },
   "execution": {
     "executionHash": "1816907b140f3ab1c2ce79af76d339a7c7aed932fa1a654cfb23240cd15dbb63",

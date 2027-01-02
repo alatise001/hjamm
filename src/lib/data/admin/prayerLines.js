@@ -13,6 +13,10 @@ import {
   notFound,
   validationError,
 } from "@/lib/errors";
+import {
+  MEETING_PLATFORM_VALUES,
+  meetingPlatformMeta,
+} from "@/lib/prayerLineConstants";
 
 const FREQUENCIES = ["DAILY", "WEEKLY", "MONTHLY"];
 
@@ -68,8 +72,12 @@ export async function getAdminPrayerLines({
           line.name.toLowerCase().includes(query) ||
           frequencyLabel(line.frequency).toLowerCase().includes(query) ||
           (line.scheduleNote ?? "").toLowerCase().includes(query) ||
-          line.dialNumber.toLowerCase().includes(query) ||
-          line.accessCode.toLowerCase().includes(query),
+          (line.dialNumber ?? "").toLowerCase().includes(query) ||
+          (line.accessCode ?? "").toLowerCase().includes(query) ||
+          (line.meetingUrl ?? "").toLowerCase().includes(query) ||
+          (line.meetingPlatform
+            ? meetingPlatformMeta(line.meetingPlatform).label.toLowerCase().includes(query)
+            : false),
       )
       .sort(
         (left, right) =>
@@ -121,6 +129,12 @@ export async function createPrayerLineData(input) {
   if (!FREQUENCIES.includes(input.frequency)) {
     throw validationError("Invalid prayer frequency.");
   }
+  if (
+    input.meetingPlatform &&
+    !MEETING_PLATFORM_VALUES.includes(input.meetingPlatform)
+  ) {
+    throw validationError("Invalid meeting platform.");
+  }
   const defaults = withDefaults({}, "prayerLine");
   try {
     const line = await db.orm.prayer_lines.create({
@@ -128,8 +142,10 @@ export async function createPrayerLineData(input) {
       name: input.name,
       frequency: input.frequency,
       scheduleNote: input.scheduleNote ?? null,
-      dialNumber: input.dialNumber,
-      accessCode: input.accessCode,
+      dialNumber: input.dialNumber ?? null,
+      accessCode: input.accessCode ?? null,
+      meetingPlatform: input.meetingPlatform ?? null,
+      meetingUrl: input.meetingUrl ?? null,
       isActive: input.isActive ?? defaults.isActive,
       sortOrder: input.sortOrder ?? defaults.sortOrder,
     });
@@ -154,6 +170,12 @@ export async function updatePrayerLineData({ id, ...input }) {
   if (!FREQUENCIES.includes(input.frequency)) {
     throw validationError("Invalid prayer frequency.");
   }
+  if (
+    input.meetingPlatform &&
+    !MEETING_PLATFORM_VALUES.includes(input.meetingPlatform)
+  ) {
+    throw validationError("Invalid meeting platform.");
+  }
   const line = await db.orm.prayer_lines.where({ id }).first();
   if (!line) throw notFound();
   try {
@@ -161,8 +183,10 @@ export async function updatePrayerLineData({ id, ...input }) {
       name: input.name,
       frequency: input.frequency,
       scheduleNote: input.scheduleNote ?? null,
-      dialNumber: input.dialNumber,
-      accessCode: input.accessCode,
+      dialNumber: input.dialNumber ?? null,
+      accessCode: input.accessCode ?? null,
+      meetingPlatform: input.meetingPlatform ?? null,
+      meetingUrl: input.meetingUrl ?? null,
       isActive: input.isActive,
       sortOrder: input.sortOrder,
     });

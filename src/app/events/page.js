@@ -18,7 +18,7 @@ import { EVENT_CATEGORIES } from '@/lib/eventConstants';
 import { formatEventDate } from '@/lib/date';
 
 const categoryLabels = Object.fromEntries(
-  EVENT_CATEGORIES.map((cat) => [cat.value, cat.label]),
+  EVENT_CATEGORIES.map((cat) => [cat.value, cat.label])
 );
 
 export const metadata = {
@@ -31,7 +31,7 @@ export default async function EventsPage({ searchParams }) {
   const params = await searchParams;
   const search = typeof params.search === 'string' ? params.search : '';
   const category = EVENT_CATEGORIES.some(
-    ({ value }) => value === params.category,
+    ({ value }) => value === params.category
   )
     ? params.category
     : 'ALL';
@@ -46,7 +46,7 @@ export default async function EventsPage({ searchParams }) {
 
   return (
     <div className="w-full">
-      <section className="pt-36 pb-16 px-9.25 md:pt-50 h-fit md:h-[80vh] bg-[url('/eventBg.png')] bg-cover bg-center flex flex-col gap-8 items-center bg-blend-overlay bg-black/50">
+      <section className="pt-36 pb-16 px-9.25 md:pt-50 h-fit md:h-[80vh] bg-[url('/eventBg.jpg')] bg-cover bg-center flex flex-col gap-8 items-center bg-blend-overlay bg-black/50">
         <HeroStagger className="flex flex-col gap-8 items-center w-full">
           <HeroStaggerItem y={12}>
             <div className="h-[48px] w-[48px] md:h-[62px] md:w-[62px] rounded-full border-[1.3px] border-[#FFFFFF33] flex items-center justify-center">
@@ -61,7 +61,8 @@ export default async function EventsPage({ searchParams }) {
               Events, Workshop &amp; Retreats
             </h1>
             <p className="text-[#C9C6C6] italic text-[14px] md:text-[24px] font-light font-switzer text-center">
-              &quot;Come away by yourselves to a deserted place and rest a while.&quot;
+              &quot;Come away by yourselves to a deserted place and rest a
+              while.&quot;
             </p>
           </HeroStaggerItem>
         </HeroStagger>
@@ -138,7 +139,10 @@ export default async function EventsPage({ searchParams }) {
                       </div>
                     ) : (
                       <div className="h-[160px] w-full bg-[#F5F1ED] flex items-center justify-center">
-                        <ImageIcon aria-hidden="true" className="size-8 text-[#8B3A3A]" />
+                        <ImageIcon
+                          aria-hidden="true"
+                          className="size-8 text-[#8B3A3A]"
+                        />
                       </div>
                     )}
                     <div className="p-4">
@@ -165,38 +169,38 @@ export default async function EventsPage({ searchParams }) {
         )}
         {pageCount > 1 && (
           <div className="mt-6 flex items-center justify-between">
-              {page > 1 ? (
-                <Button asChild variant="outline" size="sm">
-                  <Link
-                    href={`/events?${new URLSearchParams({ search, category, page: String(page - 1) }).toString()}`}
-                  >
-                    Previous
-                  </Link>
-                </Button>
-              ) : (
-                <Button variant="outline" size="sm" disabled>
+            {page > 1 ? (
+              <Button asChild variant="outline" size="sm">
+                <Link
+                  href={`/events?${new URLSearchParams({ search, category, page: String(page - 1) }).toString()}`}
+                >
                   Previous
-                </Button>
-              )}
-              <span className="font-switzer text-[12px] text-[#4B5563]">
-                {total} event{total === 1 ? '' : 's'} · Page {page} of {pageCount}
-              </span>
-              {page < pageCount ? (
-                <Button asChild variant="outline" size="sm">
-                  <Link
-                    href={`/events?${new URLSearchParams({ search, category, page: String(page + 1) }).toString()}`}
-                  >
-                    Next
-                  </Link>
-                </Button>
-              ) : (
-                <Button variant="outline" size="sm" disabled>
+                </Link>
+              </Button>
+            ) : (
+              <Button variant="outline" size="sm" disabled>
+                Previous
+              </Button>
+            )}
+            <span className="font-switzer text-[12px] text-[#4B5563]">
+              {total} event{total === 1 ? '' : 's'} · Page {page} of {pageCount}
+            </span>
+            {page < pageCount ? (
+              <Button asChild variant="outline" size="sm">
+                <Link
+                  href={`/events?${new URLSearchParams({ search, category, page: String(page + 1) }).toString()}`}
+                >
                   Next
-                </Button>
-              )}
-            </div>
-          )}
-        </section>
+                </Link>
+              </Button>
+            ) : (
+              <Button variant="outline" size="sm" disabled>
+                Next
+              </Button>
+            )}
+          </div>
+        )}
+      </section>
     </div>
   );
 }

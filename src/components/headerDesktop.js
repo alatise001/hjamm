@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
@@ -90,12 +90,12 @@ export default function HeaderDesktop({
           {donateUrl ? (
             <Button asChild className="h-10 rounded-[24px] px-6 normal-case">
               <a href={donateUrl} target="_blank" rel="noreferrer">
-                Donate today
+                Give today
               </a>
             </Button>
           ) : (
             <Button disabled className="h-10 rounded-[24px] px-6 normal-case">
-              Donate today
+              Give today
             </Button>
           )}
         </div>

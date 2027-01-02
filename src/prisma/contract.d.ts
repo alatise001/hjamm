@@ -17,7 +17,7 @@ import type {
 } from '@prisma/orm-mongo/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'826bb4b0ef42d31ae75305bcb6744da67179dcdc095bc99ef9be6561e425d71b'>;
+  StorageHashBase<'a4af0f8abbaa87eddf98ff71d875b9551306f4875e826dfcaf3d0597add62c14'>;
 export type ExecutionHash =
   ExecutionHashBase<'1816907b140f3ab1c2ce79af76d339a7c7aed932fa1a654cfb23240cd15dbb63'>;
 export type ProfileHash =
@@ -61,6 +61,10 @@ type FieldTypeOverrides = {
         readonly frequency: {
           readonly output: 'DAILY' | 'WEEKLY' | 'MONTHLY';
           readonly input: 'DAILY' | 'WEEKLY' | 'MONTHLY';
+        };
+        readonly meetingPlatform: {
+          readonly output: 'ZOOM' | 'GOOGLE_MEET' | 'MICROSOFT_TEAMS' | 'OTHER';
+          readonly input: 'ZOOM' | 'GOOGLE_MEET' | 'MICROSOFT_TEAMS' | 'OTHER';
         };
       };
       readonly PrayerRequest: {
@@ -242,6 +246,8 @@ export namespace Models {
     frequency: FieldOutputTypes['__unbound__']['PrayerLine']['frequency'];
     id: FieldOutputTypes['__unbound__']['PrayerLine']['id'];
     isActive: FieldOutputTypes['__unbound__']['PrayerLine']['isActive'];
+    meetingPlatform: FieldOutputTypes['__unbound__']['PrayerLine']['meetingPlatform'];
+    meetingUrl: FieldOutputTypes['__unbound__']['PrayerLine']['meetingUrl'];
     name: FieldOutputTypes['__unbound__']['PrayerLine']['name'];
     scheduleNote: FieldOutputTypes['__unbound__']['PrayerLine']['scheduleNote'];
     sortOrder: FieldOutputTypes['__unbound__']['PrayerLine']['sortOrder'];
@@ -816,14 +822,25 @@ type ContractBase = Omit<
                   readonly bsonType: 'object';
                   readonly properties: {
                     readonly _id: { readonly bsonType: 'objectId' };
-                    readonly accessCode: { readonly bsonType: 'string' };
+                    readonly accessCode: { readonly bsonType: readonly ['null', 'string'] };
                     readonly createdAt: { readonly bsonType: 'date' };
-                    readonly dialNumber: { readonly bsonType: 'string' };
+                    readonly dialNumber: { readonly bsonType: readonly ['null', 'string'] };
                     readonly frequency: {
                       readonly bsonType: 'string';
                       readonly enum: readonly ['DAILY', 'WEEKLY', 'MONTHLY'];
                     };
                     readonly isActive: { readonly bsonType: 'bool' };
+                    readonly meetingPlatform: {
+                      readonly bsonType: readonly ['null', 'string'];
+                      readonly enum: readonly [
+                        'ZOOM',
+                        'GOOGLE_MEET',
+                        'MICROSOFT_TEAMS',
+                        'OTHER',
+                        null,
+                      ];
+                    };
+                    readonly meetingUrl: { readonly bsonType: readonly ['null', 'string'] };
                     readonly name: { readonly bsonType: 'string' };
                     readonly scheduleNote: { readonly bsonType: readonly ['null', 'string'] };
                     readonly sortOrder: { readonly bsonType: 'int' };
@@ -831,9 +848,7 @@ type ContractBase = Omit<
                   };
                   readonly required: readonly [
                     '_id',
-                    'accessCode',
                     'createdAt',
-                    'dialNumber',
                     'frequency',
                     'isActive',
                     'name',
@@ -1904,7 +1919,7 @@ type ContractBase = Omit<
           readonly PrayerLine: {
             readonly fields: {
               readonly accessCode: {
-                readonly nullable: false;
+                readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/string@1' };
               };
               readonly createdAt: {
@@ -1912,7 +1927,7 @@ type ContractBase = Omit<
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/date@1' };
               };
               readonly dialNumber: {
-                readonly nullable: false;
+                readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/string@1' };
               };
               readonly frequency: {
@@ -1926,6 +1941,14 @@ type ContractBase = Omit<
               readonly isActive: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/bool@1' };
+              };
+              readonly meetingPlatform: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/string@1' };
+              };
+              readonly meetingUrl: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'mongo/string@1' };
               };
               readonly name: {
                 readonly nullable: false;
@@ -1954,6 +1977,8 @@ type ContractBase = Omit<
                 readonly frequency: { readonly field: 'frequency' };
                 readonly id: { readonly field: '_id' };
                 readonly isActive: { readonly field: 'isActive' };
+                readonly meetingPlatform: { readonly field: 'meetingPlatform' };
+                readonly meetingUrl: { readonly field: 'meetingUrl' };
                 readonly name: { readonly field: 'name' };
                 readonly scheduleNote: { readonly field: 'scheduleNote' };
                 readonly sortOrder: { readonly field: 'sortOrder' };
@@ -2562,6 +2587,15 @@ type ContractBase = Omit<
               { readonly name: 'PRAYER'; readonly value: 'PRAYER' },
             ];
           };
+          readonly MeetingPlatform: {
+            readonly codecId: 'mongo/string@1';
+            readonly members: readonly [
+              { readonly name: 'ZOOM'; readonly value: 'ZOOM' },
+              { readonly name: 'GOOGLE_MEET'; readonly value: 'GOOGLE_MEET' },
+              { readonly name: 'MICROSOFT_TEAMS'; readonly value: 'MICROSOFT_TEAMS' },
+              { readonly name: 'OTHER'; readonly value: 'OTHER' },
+            ];
+          };
           readonly ModerationStatus: {
             readonly codecId: 'mongo/string@1';
             readonly members: readonly [
@@ -2622,6 +2656,12 @@ type ContractBase = Omit<
             { readonly name: 'YOUTH'; readonly value: 'YOUTH' },
             { readonly name: 'LITURGICAL'; readonly value: 'LITURGICAL' },
             { readonly name: 'PRAYER'; readonly value: 'PRAYER' },
+          ];
+          readonly MeetingPlatform: readonly [
+            { readonly name: 'ZOOM'; readonly value: 'ZOOM' },
+            { readonly name: 'GOOGLE_MEET'; readonly value: 'GOOGLE_MEET' },
+            { readonly name: 'MICROSOFT_TEAMS'; readonly value: 'MICROSOFT_TEAMS' },
+            { readonly name: 'OTHER'; readonly value: 'OTHER' },
           ];
           readonly ModerationStatus: readonly [
             { readonly name: 'PENDING'; readonly value: 'PENDING' },

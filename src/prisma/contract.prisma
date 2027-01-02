@@ -87,6 +87,14 @@ enum PrayerFrequency {
   MONTHLY
 }
 
+// Service used for an online prayer line meeting link.
+enum MeetingPlatform {
+  ZOOM
+  GOOGLE_MEET
+  MICROSOFT_TEAMS
+  OTHER
+}
+
 // Where a gallery photo came from: uploaded by staff or submitted by the public.
 enum PhotoSource {
   ADMIN
@@ -307,16 +315,18 @@ model VolunteerApplication {
 // Notes: turn a line off with isActive = false instead of deleting.
 // accessCode is shown publicly, so do not reuse it for anything private.
 model PrayerLine {
-  id           ObjectId        @id @map("_id")
-  name         String
-  frequency    PrayerFrequency
-  scheduleNote String? // e.g. "Thursday", "1st Saturday"
-  dialNumber   String
-  accessCode   String
-  isActive     Boolean
-  sortOrder    Int
-  createdAt    DateTime        @onCreate(now())
-  updatedAt    DateTime        @onCreate(now()) @onUpdate(now())
+  id              ObjectId         @id @map("_id")
+  name            String
+  frequency       PrayerFrequency
+  scheduleNote    String? // e.g. "Thursday", "1st Saturday"
+  dialNumber      String?
+  accessCode      String?
+  meetingPlatform MeetingPlatform?
+  meetingUrl      String?
+  isActive        Boolean
+  sortOrder       Int
+  createdAt       DateTime         @onCreate(now())
+  updatedAt       DateTime         @onCreate(now()) @onUpdate(now())
 
   @@map("prayer_lines")
 }

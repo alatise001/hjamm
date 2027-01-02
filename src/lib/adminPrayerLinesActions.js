@@ -11,28 +11,115 @@ import {
   updatePrayerLineData,
 } from '@/lib/data/admin/prayerLines';
 import { publicError } from '@/lib/errors';
+import {
+  isValidHttpUrl,
+  MEETING_PLATFORM_VALUES,
+} from '@/lib/prayerLineConstants';
 
-const schema = z.object({
-  name: z.string().trim().min(1, 'Prayer line name is required.').max(160),
-  frequency: z.enum(['DAILY', 'WEEKLY', 'MONTHLY']),
-  scheduleNote: z
-    .string()
-    .trim()
-    .min(1, 'Enter when the prayer line meets.')
-    .max(500),
-  dialNumber: z.string().trim().min(7, 'Enter a valid dial-in number.').max(40),
-  accessCode: z.string().trim().max(30).optional(),
-  isActive: z.boolean(),
-  sortOrder: z.coerce.number().int().min(0).max(9999).default(0),
-});
+const optionalTrimmed = (value) => {
+  const trimmed = typeof value === 'string' ? value.trim() : '';
+  return trimmed || null;
+};
+
+const schema = z
+  .object({
+    name: z.string().trim().min(1, 'Prayer line name is required.').max(160),
+    frequency: z.enum(['DAILY', 'WEEKLY', 'MONTHLY']),
+    scheduleNote: z
+      .string()
+      .trim()
+      .min(1, 'Enter when the prayer line meets.')
+      .max(500),
+    dialNumber: z
+      .string()
+      .trim()
+      .max(40, 'Dial-in number must be 40 characters or less.')
+      .optional()
+      .transform(optionalTrimmed),
+    accessCode: z
+      .string()
+      .trim()
+      .max(30, 'Access code must be 30 characters or less.')
+      .optional()
+      .transform(optionalTrimmed),
+    meetingPlatform: z
+      .string()
+      .trim()
+      .optional()
+      .transform((value) =>
+        value && value !== 'NONE' ? value : null,
+      ),
+    meetingUrl: z
+      .string()
+      .trim()
+      .max(2048, 'Meeting link must be 2048 characters or less.')
+      .optional()
+      .transform(optionalTrimmed),
+    isActive: z.boolean(),
+    sortOrder: z.coerce.number().int().min(0).max(9999).default(0),
+  })
+  .superRefine((data, ctx) => {
+    if (data.dialNumber && data.dialNumber.length < 7) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['dialNumber'],
+        message: 'Enter a valid dial-in number.',
+      });
+    }
+
+    if (
+      data.meetingPlatform &&
+      !MEETING_PLATFORM_VALUES.includes(data.meetingPlatform)
+    ) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['meetingPlatform'],
+        message: 'Select a valid online meeting service.',
+      });
+    }
+
+    if (data.meetingUrl && !isValidHttpUrl(data.meetingUrl)) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['meetingUrl'],
+        message: 'Enter a valid link starting with http:// or https://.',
+      });
+    }
+
+    if (data.meetingUrl && !data.meetingPlatform) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['meetingPlatform'],
+        message: 'Select the online meeting service for this link.',
+      });
+    }
+
+    if (data.meetingPlatform && !data.meetingUrl) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['meetingUrl'],
+        message: 'Enter the meeting link for the selected service.',
+      });
+    }
+
+    if (!data.dialNumber && !data.meetingUrl) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['dialNumber'],
+        message: 'Provide a dial-in number or a meeting link.',
+      });
+    }
+  });
 
 function formValues(formData) {
   return {
     name: formData.get('name'),
     frequency: formData.get('frequency'),
     scheduleNote: formData.get('scheduleNote') || undefined,
-    dialNumber: formData.get('dialNumber'),
+    dialNumber: formData.get('dialNumber') || '',
     accessCode: formData.get('accessCode') || '',
+    meetingPlatform: formData.get('meetingPlatform') || '',
+    meetingUrl: formData.get('meetingUrl') || '',
     isActive: formData.get('isActive') === 'true',
     sortOrder: formData.get('sortOrder') || 0,
   };
