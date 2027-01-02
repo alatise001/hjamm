@@ -13,8 +13,10 @@ function dtoPrayerLine(line) {
     name: line.name,
     frequency: line.frequency,
     scheduleNote: line.scheduleNote,
-    dialNumber: line.dialNumber,
-    accessCode: line.accessCode,
+    dialNumber: line.dialNumber ?? null,
+    accessCode: line.accessCode ?? null,
+    meetingPlatform: line.meetingPlatform ?? null,
+    meetingUrl: line.meetingUrl ?? null,
     sortOrder: line.sortOrder,
   };
 }
