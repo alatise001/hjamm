@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { Clock3, HandHelping, KeyRound, Leaf, Phone, UsersRound } from 'lucide-react';
 
 import PetitionForm from '@/components/petitoionForm';
+import MeetingPlatformIcon from '@/components/meetingPlatformIcon';
 import {
   EditorialReveal,
   HeroStagger,
@@ -12,6 +13,7 @@ import {
 } from '@/components/motionPrimitives';
 import { Button } from '@/components/ui/button';
 import { getPublicPrayerLines } from '@/lib/data/public/livePrayer';
+import { meetingPlatformMeta } from '@/lib/prayerLineConstants';
 import { routes } from '@/routes';
 
 export const dynamic = 'force-dynamic';
@@ -85,7 +87,14 @@ export default async function LivePrayer() {
                       className="bg-white p-6 md:p-8 flex flex-col items-center md:items-start md:flex-row gap-6 md:gap-8 rounded-[10px]"
                     >
                       <div className="bg-[#F5F1ED] flex justify-center items-center h-12 w-12 aspect-square rounded-full md:h-14 md:w-14">
-                        <Phone aria-hidden="true" className="text-[#D4AF37] h-5 w-5 md:h-6 md:w-6" />
+                        <MeetingPlatformIcon
+                          platform={
+                            line.meetingUrl
+                              ? line.meetingPlatform || 'OTHER'
+                              : 'PHONE'
+                          }
+                          className="text-[#D4AF37] h-5 w-5 md:h-6 md:w-6"
+                        />
                       </div>
                       <div className="flex flex-col items-center gap-2 md:gap-1 md:items-start">
                         <div className="flex py-0.5 px-2 w-fit bg-[#D4AF37] rounded-[2px]">
@@ -103,17 +112,42 @@ export default async function LivePrayer() {
                           </p>
                         </div>
                       </div>
-                      <div className="md:ml-auto flex flex-col gap-2 md:gap-3 items-center justify-center">
-                        <Button asChild className="rounded-[0] md:h-12 w-[200px]">
-                          <a href={`tel:${line.dialNumber.replace(/[^\d+]/g, '')}`}>
-                            <Phone aria-hidden="true" />
-                            CALL {line.dialNumber}
-                          </a>
-                        </Button>
-                        <div className="flex h-12 w-[200px] items-center justify-center gap-2 border border-[#D4AF374D] bg-white font-switzer text-[12px] font-semibold text-[#4B5563]">
-                          <KeyRound aria-hidden="true" className="size-4" />
-                          CODE: {line.accessCode}#
-                        </div>
+                      <div className="md:ml-auto flex flex-col gap-2 md:gap-3 items-center justify-center shrink-0">
+                        {line.meetingUrl && (
+                          <Button asChild className="rounded-[0] md:h-12 w-[220px] px-4">
+                            <a
+                              href={line.meetingUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                            >
+                              <MeetingPlatformIcon
+                                platform={line.meetingPlatform || 'OTHER'}
+                                className="size-4 shrink-0"
+                              />
+                              {meetingPlatformMeta(line.meetingPlatform).ctaLabel}
+                            </a>
+                          </Button>
+                        )}
+                        {line.dialNumber && (
+                          <Button
+                            asChild
+                            variant={line.meetingUrl ? 'outline' : 'default'}
+                            className="rounded-[0] md:h-12 w-[220px] px-4"
+                          >
+                            <a href={`tel:${line.dialNumber.replace(/[^\d+]/g, '')}`}>
+                              <Phone aria-hidden="true" className="size-4 shrink-0" />
+                              <span className="truncate">
+                                CALL {line.dialNumber}
+                              </span>
+                            </a>
+                          </Button>
+                        )}
+                        {line.accessCode && (
+                          <div className="flex h-12 w-[220px] items-center justify-center gap-2 border border-[#D4AF374D] bg-white font-switzer text-[12px] font-semibold text-[#4B5563]">
+                            <KeyRound aria-hidden="true" className="size-4" />
+                            CODE: {line.accessCode}#
+                          </div>
+                        )}
                       </div>
                     </article>
                   </HoverLift>

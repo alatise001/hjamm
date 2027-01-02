@@ -6,6 +6,11 @@ import { useRef, useState } from 'react';
 import { ArrowLeft } from 'lucide-react';
 
 import { routes } from '@/routes';
+import {
+  detectMeetingPlatform,
+  MEETING_PLATFORMS,
+} from '@/lib/prayerLineConstants';
+import MeetingPlatformIcon from '@/components/meetingPlatformIcon';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
@@ -35,6 +40,8 @@ function EMPTY(line) {
     scheduleNote: line?.scheduleNote ?? line?.frequencyLabel ?? '',
     dialNumber: line?.dialNumber ?? '',
     accessCode: line?.accessCode ?? '',
+    meetingPlatform: line?.meetingPlatform ?? 'NONE',
+    meetingUrl: line?.meetingUrl ?? '',
     isActive: line?.isActive ?? false,
     sortOrder: line?.sortOrder ?? 0,
   };
@@ -88,6 +95,8 @@ export default function PrayerLineForm({
       scheduleNote: '',
       dialNumber: '+234 80A 01',
       accessCode: '4211',
+      meetingPlatform: 'NONE',
+      meetingUrl: '',
       isActive: false,
       sortOrder: 0,
     });
@@ -106,6 +115,8 @@ export default function PrayerLineForm({
       scheduleNote: 'Saturdays at 8:00 PM',
       dialNumber: '+234 800 000 0104',
       accessCode: '4211',
+      meetingPlatform: 'NONE',
+      meetingUrl: '',
       isActive: false,
       sortOrder: 0,
     });
@@ -129,6 +140,11 @@ export default function PrayerLineForm({
     if (line) formData.set('prayerLineId', line.id);
     formData.set('frequency', inferFrequency(values.scheduleNote));
     formData.set('scheduleNote', values.scheduleNote);
+    formData.set(
+      'meetingPlatform',
+      values.meetingPlatform === 'NONE' ? '' : values.meetingPlatform,
+    );
+    formData.set('meetingUrl', values.meetingUrl);
     formData.set('isActive', String(values.isActive));
     formData.set('sortOrder', String(values.sortOrder || 0));
 
@@ -213,10 +229,11 @@ export default function PrayerLineForm({
             <div className="min-w-0 flex-1">
               <SectionCard className="p-[15px_17px]">
                 <h2 className="font-gambetta text-[20px] font-medium leading-[27px] text-admin-ink">
-                  Dial-in details
+                  Dial-in &amp; meeting details
                 </h2>
                 <p className="mt-1 font-switzer text-[12px] leading-[17px] text-admin-muted">
-                  Fields marked * are required.
+                  Fields marked * are required. Provide a dial-in number, an
+                  online meeting link, or both.
                 </p>
 
                 <div className="mt-3 flex flex-col gap-3">
@@ -255,7 +272,7 @@ export default function PrayerLineForm({
                   </FormField>
 
                   <div className="grid gap-3 sm:grid-cols-2">
-                    <FormField label="Dial-in number *" error={errors.dialNumber}>
+                    <FormField label="Dial-in number" error={errors.dialNumber}>
                       <Input
                         id="dialNumber"
                         name="dialNumber"
@@ -285,6 +302,71 @@ export default function PrayerLineForm({
                       />
                     </FormField>
                   </div>
+
+                  <FormField
+                    label="Online meeting service"
+                    error={errors.meetingPlatform}
+                  >
+                    <Select
+                      value={values.meetingPlatform}
+                      onValueChange={(value) =>
+                        setField('meetingPlatform', value)
+                      }
+                    >
+                      <SelectTrigger
+                        id="meetingPlatform"
+                        aria-invalid={Boolean(errors.meetingPlatform)}
+                        className={`h-[39px] w-full rounded-[6px] border-admin-border bg-white px-[10px] font-switzer text-[13px] text-admin-muted ${
+                          errors.meetingPlatform
+                            ? 'border-admin-error-field bg-admin-error-bg'
+                            : ''
+                        }`}
+                      >
+                        <SelectValue placeholder="None (phone only)" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="NONE">None (phone only)</SelectItem>
+                        {MEETING_PLATFORMS.map((platform) => (
+                          <SelectItem
+                            key={platform.value}
+                            value={platform.value}
+                          >
+                            <span className="inline-flex items-center gap-2">
+                              <MeetingPlatformIcon
+                                platform={platform.value}
+                                className="size-4 text-admin-muted"
+                              />
+                              {platform.label}
+                            </span>
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </FormField>
+
+                  <FormField label="Meeting link" error={errors.meetingUrl}>
+                    <Input
+                      id="meetingUrl"
+                      name="meetingUrl"
+                      type="url"
+                      value={values.meetingUrl}
+                      onChange={(event) => {
+                        const nextUrl = event.target.value;
+                        setField('meetingUrl', nextUrl);
+                        if (values.meetingPlatform === 'NONE') {
+                          const detected = detectMeetingPlatform(nextUrl);
+                          if (detected) setField('meetingPlatform', detected);
+                        }
+                      }}
+                      placeholder="https://zoom.us/j/... or https://meet.google.com/..."
+                      aria-invalid={Boolean(errors.meetingUrl)}
+                      className={`${fieldClass} ${
+                        errors.meetingUrl
+                          ? 'border-admin-error-field bg-admin-error-bg'
+                          : ''
+                      }`}
+                    />
+                  </FormField>
                 </div>
               </SectionCard>
             </div>

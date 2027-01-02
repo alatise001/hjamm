@@ -2,6 +2,8 @@ import Link from 'next/link';
 import { Phone, Plus } from 'lucide-react';
 
 import { routes } from '@/routes';
+import { meetingPlatformMeta } from '@/lib/prayerLineConstants';
+import MeetingPlatformIcon from '@/components/meetingPlatformIcon';
 
 import {
   Table,
@@ -73,7 +75,7 @@ export default function PrayerLinesInbox({
                       Frequency
                     </TableHead>
                     <TableHead className={`${headerClass} w-[28%]`}>
-                      Dial-in / access code
+                      Join details
                     </TableHead>
                     <TableHead className={`${headerClass} w-[12%]`}>
                       Availability
@@ -102,14 +104,40 @@ export default function PrayerLinesInbox({
                         </span>
                       </TableCell>
                       <TableCell className={cellClass}>
-                        <div className="flex flex-col gap-2">
-                          <span className="flex items-center gap-7 font-switzer text-[13px] leading-[18px] text-admin-ink">
-                            <Phone aria-hidden="true" className="size-4 text-admin-muted" />
-                            {line.dialNumber}
-                          </span>
-                          <span className="font-switzer text-[11px] leading-[15px] text-admin-muted">
-                            Access code: {line.accessCode}
-                          </span>
+                        <div className="flex min-w-0 flex-col gap-1.5">
+                          {line.dialNumber && (
+                            <span className="flex min-w-0 items-center gap-2 font-switzer text-[13px] leading-[18px] text-admin-ink">
+                              <Phone
+                                aria-hidden="true"
+                                className="size-4 shrink-0 text-admin-muted"
+                              />
+                              <span className="truncate">
+                                {line.dialNumber}
+                              </span>
+                            </span>
+                          )}
+                          {line.meetingUrl && (
+                            <span
+                              title={line.meetingUrl}
+                              className="flex min-w-0 items-center gap-2 font-switzer text-[13px] leading-[18px] text-admin-ink"
+                            >
+                              <MeetingPlatformIcon
+                                platform={line.meetingPlatform || 'OTHER'}
+                                className="size-4 shrink-0 text-admin-muted"
+                              />
+                              <span className="shrink-0 font-semibold">
+                                {meetingPlatformMeta(line.meetingPlatform).label}
+                              </span>
+                              <span className="truncate text-[11px] text-admin-muted">
+                                {line.meetingUrl}
+                              </span>
+                            </span>
+                          )}
+                          {line.accessCode && (
+                            <span className="font-switzer text-[11px] leading-[15px] text-admin-muted">
+                              Access code: {line.accessCode}
+                            </span>
+                          )}
                         </div>
                       </TableCell>
                       <TableCell className={cellClass}>
